@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: juno
+
+  # switch this into 'prod' when deploying
+  profiles:
+    active: dev
