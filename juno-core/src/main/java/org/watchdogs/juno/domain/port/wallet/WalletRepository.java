@@ -4,6 +4,7 @@ import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.enums.wallet.Currency;
 import org.watchdogs.juno.domain.enums.wallet.WalletType;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -25,4 +26,6 @@ public interface WalletRepository {
 	 * Used to enforce the no-duplicate-wallet business rule.
 	 */
 	boolean existsByOwnerIdAndTypeAndCurrency(UUID ownerId, WalletType type, Currency currency);
+
+	Optional<Wallet> findById(UUID id);
 }

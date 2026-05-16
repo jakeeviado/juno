@@ -3,7 +3,9 @@ package org.watchdogs.juno.infrastructure.config.wallet;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.watchdogs.juno.application.usecase.wallet.CreateWalletUseCase;
+import org.watchdogs.juno.application.usecase.wallet.GetWalletBalanceUseCase;
 import org.watchdogs.juno.domain.factory.wallet.WalletFactory;
+import org.watchdogs.juno.domain.port.ledger.LedgerRepository;
 import org.watchdogs.juno.domain.port.wallet.WalletRepository;
 import org.watchdogs.juno.domain.service.wallet.CreateWalletService;
 import org.watchdogs.juno.domain.validator.wallet.WalletValidator;
@@ -33,5 +35,10 @@ public class WalletUseCaseConfig {
 	@Bean
 	public CreateWalletService createWalletUseCase(WalletRepository walletRepository, WalletValidator walletValidator, WalletFactory walletFactory) {
 		return new CreateWalletUseCase(walletRepository, walletValidator, walletFactory);
+	}
+
+	@Bean
+	public GetWalletBalanceUseCase getWalletBalanceUseCase(WalletRepository walletRepository, LedgerRepository ledgerRepository) {
+		return new GetWalletBalanceUseCase(walletRepository, ledgerRepository);
 	}
 }
