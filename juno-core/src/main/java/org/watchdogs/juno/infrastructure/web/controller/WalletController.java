@@ -8,10 +8,12 @@ import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.model.wallet.WalletBalance;
 import org.watchdogs.juno.domain.service.wallet.CreateWalletService;
 import org.watchdogs.juno.domain.service.wallet.GetWalletBalanceService;
+import org.watchdogs.juno.domain.service.wallet.GetWalletDetailsService;
 import org.watchdogs.juno.infrastructure.web.common.ApiResponse;
 import org.watchdogs.juno.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
 import org.watchdogs.juno.infrastructure.web.dto.wallet.CreateWalletResponseDTO;
 import org.watchdogs.juno.infrastructure.web.dto.wallet.GetWalletBalanceResponseDTO;
+import org.watchdogs.juno.infrastructure.web.dto.wallet.WalletResponseDTO;
 
 import java.util.UUID;
 
@@ -27,10 +29,12 @@ import java.util.UUID;
 public class WalletController {
 	private final CreateWalletService createWalletService;
 	private final GetWalletBalanceService getWalletBalanceService;
+	private final GetWalletDetailsService getWalletDetailsService;
 
-	public WalletController(CreateWalletService createWalletService, GetWalletBalanceService getWalletBalanceService) {
+	public WalletController(CreateWalletService createWalletService, GetWalletBalanceService getWalletBalanceService, GetWalletDetailsService getWalletDetailsService) {
 		this.createWalletService = createWalletService;
 		this.getWalletBalanceService = getWalletBalanceService;
+		this.getWalletDetailsService = getWalletDetailsService;
 	}
 
 	/**
@@ -50,5 +54,14 @@ public class WalletController {
 	public ResponseEntity<ApiResponse<GetWalletBalanceResponseDTO>> getBalance(@PathVariable UUID id) {
 		WalletBalance balance = getWalletBalanceService.getBalance(id);
 		return ResponseEntity.ok(ApiResponse.success(200, "Balance retrieved successfully", GetWalletBalanceResponseDTO.from(balance)));
+	}
+
+	/**
+	 * Retrieves wallet details of an owner.
+	 */
+	@GetMapping("/{walletId}")
+	public ResponseEntity<ApiResponse<WalletResponseDTO>> getWallet(@PathVariable UUID walletId) {
+		Wallet wallet = getWalletDetailsService.getDetails(walletId);
+		return ResponseEntity.ok(ApiResponse.success(200, "Wallet details retrieved successfully", WalletResponseDTO.from(wallet)));
 	}
 }
