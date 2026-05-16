@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.watchdogs.juno.domain.exception.wallet.DuplicateWalletException;
+import org.watchdogs.juno.domain.exception.wallet.WalletNotFoundException;
 import org.watchdogs.juno.infrastructure.web.common.ApiResponse;
 import tools.jackson.databind.exc.InvalidFormatException;
 
@@ -55,5 +56,12 @@ public class GlobalExceptionHandler {
 		return ResponseEntity
 			   .internalServerError()
 			   .body(ApiResponse.error(500, "An unexpected error occurred"));
+	}
+
+	@ExceptionHandler(WalletNotFoundException.class)
+	public ResponseEntity<ApiResponse<Void>> handleWalletNotFound(WalletNotFoundException ex) {
+		return ResponseEntity
+			   .status(404)
+			   .body(ApiResponse.error(404, ex.getMessage()));
 	}
 }

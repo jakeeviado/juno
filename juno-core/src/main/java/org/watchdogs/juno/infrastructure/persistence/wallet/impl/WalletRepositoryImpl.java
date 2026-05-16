@@ -9,6 +9,7 @@ import org.watchdogs.juno.domain.enums.wallet.WalletType;
 import org.watchdogs.juno.domain.port.wallet.WalletRepository;
 import org.watchdogs.juno.infrastructure.persistence.wallet.WalletJpaRepository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -38,5 +39,10 @@ public class WalletRepositoryImpl implements WalletRepository {
 	@Override
 	public boolean existsByOwnerIdAndTypeAndCurrency(UUID ownerId, WalletType type, Currency currency) {
 		return walletJpaRepository.existsByOwnerIdAndTypeAndCurrency(ownerId, type, currency);
+	}
+
+	@Override
+	public Optional<Wallet> findById(UUID id) {
+		return walletJpaRepository.findById(id);
 	}
 }
