@@ -56,4 +56,38 @@ public class LedgerEntry {
 	private Instant createdAt;
 
 	protected LedgerEntry() {}
+
+	private LedgerEntry(Builder builder)
+	{
+		this.transactionId = builder.transactionId;
+		this.walletId      = builder.walletId;
+		this.type          = builder.type;
+		this.amount        = builder.amount;
+		this.currency      = builder.currency;
+		this.balanceBefore = builder.balanceBefore;
+		this.balanceAfter  = builder.balanceAfter;
+		this.createdAt     = Instant.now();
+	}
+
+	public static Builder builder() { return new Builder(); }
+
+	public static final class Builder
+	{
+		private UUID transactionId;
+		private UUID walletId;
+		private LedgerEntryType type;
+		private BigDecimal amount;
+		private String currency;
+		private BigDecimal balanceBefore;
+		private BigDecimal balanceAfter;
+
+		public Builder transactionId(UUID v)          { this.transactionId = v; return this; }
+		public Builder walletId(UUID v)               { this.walletId = v; return this; }
+		public Builder type(LedgerEntryType v)        { this.type = v; return this; }
+		public Builder amount(BigDecimal v)           { this.amount = v; return this; }
+		public Builder currency(String v)             { this.currency = v; return this; }
+		public Builder balanceBefore(BigDecimal v)    { this.balanceBefore = v; return this; }
+		public Builder balanceAfter(BigDecimal v)     { this.balanceAfter = v; return this; }
+		public LedgerEntry build()                    { return new LedgerEntry(this); }
+	}
 }

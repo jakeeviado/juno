@@ -1,5 +1,7 @@
 package org.watchdogs.juno.domain.port.ledger;
 
+import org.watchdogs.juno.domain.entity.ledger.LedgerEntry;
+
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -13,4 +15,6 @@ public interface LedgerRepository {
 	 * @return the net balance, or {@link BigDecimal#ZERO} if no entries exist
 	 */
 	BigDecimal computeBalanceByWalletId(UUID walletId);
+
+	LedgerEntry save(LedgerEntry entry);
 }
