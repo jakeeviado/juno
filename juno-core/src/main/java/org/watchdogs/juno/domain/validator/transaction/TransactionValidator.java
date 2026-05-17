@@ -1,5 +1,6 @@
 package org.watchdogs.juno.domain.validator.transaction;
 
+import org.springframework.stereotype.Component;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
 import org.watchdogs.juno.domain.port.transaction.TransactionRepository;
 import org.watchdogs.juno.domain.port.wallet.WalletRepository;
@@ -11,6 +12,7 @@ import org.watchdogs.juno.domain.port.wallet.WalletRepository;
  * to proceed. Depends on {@link WalletRepository} to query wallet state.
  * </p>
  */
+@Component
 public class TransactionValidator {
 
 	private final TransactionRepository transactionRepository;
