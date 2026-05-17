@@ -3,7 +3,6 @@ package org.watchdogs.juno.application.usecase.wallet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.watchdogs.juno.application.command.ledger.WriteLedgerEntriesCommand;
 import org.watchdogs.juno.application.usecase.ledger.WriteLedgerEntriesUseCase;
 import org.watchdogs.juno.domain.entity.ledger.LedgerEntry;
 import org.watchdogs.juno.domain.enums.ledger.LedgerEntryType;
@@ -31,10 +30,12 @@ class WriteLedgerEntriesUseCaseTest {
 
 	@Test
 	void writesExactlyTwoEntries() {
-		useCase.execute(buildCommand(
+		useCase.execute(
+			   UUID.randomUUID(),
 			   UUID.randomUUID(), UUID.randomUUID(),
-			   "500.00", new BigDecimal("1000.00"), new BigDecimal("200.00")
-		));
+			   new BigDecimal("500.00"), "PHP",
+			   new BigDecimal("1000.00"), new BigDecimal("200.00")
+		);
 
 		verify(ledgerRepository, times(2)).save(any());
 	}
@@ -43,10 +44,12 @@ class WriteLedgerEntriesUseCaseTest {
 	void firstEntryIsDebit_secondIsCredit() {
 		ArgumentCaptor<LedgerEntry> captor = ArgumentCaptor.forClass(LedgerEntry.class);
 
-		useCase.execute(buildCommand(
+		useCase.execute(
+			   UUID.randomUUID(),
 			   UUID.randomUUID(), UUID.randomUUID(),
-			   "250.00", new BigDecimal("1000.00"), new BigDecimal("500.00")
-		));
+			   new BigDecimal("250.00"), "PHP",
+			   new BigDecimal("1000.00"), new BigDecimal("500.00")
+		);
 
 		verify(ledgerRepository, times(2)).save(captor.capture());
 		List<LedgerEntry> entries = captor.getAllValues();
@@ -58,11 +61,11 @@ class WriteLedgerEntriesUseCaseTest {
 	@Test
 	void debitReducesSourceBalance() {
 		ArgumentCaptor<LedgerEntry> captor = ArgumentCaptor.forClass(LedgerEntry.class);
+		BigDecimal sourceBalance = new BigDecimal("1000.00");
+		BigDecimal amount = new BigDecimal("300.00");
 
-		useCase.execute(buildCommand(
-			   UUID.randomUUID(), UUID.randomUUID(),
-			   "300.00", new BigDecimal("1000.00"), BigDecimal.ZERO
-		));
+		useCase.execute(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+			   amount, "PHP", sourceBalance, BigDecimal.ZERO);
 
 		verify(ledgerRepository, times(2)).save(captor.capture());
 		LedgerEntry debit = captor.getAllValues().getFirst();
@@ -75,10 +78,9 @@ class WriteLedgerEntriesUseCaseTest {
 	void creditIncreasesDestBalance() {
 		ArgumentCaptor<LedgerEntry> captor = ArgumentCaptor.forClass(LedgerEntry.class);
 
-		useCase.execute(buildCommand(
-			   UUID.randomUUID(), UUID.randomUUID(),
-			   "300.00", new BigDecimal("1000.00"), new BigDecimal("200.00")
-		));
+		useCase.execute(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+			   new BigDecimal("300.00"), "PHP",
+			   new BigDecimal("1000.00"), new BigDecimal("200.00"));
 
 		verify(ledgerRepository, times(2)).save(captor.capture());
 		LedgerEntry credit = captor.getAllValues().get(1);
@@ -91,33 +93,14 @@ class WriteLedgerEntriesUseCaseTest {
 	void debitAndCreditAmountsAreEqual() {
 		ArgumentCaptor<LedgerEntry> captor = ArgumentCaptor.forClass(LedgerEntry.class);
 
-		useCase.execute(buildCommand(
-			   UUID.randomUUID(), UUID.randomUUID(),
-			   "150.00", new BigDecimal("500.00"), new BigDecimal("100.00")
-		));
+		useCase.execute(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
+			   new BigDecimal("150.00"), "PHP",
+			   new BigDecimal("500.00"), new BigDecimal("100.00"));
 
 		verify(ledgerRepository, times(2)).save(captor.capture());
 		List<LedgerEntry> entries = captor.getAllValues();
 
 		assertThat(entries.get(0).getAmount())
 			   .isEqualByComparingTo(entries.get(1).getAmount());
-	}
-
-	private WriteLedgerEntriesCommand buildCommand(
-		   UUID sourceWalletId,
-		   UUID destWalletId,
-		   String amount,
-		   BigDecimal sourceBalance,
-		   BigDecimal destBalance)
-	{
-		return new WriteLedgerEntriesCommand(
-			   UUID.randomUUID(),
-			   sourceWalletId,
-			   destWalletId,
-			   new BigDecimal(amount),
-			   "PHP",
-			   sourceBalance,
-			   destBalance
-		);
 	}
 }

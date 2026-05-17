@@ -1,8 +1,6 @@
 package org.watchdogs.juno.application.usecase.ledger;
 
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.watchdogs.juno.application.command.ledger.WriteLedgerEntriesCommand;
 import org.watchdogs.juno.domain.entity.ledger.LedgerEntry;
 import org.watchdogs.juno.domain.factory.ledger.LedgerEntryFactory;
 import org.watchdogs.juno.domain.port.ledger.LedgerRepository;
@@ -19,7 +17,6 @@ import java.util.UUID;
  * <p>Callers must supply the pre-computed balance of each wallet
  * immediately before this call, so balance_before/after are accurate.</p>
  */
-@Service
 public class WriteLedgerEntriesUseCase implements WriteLedgerEntriesService {
 
 	private final LedgerRepository ledgerRepository;
@@ -30,11 +27,22 @@ public class WriteLedgerEntriesUseCase implements WriteLedgerEntriesService {
 		this.factory = factory;
 	}
 
-	@Override
+	/**
+	 * @param transactionId   the parent transaction
+	 * @param sourceWalletId  wallet being debited
+	 * @param destWalletId    wallet being credited
+	 * @param amount          transfer amount (must be positive)
+	 * @param currency        ISO currency code
+	 * @param sourceBalance   current balance of source wallet before write
+	 * @param destBalance     current balance of destination wallet before write
+	 */
 	@Transactional
-	public void execute(WriteLedgerEntriesCommand command) {
-		LedgerEntry debit  = factory.createDebit(command.transactionId(), command.sourceWalletId(), command.amount(), command.currency(), command.sourceBalance());
-		LedgerEntry credit = factory.createCredit(command.transactionId(), command.destWalletId(), command.amount(), command.currency(), command.destBalance());
+	public void execute(UUID transactionId, UUID sourceWalletId, UUID destWalletId,
+	                    BigDecimal amount,  String currency,     BigDecimal sourceBalance,
+	                    BigDecimal destBalance)
+	{
+		LedgerEntry debit = factory.createDebit(transactionId, sourceWalletId, amount, currency, sourceBalance);
+		LedgerEntry credit = factory.createCredit(transactionId, destWalletId, amount, currency, destBalance);
 		ledgerRepository.save(debit);
 		ledgerRepository.save(credit);
 	}

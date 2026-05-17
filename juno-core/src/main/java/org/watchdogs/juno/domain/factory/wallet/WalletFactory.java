@@ -1,6 +1,5 @@
 package org.watchdogs.juno.domain.factory.wallet;
 
-import org.springframework.stereotype.Component;
 import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.enums.wallet.WalletStatus;
 import org.watchdogs.juno.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
@@ -15,7 +14,6 @@ import java.util.Date;
  * timestamps) are applied consistently and the use case stays free of construction details.
  * </p>
  */
-@Component
 public class WalletFactory {
 
 	/**
