@@ -1,5 +1,6 @@
 package org.watchdogs.juno.application.usecase.wallet;
 
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.model.wallet.WalletBalance;
@@ -19,6 +20,7 @@ import java.util.UUID;
  * it is never read from a stored field.
  * </p>
  */
+@Service
 @Transactional(readOnly = true)
 public class GetWalletBalanceUseCase implements GetWalletBalanceService {
 	private final WalletRepository walletRepository;

@@ -1,5 +1,7 @@
 package org.watchdogs.juno.domain.service.ledger;
 
+import org.watchdogs.juno.application.command.ledger.WriteLedgerEntriesCommand;
+
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -13,11 +15,5 @@ public interface WriteLedgerEntriesService {
 	 * wallet for the given transaction. Both entries are written atomically — if either
 	 * fails, the entire operation rolls back.
 	 */
-	void execute(UUID transactionId,
-	             UUID sourceWalletId,
-	             UUID destWalletId,
-	             BigDecimal amount,
-	             String currency,
-	             BigDecimal sourceBalance,
-	             BigDecimal destBalance);
+	void execute(WriteLedgerEntriesCommand command);
 }

@@ -18,9 +18,11 @@ public interface LedgerJpaRepository extends JpaRepository<LedgerEntry, UUID> {
 	 *   - COALESCE(..., 0) returns 0 instead of NULL when the wallet has no entries
 	 */
 	@Query("""
-        SELECT COALESCE(SUM(CASE WHEN le.type = 'CREDIT' THEN le.amount ELSE -le.amount END), 0)
-        FROM LedgerEntry le
-        WHERE le.walletId = :walletId
-     """)
+        SELECT COALESCE(e.balanceAfter, 0)
+        FROM LedgerEntry e
+        WHERE e.walletId = :walletId
+        ORDER BY e.createdAt DESC
+        LIMIT 1
+        """)
 	BigDecimal computeBalanceByWalletId(UUID walletId);
 }
