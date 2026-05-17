@@ -1,5 +1,6 @@
 package org.watchdogs.juno.application.usecase.wallet;
 
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.factory.wallet.WalletFactory;
@@ -20,6 +21,7 @@ import org.watchdogs.juno.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
  * Bean wiring is handled in {@code WalletUseCaseConfig}.
  * </p>
  */
+@Service
 @Transactional
 public class CreateWalletUseCase implements CreateWalletService {
 	private final WalletRepository walletRepository;
