@@ -1,5 +1,6 @@
 package org.watchdogs.juno.domain.validator.wallet;
 
+import org.springframework.stereotype.Component;
 import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.enums.wallet.Currency;
 import org.watchdogs.juno.domain.enums.wallet.WalletType;
@@ -15,6 +16,7 @@ import java.util.UUID;
  * Depends on {@link WalletRepository} to query existing state.
  * </p>
  */
+@Component
 public class WalletValidator {
 	private final WalletRepository walletRepository;
 
