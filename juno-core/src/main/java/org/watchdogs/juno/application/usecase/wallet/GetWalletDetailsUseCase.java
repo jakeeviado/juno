@@ -25,6 +25,6 @@ public class GetWalletDetailsUseCase implements GetWalletDetailsService {
 	@Override
 	public Wallet getDetails(UUID walletId) {
 		return walletRepository.findById(walletId).orElseThrow(() ->
-			   new WalletNotFoundException(String.format("Wallet %s not found", walletId)));
+			   new WalletNotFoundException(walletId));
 	}
 }

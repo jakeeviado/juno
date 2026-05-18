@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.watchdogs.juno.application.command.transaction.TransferCommand;
 import org.watchdogs.juno.domain.entity.transaction.Transaction;
 import org.watchdogs.juno.domain.service.transaction.DepositService;
 import org.watchdogs.juno.domain.service.transaction.TransferService;
@@ -68,18 +69,22 @@ public class TransactionController {
 	/**
 	 * Transfers funds between wallets.
 	 * Returns 409 Conflict if the idempotency key already exists.
-	 * */
+	 * Returns 404 Not Found if either wallet does not exist.
+	 * Returns 422 Unprocessable Entity if either wallet is FROZEN or CLOSED, or insufficient funds.
+	 * Returns 400 Bad Request if wallets have different currencies or are the same wallet.
+	 */
 	@PostMapping("/transfer")
 	public ResponseEntity<ApiResponse<TransactionResponseDTO>> transfer(@Valid @RequestBody TransferRequestDTO request) {
 		Transaction transaction = transferService.transfer(
-			   request.getSourceWalletId(),
-			   request.getTargetWalletId(),
-			   request.getAmount(),
-			   request.getCurrency(),
-			   request.getIdempotencyKey()
+			   new TransferCommand(
+					 request.getSourceWalletId(),
+					 request.getTargetWalletId(),
+					 request.getAmount(),
+					 request.getCurrency(),
+					 request.getIdempotencyKey()
+			   )
 		);
 		return ResponseEntity
-			   .status(HttpStatus.CREATED)
-			   .body(ApiResponse.success(HttpStatus.CREATED.value(), "Transfer successful", TransactionResponseDTO.from(transaction)));
+			   .ok(ApiResponse.success(HttpStatus.OK.value(), "Transfer completed successfully", TransactionResponseDTO.from(transaction)));
 	}
 }

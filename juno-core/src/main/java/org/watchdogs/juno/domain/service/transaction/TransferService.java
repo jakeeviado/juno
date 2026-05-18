@@ -1,5 +1,6 @@
 package org.watchdogs.juno.domain.service.transaction;
 
+import org.watchdogs.juno.application.command.transaction.TransferCommand;
 import org.watchdogs.juno.domain.entity.transaction.Transaction;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
 
@@ -33,17 +34,8 @@ public interface TransferService {
 	 * ledger entries are written and both balances are updated.
 	 * </p>
 	 *
-	 * @param sourceWalletId  the UUID of the wallet to debit; must not be {@code null}
-	 * @param targetWalletId  the UUID of the wallet to credit; must not be {@code null}
-	 *                        and must differ from {@code sourceWalletId}
-	 * @param amount          the amount to transfer; must be positive
-	 * @param currency        the ISO 4217 currency code (e.g. {@code "PHP"}, {@code "USD"});
-	 *                        must match the currency of both wallets
-	 * @param idempotencyKey  a client-generated unique key to ensure exactly-once processing;
-	 *                        must not be blank
-	 *
 	 * @return the newly created {@link Transaction} in {@code PENDING} status
 	 * @throws DuplicateIdempotencyKeyException if a transaction with the given idempotency key already exists
 	 * */
-	Transaction transfer(UUID sourceWalletId, UUID targetWalletId, BigDecimal amount, String currency, String idempotencyKey);
+	Transaction transfer(TransferCommand transferCommand);
 }

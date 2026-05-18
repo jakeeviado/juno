@@ -36,7 +36,7 @@ public class GetWalletBalanceUseCase implements GetWalletBalanceService {
 	 */
 	@Override
 	public WalletBalance getBalance(UUID walletId) {
-		Wallet wallet = walletRepository.findById(walletId).orElseThrow(() -> new WalletNotFoundException(String.format("Wallet %s not found", walletId)));
+		Wallet wallet = walletRepository.findById(walletId).orElseThrow(() -> new WalletNotFoundException(walletId));
 		BigDecimal balance = ledgerRepository.computeBalanceByWalletId(walletId);
 		return new WalletBalance(walletId, balance, wallet.getCurrency().name(), Instant.now());
 	}

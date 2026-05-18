@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
-import org.watchdogs.juno.domain.exception.wallet.DuplicateWalletException;
-import org.watchdogs.juno.domain.exception.wallet.WalletNotFoundException;
+import org.watchdogs.juno.domain.exception.transaction.InsufficientFundsException;
+import org.watchdogs.juno.domain.exception.wallet.*;
 import org.watchdogs.juno.infrastructure.web.common.ApiResponse;
 import org.watchdogs.juno.infrastructure.web.dto.transaction.TransactionResponseDTO;
 import tools.jackson.databind.exc.InvalidFormatException;
@@ -82,6 +82,34 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiResponse<Void>> handleWalletNotFound(WalletNotFoundException ex) {
 		return ResponseEntity
 			   .status(404)
+			   .body(ApiResponse.error(404, ex.getMessage()));
+	}
+
+	@ExceptionHandler(WalletNotActiveException.class)
+	public ResponseEntity<ApiResponse<Void>> handleWalletNotActive(WalletNotActiveException ex) {
+		return ResponseEntity
+			   .status(400)
+			   .body(ApiResponse.error(404, ex.getMessage()));
+	}
+
+	@ExceptionHandler(InsufficientFundsException.class)
+	public ResponseEntity<ApiResponse<Void>> handleInsufficientFunds(InsufficientFundsException ex) {
+		return ResponseEntity
+			   .status(422)
+			   .body(ApiResponse.error(404, ex.getMessage()));
+	}
+
+	@ExceptionHandler(SameWalletTransferException.class)
+	public ResponseEntity<ApiResponse<Void>> handleSameWalletTransfer(SameWalletTransferException ex) {
+		return ResponseEntity
+			   .status(400)
+			   .body(ApiResponse.error(404, ex.getMessage()));
+	}
+
+	@ExceptionHandler(WalletCurrencyMismatchException.class)
+	public ResponseEntity<ApiResponse<Void>> handleWalletCurrentMismatch(WalletCurrencyMismatchException ex) {
+		return ResponseEntity
+			   .status(400)
 			   .body(ApiResponse.error(404, ex.getMessage()));
 	}
 
