@@ -3,12 +3,24 @@ package org.watchdogs.juno.application.usecase.transaction;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.watchdogs.juno.application.command.ledger.WriteLedgerEntriesCommand;
+import org.watchdogs.juno.application.command.transaction.TransferCommand;
 import org.watchdogs.juno.domain.entity.transaction.Transaction;
 import org.watchdogs.juno.domain.enums.transaction.TransactionStatus;
 import org.watchdogs.juno.domain.enums.transaction.TransactionType;
+import org.watchdogs.juno.domain.enums.wallet.WalletStatus;
+import org.watchdogs.juno.domain.event.transaction.PaymentCompletedEvent;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.watchdogs.juno.domain.exception.transaction.InsufficientFundsException;
+import org.watchdogs.juno.domain.exception.wallet.SameWalletTransferException;
+import org.watchdogs.juno.domain.exception.wallet.WalletCurrencyMismatchException;
+import org.watchdogs.juno.domain.exception.wallet.WalletNotActiveException;
+import org.watchdogs.juno.domain.exception.wallet.WalletNotFoundException;
+import org.watchdogs.juno.domain.port.ledger.LedgerRepository;
 import org.watchdogs.juno.domain.port.transaction.TransactionRepository;
+import org.watchdogs.juno.domain.service.ledger.WriteLedgerEntriesService;
 import org.watchdogs.juno.domain.validator.transaction.TransactionValidator;
+import org.watchdogs.juno.infrastructure.messaging.PaymentEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -19,23 +31,49 @@ import static org.mockito.Mockito.*;
 
 class TransferUseCaseTest {
 
-	private TransactionRepository transactionRepository;
-	private TransactionValidator transactionValidator;
-	private TransferUseCase useCase;
+	private TransactionRepository    transactionRepository;
+	private LedgerRepository         ledgerRepository;
+	private WriteLedgerEntriesService writeLedgerEntriesService;
+	private TransactionValidator     transactionValidator;
+	private TransferUseCase          useCase;
+	private PaymentEventPublisher    eventPublisher;
 
 	@BeforeEach
 	void setUp() {
-		transactionRepository = mock(TransactionRepository.class);
-		transactionValidator  = mock(TransactionValidator.class);
-		useCase = new TransferUseCase(transactionRepository, transactionValidator);
-		when(transactionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+		transactionRepository     = mock(TransactionRepository.class);
+		ledgerRepository          = mock(LedgerRepository.class);
+		writeLedgerEntriesService = mock(WriteLedgerEntriesService.class);
+		transactionValidator      = mock(TransactionValidator.class);
+		eventPublisher            = mock(PaymentEventPublisher.class);
+
+		useCase = new TransferUseCase(
+			   transactionRepository,
+			   ledgerRepository,
+			   writeLedgerEntriesService,
+			   transactionValidator,
+			   eventPublisher
+		);
+
+		when(transactionRepository.save(any())).thenAnswer(inv -> {
+			Transaction t = inv.getArgument(0);
+			var field = Transaction.class.getDeclaredField("id");
+			field.setAccessible(true);
+			if (field.get(t) == null) {
+				field.set(t, UUID.randomUUID());
+			}
+			return t;
+		});
+
+		when(ledgerRepository.computeBalanceByWalletId(any()))
+			   .thenReturn(new BigDecimal("1000.00"));
 	}
 
 	@Test
-	void savesTransactionWhenIdempotencyKeyIsNew() {
-		useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", UUID.randomUUID().toString());
+	void savesTransactionAndWritesLedgerEntries() {
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()));
 
-		verify(transactionRepository, times(1)).save(any());
+		verify(transactionRepository, times(2)).save(any()); // PENDING + COMPLETED
+		verify(writeLedgerEntriesService, times(1)).execute(any(WriteLedgerEntriesCommand.class));
 	}
 
 	@Test
@@ -45,8 +83,148 @@ class TransferUseCaseTest {
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
-			   useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", key)
+			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key))
 		).isInstanceOf(DuplicateIdempotencyKeyException.class);
+
+		verify(transactionRepository, never()).save(any());
+	}
+
+	@Test
+	void throwsWhenSameWallet() {
+		UUID walletId = UUID.randomUUID();
+		doThrow(new SameWalletTransferException(walletId))
+			   .when(transactionValidator).validateNotSameWallet(walletId, walletId);
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(walletId, walletId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(SameWalletTransferException.class);
+
+		verify(transactionRepository, never()).save(any());
+	}
+
+	@Test
+	void throwsWhenCurrencyMismatch() {
+		UUID sourceId = UUID.randomUUID();
+		UUID targetId = UUID.randomUUID();
+		doThrow(new WalletCurrencyMismatchException("PHP", "USD"))
+			   .when(transactionValidator).validateCurrencyMatch(sourceId, targetId);
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, targetId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletCurrencyMismatchException.class);
+
+		verify(transactionRepository, never()).save(any());
+	}
+
+	@Test
+	void throwsWhenSourceWalletNotFound() {
+		UUID sourceId = UUID.randomUUID();
+		doThrow(new WalletNotFoundException(sourceId))
+			   .when(transactionValidator).validateWalletActive(sourceId);
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletNotFoundException.class);
+
+		verify(transactionRepository, never()).save(any());
+	}
+
+	@Test
+	void throwsWhenInsufficientFunds() {
+		UUID sourceId = UUID.randomUUID();
+		BigDecimal balance = new BigDecimal("50.00");
+		BigDecimal amount  = new BigDecimal("100.00");
+		when(ledgerRepository.computeBalanceByWalletId(sourceId)).thenReturn(balance);
+		doThrow(new InsufficientFundsException(sourceId, balance, amount))
+			   .when(transactionValidator).validateSufficientFunds(sourceId, balance, amount);
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(InsufficientFundsException.class);
+
+		verify(transactionRepository, never()).save(any());
+	}
+
+	@Test
+	void savedTransactionHasCorrectType() {
+		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()));
+
+		verify(transactionRepository, times(2)).save(captor.capture());
+		assertThat(captor.getAllValues().getFirst().getType()).isEqualTo(TransactionType.TRANSFER);
+	}
+
+	@Test
+	void transactionIsCompletedAfterLedgerWrite() {
+		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()));
+
+		verify(transactionRepository, times(2)).save(captor.capture());
+		assertThat(captor.getAllValues().get(1).getStatus()).isEqualTo(TransactionStatus.COMPLETED);
+	}
+
+	@Test
+	void savedTransactionPreservesSourceAndTargetWallets() {
+		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+		UUID sourceWalletId = UUID.randomUUID();
+		UUID targetWalletId = UUID.randomUUID();
+
+		useCase.transfer(buildCommand(sourceWalletId, targetWalletId, "100.00", UUID.randomUUID().toString()));
+
+		verify(transactionRepository, times(2)).save(captor.capture());
+		assertThat(captor.getAllValues().getFirst().getWalletId()).isEqualTo(sourceWalletId);
+		assertThat(captor.getAllValues().getFirst().getTargetWalletId()).isEqualTo(targetWalletId);
+	}
+
+	@Test
+	void savedTransactionPreservesAmount() {
+		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+		BigDecimal amount = new BigDecimal("999.00");
+		when(ledgerRepository.computeBalanceByWalletId(any())).thenReturn(new BigDecimal("9999.00"));
+
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "999.00", UUID.randomUUID().toString()));
+
+		verify(transactionRepository, times(2)).save(captor.capture());
+		assertThat(captor.getAllValues().getFirst().getAmount()).isEqualByComparingTo(amount);
+	}
+
+	@Test
+	void validatorIsCalledWithIdempotencyKey() {
+		String key = UUID.randomUUID().toString();
+
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key));
+
+		verify(transactionValidator, times(1)).validateIdempotencyKey(key);
+	}
+
+	@Test
+	void allValidatorsAreCalledInOrder() {
+		UUID sourceId = UUID.randomUUID();
+		UUID targetId = UUID.randomUUID();
+		String key    = UUID.randomUUID().toString();
+
+		useCase.transfer(buildCommand(sourceId, targetId, "100.00", key));
+
+		var inOrder = inOrder(transactionValidator);
+		inOrder.verify(transactionValidator).validateIdempotencyKey(key);
+		inOrder.verify(transactionValidator).validateNotSameWallet(sourceId, targetId);
+		inOrder.verify(transactionValidator).validateCurrencyMatch(sourceId, targetId);
+		inOrder.verify(transactionValidator).validateWalletActive(sourceId);
+		inOrder.verify(transactionValidator).validateWalletActive(targetId);
+		inOrder.verify(transactionValidator).validateSufficientFunds(eq(sourceId), any(), any());
+	}
+
+	@Test
+	void throwsWhenTargetWalletNotFound() {
+		UUID targetId = UUID.randomUUID();
+		doThrow(new WalletNotFoundException(targetId))
+			   .when(transactionValidator).validateWalletActive(targetId);
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(UUID.randomUUID(), targetId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletNotFoundException.class);
 
 		verify(transactionRepository, never()).save(any());
 	}
@@ -59,63 +237,107 @@ class TransferUseCaseTest {
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
-			   useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", key)
+			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key))
 		).isInstanceOf(DuplicateIdempotencyKeyException.class)
 			   .extracting(ex -> ((DuplicateIdempotencyKeyException) ex).getOriginalTransaction())
 			   .isEqualTo(existing);
 	}
 
 	@Test
-	void savedTransactionHasCorrectType() {
-		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+	void ledgerIsNotWrittenWhenSameWallet() {
+		UUID walletId = UUID.randomUUID();
+		doThrow(new SameWalletTransferException(walletId))
+			   .when(transactionValidator).validateNotSameWallet(walletId, walletId);
 
-		useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", UUID.randomUUID().toString());
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(walletId, walletId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(SameWalletTransferException.class);
 
-		verify(transactionRepository).save(captor.capture());
-		assertThat(captor.getValue().getType()).isEqualTo(TransactionType.TRANSFER);
+		verify(writeLedgerEntriesService, never()).execute(any());
 	}
 
 	@Test
-	void savedTransactionHasPendingStatus() {
-		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+	void ledgerIsNotWrittenWhenInsufficientFunds() {
+		UUID sourceId = UUID.randomUUID();
+		BigDecimal balance = new BigDecimal("50.00");
+		BigDecimal amount  = new BigDecimal("100.00");
+		when(ledgerRepository.computeBalanceByWalletId(sourceId)).thenReturn(balance);
+		doThrow(new InsufficientFundsException(sourceId, balance, amount))
+			   .when(transactionValidator).validateSufficientFunds(sourceId, balance, amount);
 
-		useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", UUID.randomUUID().toString());
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(InsufficientFundsException.class);
 
-		verify(transactionRepository).save(captor.capture());
-		assertThat(captor.getValue().getStatus()).isEqualTo(TransactionStatus.PENDING);
+		verify(writeLedgerEntriesService, never()).execute(any());
 	}
 
 	@Test
-	void savedTransactionPreservesSourceAndTargetWallets() {
-		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-		UUID sourceWalletId = UUID.randomUUID();
-		UUID targetWalletId = UUID.randomUUID();
+	void ledgerIsNotWrittenWhenCurrencyMismatch() {
+		UUID sourceId = UUID.randomUUID();
+		UUID targetId = UUID.randomUUID();
+		doThrow(new WalletCurrencyMismatchException("PHP", "USD"))
+			   .when(transactionValidator).validateCurrencyMatch(sourceId, targetId);
 
-		useCase.transfer(sourceWalletId, targetWalletId, new BigDecimal("100.00"), "PHP", UUID.randomUUID().toString());
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, targetId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletCurrencyMismatchException.class);
 
-		verify(transactionRepository).save(captor.capture());
-		assertThat(captor.getValue().getWalletId()).isEqualTo(sourceWalletId);
-		assertThat(captor.getValue().getTargetWalletId()).isEqualTo(targetWalletId);
+		verify(writeLedgerEntriesService, never()).execute(any());
 	}
 
 	@Test
-	void savedTransactionPreservesAmount() {
-		ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-		BigDecimal amount = new BigDecimal("999.00");
+	void throwsWhenSourceWalletFrozenOrClosed() {
+		UUID sourceId = UUID.randomUUID();
+		doThrow(new WalletNotActiveException(sourceId, WalletStatus.FROZEN))
+			   .when(transactionValidator).validateWalletActive(sourceId);
 
-		useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), amount, "PHP", UUID.randomUUID().toString());
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletNotActiveException.class);
 
-		verify(transactionRepository).save(captor.capture());
-		assertThat(captor.getValue().getAmount()).isEqualByComparingTo(amount);
+		verify(transactionRepository, never()).save(any());
+		verify(writeLedgerEntriesService, never()).execute(any());
 	}
 
 	@Test
-	void validatorIsCalledWithIdempotencyKey() {
-		String key = UUID.randomUUID().toString();
+	void throwsWhenTargetWalletFrozenOrClosed() {
+		UUID targetId = UUID.randomUUID();
+		doThrow(new WalletNotActiveException(targetId, WalletStatus.CLOSED))
+			   .when(transactionValidator).validateWalletActive(targetId);
 
-		useCase.transfer(UUID.randomUUID(), UUID.randomUUID(), new BigDecimal("100.00"), "PHP", key);
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(UUID.randomUUID(), targetId, "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(WalletNotActiveException.class);
 
-		verify(transactionValidator, times(1)).validateIdempotencyKey(key);
+		verify(transactionRepository, never()).save(any());
+		verify(writeLedgerEntriesService, never()).execute(any());
+	}
+
+	@Test
+	void publishesPaymentCompletedEventAfterSuccessfulTransfer() {
+		ArgumentCaptor<PaymentCompletedEvent> captor = ArgumentCaptor.forClass(PaymentCompletedEvent.class);
+
+		useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()));
+
+		verify(eventPublisher, times(1)).publishPaymentCompleted(captor.capture());
+		assertThat(captor.getValue().transactionId()).isNotNull();
+	}
+
+	@Test
+	void doesNotPublishEventWhenValidationFails() {
+		doThrow(new InsufficientFundsException(UUID.randomUUID(), new BigDecimal("50.00"), new BigDecimal("100.00")))
+			   .when(transactionValidator).validateSufficientFunds(any(), any(), any());
+
+		assertThatThrownBy(() ->
+			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
+		).isInstanceOf(InsufficientFundsException.class);
+
+		verify(eventPublisher, never()).publishPaymentCompleted(any());
+	}
+
+	private TransferCommand buildCommand(UUID sourceWalletId, UUID targetWalletId, String amount, String idempotencyKey) {
+		return new TransferCommand(sourceWalletId, targetWalletId, new BigDecimal(amount), "PHP", idempotencyKey);
 	}
 
 	private Transaction buildTransaction() {

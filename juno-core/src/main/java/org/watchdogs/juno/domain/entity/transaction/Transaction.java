@@ -58,4 +58,12 @@ public class Transaction {
 	private Instant createdAt = Instant.now();
 
 	protected Transaction() {}
+
+	/**
+	 * Transitions this transaction to {@link TransactionStatus#COMPLETED}.
+	 * Called after all ledger entries have been successfully written.
+	 * */
+	public void complete() {
+		this.status = TransactionStatus.COMPLETED;
+	}
 }
