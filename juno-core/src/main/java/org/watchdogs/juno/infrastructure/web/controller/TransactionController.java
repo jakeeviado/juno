@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.watchdogs.juno.application.command.transaction.DepositCommand;
 import org.watchdogs.juno.application.command.transaction.TransferCommand;
 import org.watchdogs.juno.domain.entity.transaction.Transaction;
 import org.watchdogs.juno.domain.service.transaction.DepositService;
@@ -38,15 +39,17 @@ public class TransactionController {
 	 * */
 	@PostMapping("/deposit")
 	public ResponseEntity<ApiResponse<TransactionResponseDTO>> deposit(@Valid @RequestBody DepositRequestDTO request) {
-		Transaction transaction = depositService.deposit(
-			   request.getWalletId(),
-			   request.getAmount(),
-			   request.getCurrency(),
-			   request.getIdempotencyKey()
+		DepositCommand command = new DepositCommand(
+				request.getWalletId(),
+				request.getAmount(),
+				request.getCurrency(),
+				request.getIdempotencyKey(),
+				request.getSource()
 		);
+		Transaction transaction = depositService.deposit(command);
 		return ResponseEntity
-			   .status(HttpStatus.CREATED)
-			   .body(ApiResponse.success(HttpStatus.CREATED.value(), "Deposit successful", TransactionResponseDTO.from(transaction)));
+				.status(HttpStatus.CREATED)
+				.body(ApiResponse.success(HttpStatus.CREATED.value(), "Deposit initiated", TransactionResponseDTO.from(transaction)));
 	}
 
 	/**

@@ -5,6 +5,7 @@ import org.watchdogs.juno.domain.entity.wallet.Wallet;
 import org.watchdogs.juno.domain.enums.wallet.WalletStatus;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
 import org.watchdogs.juno.domain.exception.transaction.InsufficientFundsException;
+import org.watchdogs.juno.domain.exception.transaction.InvalidAmountException;
 import org.watchdogs.juno.domain.exception.wallet.SameWalletTransferException;
 import org.watchdogs.juno.domain.exception.wallet.WalletCurrencyMismatchException;
 import org.watchdogs.juno.domain.exception.wallet.WalletNotActiveException;
@@ -49,6 +50,11 @@ public class TransactionValidator {
 		if (wallet.getStatus() == WalletStatus.FROZEN || wallet.getStatus() == WalletStatus.CLOSED) {
 			throw new WalletNotActiveException(walletId, wallet.getStatus());
 		}
+	}
+
+	public void validatePositiveAmount(BigDecimal amount) {
+		if (amount.compareTo(BigDecimal.ZERO) <= 0)
+			throw new InvalidAmountException(amount);
 	}
 
 	public void validateSufficientFunds(UUID walletId, BigDecimal balance, BigDecimal amount) {

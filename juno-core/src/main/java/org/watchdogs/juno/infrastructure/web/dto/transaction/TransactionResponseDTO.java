@@ -15,21 +15,23 @@ public record TransactionResponseDTO(
 	   UUID targetWalletId,
 	   TransactionType type,
 	   TransactionStatus status,
+	   String gatewayReference,
 	   BigDecimal amount,
 	   String currency,
 	   Instant createdAt)
 {
 	public static TransactionResponseDTO from(Transaction transaction) {
 		return new TransactionResponseDTO(
-			   transaction.getId(),
-			   transaction.getIdempotencyKey(),
-			   transaction.getWalletId(),
-			   transaction.getTargetWalletId(),
-			   transaction.getType(),
-			   transaction.getStatus(),
-			   transaction.getAmount(),
-			   transaction.getCurrency(),
-			   transaction.getCreatedAt()
+			    transaction.getId(),
+			    transaction.getIdempotencyKey(),
+			    transaction.getWalletId(),
+			    transaction.getTargetWalletId(),
+			    transaction.getType(),
+			    transaction.getStatus(),
+				transaction.getGatewayReference(),
+			    transaction.getAmount(),
+			    transaction.getCurrency(),
+			    transaction.getCreatedAt()
 		);
 	}
 }

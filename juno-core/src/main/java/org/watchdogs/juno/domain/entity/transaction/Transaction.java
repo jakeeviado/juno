@@ -47,6 +47,9 @@ public class Transaction {
 	@Column(nullable = false)
 	private TransactionStatus status;
 
+	@Column
+	private String gatewayReference;
+
 	@Column(nullable = false, precision = 19, scale = 4)
 	private BigDecimal amount;
 
