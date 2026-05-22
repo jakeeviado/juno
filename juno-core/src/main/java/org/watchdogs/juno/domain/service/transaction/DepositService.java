@@ -1,5 +1,6 @@
 package org.watchdogs.juno.domain.service.transaction;
 
+import org.watchdogs.juno.application.command.transaction.DepositCommand;
 import org.watchdogs.juno.domain.entity.transaction.Transaction;
 import org.watchdogs.juno.domain.exception.transaction.DuplicateIdempotencyKeyException;
 
@@ -31,14 +32,8 @@ public interface DepositService {
 	 * the payment gateway confirms the outcome via webhook.
 	 * </p>
 	 *
-	 * @param walletId        the UUID of the destination wallet; must not be {@code null}
-	 * @param amount          the amount to deposit; must be positive
-	 * @param currency        the ISO 4217 currency code (e.g. {@code "PHP"}, {@code "USD"})
-	 * @param idempotencyKey  a client-generated unique key to ensure exactly-once processing;
-	 *                        must not be blank
-	 *
 	 * @return the newly created {@link Transaction} in {@code PENDING} status
 	 * @throws DuplicateIdempotencyKeyException if a transaction with the given idempotency key already exists
 	 * */
-	Transaction deposit(UUID walletId, BigDecimal amount, String currency, String idempotencyKey);
+	Transaction deposit(DepositCommand depositCommand);
 }

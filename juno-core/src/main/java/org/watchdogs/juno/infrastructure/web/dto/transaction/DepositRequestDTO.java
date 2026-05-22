@@ -23,4 +23,7 @@ public class DepositRequestDTO {
 
 	@NotBlank
 	private String idempotencyKey;
+
+	@NotBlank
+	private String source;
 }

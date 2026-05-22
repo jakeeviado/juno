@@ -1,11 +1,8 @@
 spring:
   application:
     name: juno
-
-  # switch this into 'prod' when deploying
   profiles:
     active: dev
-
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -20,3 +17,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "org.watchdogs.juno.*"
+
+paymongo:
+  secret-key: ${PAYMONGO_SECRET_KEY}
+  base-url: ${PAYMONGO_BASE_URL:https://api.paymongo.com}

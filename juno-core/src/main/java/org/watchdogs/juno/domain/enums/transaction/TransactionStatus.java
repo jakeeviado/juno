@@ -5,6 +5,7 @@ package org.watchdogs.juno.domain.enums.transaction;
  * @see org.watchdogs.juno.domain.entity.transaction.Transaction
  * */
 public enum TransactionStatus {
+	INITIATED,
 	PENDING,
 	COMPLETED,
 	FAILED
