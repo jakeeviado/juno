@@ -16,7 +16,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "org.watchdogs.juno.*"
+        spring.json.trusted.packages: "org.juno.core.*"
 
 paymongo:
   secret-key: ${PAYMONGO_SECRET_KEY}
