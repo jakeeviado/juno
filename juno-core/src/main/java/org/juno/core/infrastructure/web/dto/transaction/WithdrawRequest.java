@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Getter
-public class DepositRequestDTO {
+public class WithdrawRequest {
 
 	@NotNull
 	private UUID walletId;
@@ -23,7 +23,4 @@ public class DepositRequestDTO {
 
 	@NotBlank
 	private String idempotencyKey;
-
-	@NotBlank
-	private String source;
 }

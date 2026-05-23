@@ -11,10 +11,10 @@ import org.juno.core.domain.service.transaction.DepositService;
 import org.juno.core.domain.service.transaction.TransferService;
 import org.juno.core.domain.service.transaction.WithdrawService;
 import org.juno.core.infrastructure.web.common.ApiResponse;
-import org.juno.core.infrastructure.web.dto.transaction.DepositRequestDTO;
-import org.juno.core.infrastructure.web.dto.transaction.TransactionResponseDTO;
-import org.juno.core.infrastructure.web.dto.transaction.TransferRequestDTO;
-import org.juno.core.infrastructure.web.dto.transaction.WithdrawRequestDTO;
+import org.juno.core.infrastructure.web.dto.transaction.DepositRequest;
+import org.juno.core.infrastructure.web.dto.transaction.TransactionResponse;
+import org.juno.core.infrastructure.web.dto.transaction.TransferRequest;
+import org.juno.core.infrastructure.web.dto.transaction.WithdrawRequest;
 
 /**
  * REST controller for transaction operations.
@@ -38,7 +38,7 @@ public class TransactionController {
 	 * Returns 409 Conflict if the idempotency key already exists.
 	 * */
 	@PostMapping("/deposit")
-	public ResponseEntity<ApiResponse<TransactionResponseDTO>> deposit(@Valid @RequestBody DepositRequestDTO request) {
+	public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
 		DepositCommand command = new DepositCommand(
 				request.getWalletId(),
 				request.getAmount(),
@@ -49,7 +49,7 @@ public class TransactionController {
 		Transaction transaction = depositService.deposit(command);
 		return ResponseEntity
 				.status(HttpStatus.CREATED)
-				.body(ApiResponse.success(HttpStatus.CREATED.value(), "Deposit initiated", TransactionResponseDTO.from(transaction)));
+				.body(ApiResponse.success(HttpStatus.CREATED.value(), "Deposit initiated", TransactionResponse.from(transaction)));
 	}
 
 	/**
@@ -57,7 +57,7 @@ public class TransactionController {
 	 * Returns 409 Conflict if the idempotency key already exists.
 	 * */
 	@PostMapping("/withdraw")
-	public ResponseEntity<ApiResponse<TransactionResponseDTO>> withdraw(@Valid @RequestBody WithdrawRequestDTO request) {
+	public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(@Valid @RequestBody WithdrawRequest request) {
 		Transaction transaction = withdrawService.withdraw(
 			   request.getWalletId(),
 			   request.getAmount(),
@@ -66,7 +66,7 @@ public class TransactionController {
 		);
 		return ResponseEntity
 			   .status(HttpStatus.CREATED)
-			   .body(ApiResponse.success(HttpStatus.CREATED.value(), "Withdrawal successful", TransactionResponseDTO.from(transaction)));
+			   .body(ApiResponse.success(HttpStatus.CREATED.value(), "Withdrawal successful", TransactionResponse.from(transaction)));
 	}
 
 	/**
@@ -77,7 +77,7 @@ public class TransactionController {
 	 * Returns 400 Bad Request if wallets have different currencies or are the same wallet.
 	 */
 	@PostMapping("/transfer")
-	public ResponseEntity<ApiResponse<TransactionResponseDTO>> transfer(@Valid @RequestBody TransferRequestDTO request) {
+	public ResponseEntity<ApiResponse<TransactionResponse>> transfer(@Valid @RequestBody TransferRequest request) {
 		Transaction transaction = transferService.transfer(
 			   new TransferCommand(
 					 request.getSourceWalletId(),
@@ -88,6 +88,6 @@ public class TransactionController {
 			   )
 		);
 		return ResponseEntity
-			   .ok(ApiResponse.success(HttpStatus.OK.value(), "Transfer completed successfully", TransactionResponseDTO.from(transaction)));
+			   .ok(ApiResponse.success(HttpStatus.OK.value(), "Transfer completed successfully", TransactionResponse.from(transaction)));
 	}
 }

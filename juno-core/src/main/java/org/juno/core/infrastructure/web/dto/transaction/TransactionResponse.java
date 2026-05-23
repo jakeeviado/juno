@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-public record TransactionResponseDTO(
+public record TransactionResponse(
 	   UUID id,
 	   String idempotencyKey,
 	   UUID walletId,
@@ -20,8 +20,8 @@ public record TransactionResponseDTO(
 	   String currency,
 	   Instant createdAt)
 {
-	public static TransactionResponseDTO from(Transaction transaction) {
-		return new TransactionResponseDTO(
+	public static TransactionResponse from(Transaction transaction) {
+		return new TransactionResponse(
 			    transaction.getId(),
 			    transaction.getIdempotencyKey(),
 			    transaction.getWalletId(),

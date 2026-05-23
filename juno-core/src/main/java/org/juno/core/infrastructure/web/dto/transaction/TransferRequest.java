@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Getter
-public class TransferRequestDTO {
+public class TransferRequest {
 
 	@NotNull
 	private UUID sourceWalletId;

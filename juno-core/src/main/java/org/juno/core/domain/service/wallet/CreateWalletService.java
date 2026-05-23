@@ -1,7 +1,7 @@
 package org.juno.core.domain.service.wallet;
 
 import org.juno.core.domain.entity.wallet.Wallet;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
+import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequest;
 
 /**
  * Domain service contract for creating a new {@link Wallet}
@@ -10,5 +10,5 @@ import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
  * </p>
  */
 public interface CreateWalletService {
-	Wallet createWallet(CreateWalletRequestDTO createWalletRequestDTO);
+	Wallet createWallet(CreateWalletRequest createWalletRequest);
 }

@@ -10,10 +10,10 @@ import org.juno.core.domain.service.wallet.CreateWalletService;
 import org.juno.core.domain.service.wallet.GetWalletBalanceService;
 import org.juno.core.domain.service.wallet.GetWalletDetailsService;
 import org.juno.core.infrastructure.web.common.ApiResponse;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletResponseDTO;
-import org.juno.core.infrastructure.web.dto.wallet.GetWalletBalanceResponseDTO;
-import org.juno.core.infrastructure.web.dto.wallet.WalletResponseDTO;
+import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequest;
+import org.juno.core.infrastructure.web.dto.wallet.CreateWalletResponse;
+import org.juno.core.infrastructure.web.dto.wallet.GetWalletBalanceResponse;
+import org.juno.core.infrastructure.web.dto.wallet.WalletResponse;
 
 import java.util.UUID;
 
@@ -41,9 +41,9 @@ public class WalletController {
 	 * Creates a new wallet for the given owner.
 	 */
 	@PostMapping
-	public ResponseEntity<ApiResponse<CreateWalletResponseDTO>> createWallet(@Valid @RequestBody CreateWalletRequestDTO request) {
+	public ResponseEntity<ApiResponse<CreateWalletResponse>> createWallet(@Valid @RequestBody CreateWalletRequest request) {
 		Wallet wallet = createWalletService.createWallet(request);
-		CreateWalletResponseDTO responseDTO = CreateWalletResponseDTO.from(wallet);
+		CreateWalletResponse responseDTO = CreateWalletResponse.from(wallet);
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(HttpStatus.CREATED.value(), "Wallet created successfully", responseDTO));
 	}
 
@@ -51,17 +51,17 @@ public class WalletController {
 	 * Retrieves computed balance of a given owner.
 	 */
 	@GetMapping("/{id}/balance")
-	public ResponseEntity<ApiResponse<GetWalletBalanceResponseDTO>> getBalance(@PathVariable UUID id) {
+	public ResponseEntity<ApiResponse<GetWalletBalanceResponse>> getBalance(@PathVariable UUID id) {
 		WalletBalance balance = getWalletBalanceService.getBalance(id);
-		return ResponseEntity.ok(ApiResponse.success(200, "Balance retrieved successfully", GetWalletBalanceResponseDTO.from(balance)));
+		return ResponseEntity.ok(ApiResponse.success(200, "Balance retrieved successfully", GetWalletBalanceResponse.from(balance)));
 	}
 
 	/**
 	 * Retrieves wallet details of an owner.
 	 */
 	@GetMapping("/{walletId}")
-	public ResponseEntity<ApiResponse<WalletResponseDTO>> getWallet(@PathVariable UUID walletId) {
+	public ResponseEntity<ApiResponse<WalletResponse>> getWallet(@PathVariable UUID walletId) {
 		Wallet wallet = getWalletDetailsService.getDetails(walletId);
-		return ResponseEntity.ok(ApiResponse.success(200, "Wallet details retrieved successfully", WalletResponseDTO.from(wallet)));
+		return ResponseEntity.ok(ApiResponse.success(200, "Wallet details retrieved successfully", WalletResponse.from(wallet)));
 	}
 }
