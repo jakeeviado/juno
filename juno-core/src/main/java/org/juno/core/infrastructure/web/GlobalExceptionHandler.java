@@ -13,7 +13,7 @@ import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyExcepti
 import org.juno.core.domain.exception.transaction.InsufficientFundsException;
 import org.juno.core.domain.exception.wallet.*;
 import org.juno.core.infrastructure.web.common.ApiResponse;
-import org.juno.core.infrastructure.web.dto.transaction.TransactionResponseDTO;
+import org.juno.core.infrastructure.web.dto.transaction.TransactionResponse;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.util.Arrays;
@@ -114,10 +114,10 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(DuplicateIdempotencyKeyException.class)
-	public ResponseEntity<ApiResponse<TransactionResponseDTO>> handleDuplicateIdempotencyKey(DuplicateIdempotencyKeyException ex) {
+	public ResponseEntity<ApiResponse<TransactionResponse>> handleDuplicateIdempotencyKey(DuplicateIdempotencyKeyException ex) {
 		return ResponseEntity
 			   .status(HttpStatus.CONFLICT)
-			   .body(new ApiResponse<>(409, "Transaction with this idempotency key already exists", TransactionResponseDTO.from(ex.getOriginalTransaction()), null));
+			   .body(new ApiResponse<>(409, "Transaction with this idempotency key already exists", TransactionResponse.from(ex.getOriginalTransaction()), null));
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)

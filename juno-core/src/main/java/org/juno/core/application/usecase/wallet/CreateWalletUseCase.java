@@ -7,7 +7,7 @@ import org.juno.core.domain.factory.wallet.WalletFactory;
 import org.juno.core.domain.port.wallet.WalletRepository;
 import org.juno.core.domain.service.wallet.CreateWalletService;
 import org.juno.core.domain.validator.wallet.WalletValidator;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
+import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequest;
 
 /**
  * Use case for creating a new {@link Wallet}.
@@ -35,7 +35,7 @@ public class CreateWalletUseCase implements CreateWalletService {
 	}
 
 	@Override
-	public Wallet createWallet(CreateWalletRequestDTO dto) {
+	public Wallet createWallet(CreateWalletRequest dto) {
 		walletValidator.validateNoDuplicate(dto.getOwnerId(), dto.getType(), dto.getCurrency());
 		Wallet wallet = walletFactory.create(dto);
 		return walletRepository.save(wallet);

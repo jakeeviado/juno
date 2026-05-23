@@ -10,14 +10,14 @@ import java.util.UUID;
 
 @Getter
 @Builder
-public class GetWalletBalanceResponseDTO {
+public class GetWalletBalanceResponse {
 	private UUID walletId;
 	private BigDecimal balance;
 	private String currency;
 	private Instant computedAt;
 
-	public static GetWalletBalanceResponseDTO from(WalletBalance walletBalance) {
-		return GetWalletBalanceResponseDTO.builder()
+	public static GetWalletBalanceResponse from(WalletBalance walletBalance) {
+		return GetWalletBalanceResponse.builder()
 			   .walletId(walletBalance.walletId())
 			   .balance(walletBalance.balance())
 			   .currency(walletBalance.currency())

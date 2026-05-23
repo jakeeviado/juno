@@ -16,7 +16,7 @@ import java.util.UUID;
  */
 @Getter
 @Builder
-public class CreateWalletResponseDTO {
+public class CreateWalletResponse {
 	private UUID walletId;
 	private UUID ownerId;
 	private String type;
@@ -25,10 +25,10 @@ public class CreateWalletResponseDTO {
 	private Date createdAt;
 
 	/**
-	 * Maps a {@link Wallet} domain entity to a {@link CreateWalletResponseDTO}.
+	 * Maps a {@link Wallet} domain entity to a {@link CreateWalletResponse}.
 	 */
-	public static CreateWalletResponseDTO from(Wallet wallet) {
-		return CreateWalletResponseDTO.builder()
+	public static CreateWalletResponse from(Wallet wallet) {
+		return CreateWalletResponse.builder()
 			   .walletId(wallet.getId())
 			   .ownerId(wallet.getOwnerId())
 			   .type(wallet.getType().name())

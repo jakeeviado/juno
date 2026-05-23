@@ -3,7 +3,7 @@ package org.juno.core.domain.factory.wallet;
 import org.springframework.stereotype.Component;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.WalletStatus;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequestDTO;
+import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequest;
 
 import java.time.Instant;
 import java.util.Date;
@@ -25,7 +25,7 @@ public class WalletFactory {
 	 * @param dto the incoming wallet creation request
 	 * @return a new, unpersisted {@link Wallet} instance
 	 */
-	public Wallet create(CreateWalletRequestDTO dto) {
+	public Wallet create(CreateWalletRequest dto) {
 		Wallet wallet = new Wallet();
 		Date now = Date.from(Instant.now());
 		wallet.setOwnerId(dto.getOwnerId());

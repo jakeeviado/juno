@@ -8,12 +8,13 @@ import org.juno.core.domain.enums.wallet.WalletType;
 
 import java.util.UUID;
 
+// TODO: Check usage of this, being used in use case which should not be
 /**
  * Request DTO for creating a new {@link org.juno.core.domain.entity.wallet.Wallet}.
  */
 @Setter
 @Getter
-public class CreateWalletRequestDTO {
+public class CreateWalletRequest {
 	@NotNull(message = "ownerId is required")
 	private UUID ownerId;
 
