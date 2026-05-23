@@ -37,6 +37,7 @@ public class TransferUseCase implements TransferService {
 		this.eventPublisher            = eventPublisher;
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	@Transactional
 	public Transaction transfer(TransferCommand command) {

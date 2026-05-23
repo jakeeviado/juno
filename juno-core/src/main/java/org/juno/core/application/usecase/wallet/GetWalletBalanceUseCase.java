@@ -31,9 +31,7 @@ public class GetWalletBalanceUseCase implements GetWalletBalanceService {
 		this.ledgerRepository = ledgerRepository;
 	}
 
-	/**
-	 * Returns the current balance of a wallet computed from all ledger entries.
-	 */
+	/** {@inheritDoc} */
 	@Override
 	public WalletBalance getBalance(UUID walletId) {
 		Wallet wallet = walletRepository.findById(walletId).orElseThrow(() -> new WalletNotFoundException(walletId));

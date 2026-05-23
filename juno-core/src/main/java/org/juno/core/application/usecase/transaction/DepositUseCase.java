@@ -27,9 +27,7 @@ public class DepositUseCase implements DepositService {
         this.validator = transactionValidator;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	/** {@inheritDoc} */
 	@Override
 	@Transactional
 	public Transaction deposit(DepositCommand depositCommand)
