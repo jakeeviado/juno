@@ -27,6 +27,7 @@ public class WriteLedgerEntriesUseCase implements WriteLedgerEntriesService {
 		this.factory = factory;
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	@Transactional
 	public void execute(WriteLedgerEntriesCommand command) {

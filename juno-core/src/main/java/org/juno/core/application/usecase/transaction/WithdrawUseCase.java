@@ -23,6 +23,7 @@ public class WithdrawUseCase implements WithdrawService {
 		this.validator = transactionValidator;
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	@Transactional
 	public Transaction withdraw(

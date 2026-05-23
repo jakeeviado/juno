@@ -22,6 +22,7 @@ public class GetWalletDetailsUseCase implements GetWalletDetailsService {
 		this.walletRepository = walletRepository;
 	}
 
+	/** {@inheritDoc} */
 	@Override
 	public Wallet getDetails(UUID walletId) {
 		return walletRepository.findById(walletId).orElseThrow(() ->
