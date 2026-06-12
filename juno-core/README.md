@@ -5,27 +5,26 @@ A standalone payment processing and wallet management engine. Juno Core handles 
 ---
 ## Juno Core was designed to understand what happens when moving money goes wrong
 
-Three problems sit at the core of every trustworthy payment engine:
+**Core Reliability Guarantees:**
 
-**Idempotency.** A customer hits pay twice. The network drops mid-request. A retry fires unexpectedly. The system must process the payment exactly once. No double charges, no silent failures.
+**Idempotency** - All deposit, withdrawal, and transfer operations require a client-generated idempotency key, enforced at the database constraint level. Duplicate requests with the same key return the original result instead of reprocessing.
 
-**Atomicity.** A transfer takes money from one wallet and puts it in another. Two steps. If step two fails after step one succeeds, the money is gone. Juno treats both steps as one. Either both happen or neither does. There is no in-between.
+**Atomicity** - Wallet-to-wallet transfers execute as a single database transaction. Both the debit and credit either commit together or roll back together; no partial transfer state is possible.
 
-**Immutability.** When something goes wrong with a payment, you cannot go back and edit the record. You fix it by writing a new one. Every transaction is permanent. Nothing gets deleted. Nothing gets changed. The original record stays exactly as it was and the full history is always there.
+**Immutability**: Ledger entries are append-only, enforced via PostgreSQL rules that blocks any update and delete actions on ledger rows. Corrections are handled through reversal transactions that write new mirror entries rather than modifying originals, preserving full transaction history.
 
-Juno Core is also designed as a standalone microservice plugin. It has no IAM dependency and no opinion about who the user is. Any platform that needs payments passes an owner ID. Juno creates the wallet, moves the money, and publishes the events. Identity is someone else's problem.
+**Identity-agnostic design** - Juno Core has no IAM dependency. Calling services pass an owner ID; Juno handles wallet creation, balance computation (derived live from the ledger, never stored), money movement, and Kafka event publishing for completed, failed, and frozen states.
 
----
-## Core Capabilities of Juno Core
+**Core Capabilities of Juno Core:**
 
-- **Double-Entry Ledger** - every transaction creates a debit and a credit; books always balance
-- **Idempotency** - client-generated keys prevent duplicate charges at the database level
-- **Atomic Transfers** - money never disappears into a partial state; full rollback on failure
-- **Immutable Records** - ledger entries are append-only; PostgreSQL rules prevent any mutation
-- **Transaction Reversal** - completed transactions can be reversed with mirror ledger entries
-- **Gateway Abstraction** - Stripe and PayMongo behind a single domain port interface
-- **Event Publishing** - Kafka events on payment completion, failure, and wallet freeze
-- **Soft Delete** - wallets are closed, never hard deleted; financial history is always preserved
+- **Double-Entry Ledger** - every transaction creates a debit and a credit; books always balance
+- **Idempotency** - client-generated keys prevent duplicate charges at the database level
+- **Atomic Transfers** - money never disappears into a partial state; full rollback on failure
+- **Immutable Records** - ledger entries are append-only; PostgreSQL rules prevent any mutation
+- **Transaction Reversal** - completed transactions can be reversed with mirror ledger entries
+- **Gateway Abstraction** - Stripe and PayMongo behind a single domain port interface
+- **Event Publishing** - Kafka events on payment completion, failure, and wallet freeze
+- **Soft Delete** - wallets are closed, never hard deleted; financial history is always preserved
 
 **These capabilities are delivered across five modules:**
 
@@ -39,7 +38,7 @@ Juno Core is also designed as a standalone microservice plugin. It has no IAM de
 
 ---
 
-## Architecture
+## Juno Core Architecture
 
 
 <p align="center">
@@ -64,6 +63,7 @@ Juno Core is also designed as a standalone microservice plugin. It has no IAM de
 | Container        | Docker + Docker Compose |
 
 ---
-## Relation to Juno Suite
 
-Juno Suite is a personal project - a collection of production-grade financial microservices built to understand and demonstrate real-world backend engineering across payments, ledgering, analytics, infrastructure, notifications, and fraud detection.
+## Copyright
+
+Copyright (C) 2026 Jake Viado. Licensed under AGPL-3.0 — see [LICENSE](LICENSE).
