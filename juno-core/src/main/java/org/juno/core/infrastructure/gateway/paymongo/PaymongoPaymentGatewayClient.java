@@ -5,7 +5,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-import org.juno.core.domain.exception.gateway.PaymentGatewayException;
+import org.juno.core.domain.exception.gateway.PaymentGatewayEmptyResponseException;
 import org.juno.core.domain.port.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoPaymentIntentResponse;
 
@@ -53,7 +53,7 @@ public class PaymongoPaymentGatewayClient implements PaymentGatewayClient {
      * @param currency  ISO 4217 currency code (e.g. {@code "PHP"})
      * @param source    payment method type (e.g. {@code "card"}, {@code "gcash"})
      * @return the created Payment Intent ID
-     * @throws PaymentGatewayException if PayMongo returns an empty response
+     * @throws PaymentGatewayEmptyResponseException if PayMongo returns an empty response
      * @see <a href="https://developers.paymongo.com/reference/create-a-paymentintent">Create a Payment Intent</a>
      */
     @Override
@@ -75,7 +75,7 @@ public class PaymongoPaymentGatewayClient implements PaymentGatewayClient {
                 .body(PaymongoPaymentIntentResponse.class);
 
         if (response == null) {
-            throw new PaymentGatewayException("Empty response from Paymongo");
+            throw new PaymentGatewayEmptyResponseException();
         }
 
         return response.data().attributes().id();

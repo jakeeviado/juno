@@ -1,10 +1,10 @@
 package org.juno.core.domain.exception.transaction;
 
-import java.math.BigDecimal;
-import java.util.UUID;
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
 
-public class InsufficientFundsException extends RuntimeException {
-	public InsufficientFundsException(UUID walletId, BigDecimal available, BigDecimal required) {
-		super(String.format("Insufficient funds in wallet %s: available %s, required %s", walletId, available, required));
+public class InsufficientFundsException extends DomainException {
+	public InsufficientFundsException() {
+		super(ErrorCode.INSUFFICIENT_FUNDS);
 	}
 }

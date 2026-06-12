@@ -6,7 +6,7 @@ import org.mockito.ArgumentCaptor;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.port.transaction.TransactionRepository;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 
@@ -41,12 +41,12 @@ class WithdrawUseCaseTest {
 	@Test
 	void throwsDuplicateExceptionWhenIdempotencyKeyExists() {
 		String key = "duplicate-key";
-		doThrow(new DuplicateIdempotencyKeyException(buildTransaction()))
+		doThrow(new IdempotencyConflictException())
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 			   useCase.withdraw(UUID.randomUUID(), new BigDecimal("200.00"), "PHP", key)
-		).isInstanceOf(DuplicateIdempotencyKeyException.class);
+		).isInstanceOf(IdempotencyConflictException.class);
 
 		verify(transactionRepository, never()).save(any());
 	}
@@ -55,13 +55,13 @@ class WithdrawUseCaseTest {
 	void exceptionCarriesOriginalTransaction() {
 		String key = "duplicate-key";
 		Transaction existing = buildTransaction();
-		doThrow(new DuplicateIdempotencyKeyException(existing))
+		doThrow(new IdempotencyConflictException())
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 			   useCase.withdraw(UUID.randomUUID(), new BigDecimal("200.00"), "PHP", key)
-		).isInstanceOf(DuplicateIdempotencyKeyException.class)
-			   .extracting(ex -> ((DuplicateIdempotencyKeyException) ex).getOriginalTransaction())
+		).isInstanceOf(IdempotencyConflictException.class)
+			   .extracting(ex -> ((IdempotencyConflictException) ex))
 			   .isEqualTo(existing);
 	}
 

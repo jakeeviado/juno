@@ -29,7 +29,7 @@ public class WalletValidator {
 	 */
 	public void validateNoDuplicate(UUID ownerId, WalletType type, Currency currency) {
 		if (walletRepository.existsByOwnerIdAndTypeAndCurrency(ownerId, type, currency)) {
-			throw new DuplicateWalletException(String.format("Owner %s already has a %s wallet in %s", ownerId, type, currency));
+			throw new DuplicateWalletException();
 		}
 	}
 }

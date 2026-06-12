@@ -1,9 +1,10 @@
 package org.juno.core.domain.exception.transaction;
 
-import java.math.BigDecimal;
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
 
-public class InvalidAmountException extends RuntimeException {
-    public InvalidAmountException(BigDecimal amount) {
-        super("Amount must be positive, you've got: " + amount.toPlainString());
+public class InvalidAmountException extends DomainException {
+    public InvalidAmountException() {
+        super(ErrorCode.INVALID_AMOUNT);
     }
 }

@@ -1,6 +1,10 @@
 package org.juno.core.infrastructure.web.common;
 
-import lombok.Getter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import org.juno.core.infrastructure.web.filter.TraceIdContext;
+import org.slf4j.MDC;
+
+import java.time.Instant;
 
 /**
  * Generic HTTP response wrapper for all Juno API controller endpoints.
@@ -9,26 +13,35 @@ import lombok.Getter;
  *  top-level structure regardless of the endpoint or data type returned
  * </p>
  */
-@Getter
-public class ApiResponse<T> {
-	private final int status;
-	private final String message;
-	private final T data;
-	private final Object metadata;
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ApiResponse<T>(
+		boolean success,
+		String message,
+		T data,
+		ApiError error,
+		String timestamp,
+		String path,
+		String traceId
+) {
 
-	public ApiResponse(int status, String message, T data, Object metadata) {
-		this.status = status;
-		this.message = message;
-		this.data = data;
-		this.metadata = metadata;
+    /** Creates a successful response with no message */
+	public static <T> ApiResponse<T> ok(T data) {
+		return new ApiResponse<>(true, null, data, null, now(), null, null);
 	}
 
-	public static <T> ApiResponse<T> success(int status, String message, T data) {
-		return new ApiResponse<>(status, message, data, null);
+    /** Creates a successful response with an accompanying message */
+	public static <T> ApiResponse<T> ok(T data, String message) {
+		return new ApiResponse<>(true, message, data, null, now(), null, null);
 	}
 
-	public static <T> ApiResponse<T> error(int status, String message) {
-		return new ApiResponse<>(status, message, null, null);
+    /** Creates an error response */
+	public static <T> ApiResponse<T> error(ApiError error, String path) {
+		return new ApiResponse<>(false, null, null, error, now(), path, MDC.get(TraceIdContext.TRACE_ID_KEY));
+	}
+
+    /** @return the current UTC timestamp in ISO-8601 format */
+	private static String now() {
+		return Instant.now().toString();
 	}
 }
 

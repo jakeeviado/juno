@@ -7,7 +7,7 @@ import org.juno.core.application.command.transaction.DepositCommand;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.port.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.transaction.TransactionRepository;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
@@ -50,12 +50,12 @@ class DepositUseCaseTest {
 	@Test
 	void throwsDuplicateExceptionWhenIdempotencyKeyExists() {
 		String key = "duplicate-key";
-		doThrow(new DuplicateIdempotencyKeyException(buildTransaction()))
+		doThrow(new IdempotencyConflictException())
 				.when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 				useCase.deposit(new DepositCommand(UUID.randomUUID(), new BigDecimal("500.00"), "PHP", key, "GCASH"))
-		).isInstanceOf(DuplicateIdempotencyKeyException.class);
+		).isInstanceOf(IdempotencyConflictException.class);
 
 		verify(transactionRepository, never()).save(any());
 	}
@@ -64,13 +64,13 @@ class DepositUseCaseTest {
 	void exceptionCarriesOriginalTransaction() {
 		String key = "duplicate-key";
 		Transaction existing = buildTransaction();
-		doThrow(new DuplicateIdempotencyKeyException(existing))
+		doThrow(new IdempotencyConflictException())
 				.when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 				useCase.deposit(new DepositCommand(UUID.randomUUID(), new BigDecimal("500.00"), "PHP", key, "GCASH"))
-		).isInstanceOf(DuplicateIdempotencyKeyException.class)
-				.extracting(ex -> ((DuplicateIdempotencyKeyException) ex).getOriginalTransaction())
+		).isInstanceOf(IdempotencyConflictException.class)
+				.extracting(ex -> ((IdempotencyConflictException) ex))
 				.isEqualTo(existing);
 	}
 
