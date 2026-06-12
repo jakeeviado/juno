@@ -2,7 +2,7 @@ package org.juno.core.domain.service.transaction;
 
 import org.juno.core.application.command.transaction.DepositCommand;
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 
 /**
  * Domain service contract for depositing funds into a wallet.
@@ -15,7 +15,7 @@ import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyExcepti
  * <p>
  * Every deposit request must carry a client-generated idempotency key to
  * prevent duplicate processing on retries. If the same key is submitted
- * more than once, a {@link DuplicateIdempotencyKeyException} is thrown
+ * more than once, a {@link IdempotencyConflictException} is thrown
  * and no new transaction is created.
  * </p>
  * */
@@ -30,7 +30,7 @@ public interface DepositService {
 	 * </p>
 	 *
 	 * @return the newly created {@link Transaction} in {@code PENDING} status
-	 * @throws DuplicateIdempotencyKeyException if a transaction with the given idempotency key already exists
+	 * @throws IdempotencyConflictException if a transaction with the given idempotency key already exists
 	 * */
 	Transaction deposit(DepositCommand depositCommand);
 }

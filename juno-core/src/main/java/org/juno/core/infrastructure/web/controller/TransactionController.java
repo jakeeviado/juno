@@ -23,71 +23,71 @@ import org.juno.core.infrastructure.web.dto.transaction.WithdrawRequest;
 @RequestMapping("/api/v1/transaction")
 public class TransactionController {
 
-	private final DepositService depositService;
-	private final WithdrawService withdrawService;
-	private final TransferService transferService;
+    private final DepositService depositService;
+    private final WithdrawService withdrawService;
+    private final TransferService transferService;
 
-	public TransactionController(DepositService depositService, WithdrawService withdrawService, TransferService transferService) {
-		this.depositService = depositService;
-		this.withdrawService = withdrawService;
-		this.transferService = transferService;
-	}
+    public TransactionController(DepositService depositService, WithdrawService withdrawService, TransferService transferService) {
+        this.depositService = depositService;
+        this.withdrawService = withdrawService;
+        this.transferService = transferService;
+    }
 
-	/**
-	 * Deposits funds into a wallet.
-	 * Returns 409 Conflict if the idempotency key already exists.
-	 * */
-	@PostMapping("/deposit")
-	public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
-		DepositCommand command = new DepositCommand(
-				request.getWalletId(),
-				request.getAmount(),
-				request.getCurrency(),
-				request.getIdempotencyKey(),
-				request.getSource()
-		);
-		Transaction transaction = depositService.deposit(command);
-		return ResponseEntity
-				.status(HttpStatus.CREATED)
-				.body(ApiResponse.success(HttpStatus.CREATED.value(), "Deposit initiated", TransactionResponse.from(transaction)));
-	}
+    /**
+     * Deposits funds into a wallet.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * */
+    @PostMapping("/deposit")
+    public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
+        DepositCommand command = new DepositCommand(
+                request.getWalletId(),
+                request.getAmount(),
+                request.getCurrency(),
+                request.getIdempotencyKey(),
+                request.getSource()
+        );
+        Transaction transaction = depositService.deposit(command);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(TransactionResponse.from(transaction), "Deposit initiated"));
+    }
 
-	/**
-	 * Withdraws funds from a wallet.
-	 * Returns 409 Conflict if the idempotency key already exists.
-	 * */
-	@PostMapping("/withdraw")
-	public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(@Valid @RequestBody WithdrawRequest request) {
-		Transaction transaction = withdrawService.withdraw(
-			   request.getWalletId(),
-			   request.getAmount(),
-			   request.getCurrency(),
-			   request.getIdempotencyKey()
-		);
-		return ResponseEntity
-			   .status(HttpStatus.CREATED)
-			   .body(ApiResponse.success(HttpStatus.CREATED.value(), "Withdrawal successful", TransactionResponse.from(transaction)));
-	}
+    /**
+     * Withdraws funds from a wallet.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * */
+    @PostMapping("/withdraw")
+    public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(@Valid @RequestBody WithdrawRequest request) {
+        Transaction transaction = withdrawService.withdraw(
+                request.getWalletId(),
+                request.getAmount(),
+                request.getCurrency(),
+                request.getIdempotencyKey()
+        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(TransactionResponse.from(transaction), "Withdrawal successful"));
+    }
 
-	/**
-	 * Transfers funds between wallets.
-	 * Returns 409 Conflict if the idempotency key already exists.
-	 * Returns 404 Not Found if either wallet does not exist.
-	 * Returns 422 Unprocessable Entity if either wallet is FROZEN or CLOSED, or insufficient funds.
-	 * Returns 400 Bad Request if wallets have different currencies or are the same wallet.
-	 */
-	@PostMapping("/transfer")
-	public ResponseEntity<ApiResponse<TransactionResponse>> transfer(@Valid @RequestBody TransferRequest request) {
-		Transaction transaction = transferService.transfer(
-			   new TransferCommand(
-					 request.getSourceWalletId(),
-					 request.getTargetWalletId(),
-					 request.getAmount(),
-					 request.getCurrency(),
-					 request.getIdempotencyKey()
-			   )
-		);
-		return ResponseEntity
-			   .ok(ApiResponse.success(HttpStatus.OK.value(), "Transfer completed successfully", TransactionResponse.from(transaction)));
-	}
+    /**
+     * Transfers funds between wallets.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * Returns 404 Not Found if either wallet does not exist.
+     * Returns 422 Unprocessable Content if either wallet is FROZEN or CLOSED, or insufficient funds.
+     * Returns 400 Bad Request if wallets have different currencies or are the same wallet.
+     */
+    @PostMapping("/transfer")
+    public ResponseEntity<ApiResponse<TransactionResponse>> transfer(@Valid @RequestBody TransferRequest request) {
+        Transaction transaction = transferService.transfer(
+                new TransferCommand(
+                        request.getSourceWalletId(),
+                        request.getTargetWalletId(),
+                        request.getAmount(),
+                        request.getCurrency(),
+                        request.getIdempotencyKey()
+                )
+        );
+        return ResponseEntity
+                .ok(ApiResponse.ok(TransactionResponse.from(transaction), "Transfer completed successfully"));
+    }
 }

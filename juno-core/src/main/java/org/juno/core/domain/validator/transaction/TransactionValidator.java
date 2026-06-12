@@ -3,7 +3,7 @@ package org.juno.core.domain.validator.transaction;
 import org.springframework.stereotype.Component;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.WalletStatus;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.exception.transaction.InsufficientFundsException;
 import org.juno.core.domain.exception.transaction.InvalidAmountException;
 import org.juno.core.domain.exception.wallet.SameWalletTransferException;
@@ -39,44 +39,44 @@ public class TransactionValidator {
 	 * */
 	public void validateIdempotencyKey(String idempotencyKey) {
 		transactionRepository.findByIdempotencyKey(idempotencyKey).ifPresent(existing -> {
-			throw new DuplicateIdempotencyKeyException(existing);
+			throw new IdempotencyConflictException();
 		});
 	}
 
 	public void validateWalletActive(UUID walletId) {
 		Wallet wallet = walletRepository.findById(walletId)
-			   .orElseThrow(() -> new WalletNotFoundException(walletId));
+			   .orElseThrow(WalletNotFoundException::new);
 
 		if (wallet.getStatus() == WalletStatus.FROZEN || wallet.getStatus() == WalletStatus.CLOSED) {
-			throw new WalletNotActiveException(walletId, wallet.getStatus());
+			throw new WalletNotActiveException();
 		}
 	}
 
 	public void validatePositiveAmount(BigDecimal amount) {
 		if (amount.compareTo(BigDecimal.ZERO) <= 0)
-			throw new InvalidAmountException(amount);
+			throw new InvalidAmountException();
 	}
 
-	public void validateSufficientFunds(UUID walletId, BigDecimal balance, BigDecimal amount) {
+	public void validateSufficientFunds(BigDecimal balance, BigDecimal amount) {
 		if (balance.compareTo(amount) < 0) {
-			throw new InsufficientFundsException(walletId, balance, amount);
+			throw new InsufficientFundsException();
 		}
 	}
 
 	public void validateCurrencyMatch(UUID sourceWalletId, UUID targetWalletId) {
 		Wallet source = walletRepository.findById(sourceWalletId)
-			   .orElseThrow(() -> new WalletNotFoundException(sourceWalletId));
+			   .orElseThrow(WalletNotFoundException::new);
 		Wallet target = walletRepository.findById(targetWalletId)
-			   .orElseThrow(() -> new WalletNotFoundException(targetWalletId));
+			   .orElseThrow(WalletNotFoundException::new);
 
 		if (!source.getCurrency().equals(target.getCurrency())) {
-			throw new WalletCurrencyMismatchException(source.getCurrency(), target.getCurrency());
+			throw new WalletCurrencyMismatchException();
 		}
 	}
 
 	public void validateNotSameWallet(UUID sourceWalletId, UUID targetWalletId) {
 		if (sourceWalletId.equals(targetWalletId)) {
-			throw new SameWalletTransferException(sourceWalletId);
+			throw new SameWalletTransferException();
 		}
 	}
 }

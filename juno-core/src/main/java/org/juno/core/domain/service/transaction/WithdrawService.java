@@ -1,7 +1,7 @@
 package org.juno.core.domain.service.transaction;
 
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -18,7 +18,7 @@ import java.util.UUID;
  * <p>
  * Every withdrawal request must carry a client-generated idempotency key to
  * prevent duplicate payouts on retries. If the same key is submitted more
- * than once, a {@link DuplicateIdempotencyKeyException} is thrown and no
+ * than once, a {@link IdempotencyConflictException} is thrown and no
  * new transaction is created.
  * </p>
  * */
@@ -39,7 +39,7 @@ public interface WithdrawService {
 	 *                        must not be blank
 	 *
 	 * @return the newly created {@link Transaction} in {@code PENDING} status
-	 * @throws DuplicateIdempotencyKeyException if a transaction with the given idempotency key already exists
+	 * @throws IdempotencyConflictException if a transaction with the given idempotency key already exists
 	 * */
 	Transaction withdraw(UUID walletId, BigDecimal amount, String currency, String idempotencyKey);
 }

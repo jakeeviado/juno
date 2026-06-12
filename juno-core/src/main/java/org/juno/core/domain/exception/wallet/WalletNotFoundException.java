@@ -1,12 +1,13 @@
 package org.juno.core.domain.exception.wallet;
 
-import java.util.UUID;
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
 
 /**
  * Thrown when a wallet is not found or has been soft-deleted.
  */
-public class WalletNotFoundException extends RuntimeException {
-	public WalletNotFoundException(UUID walletId) {
-		super(String.format("Wallet %s not found", walletId));
+public class WalletNotFoundException extends DomainException {
+	public WalletNotFoundException() {
+		super(ErrorCode.WALLET_NOT_FOUND);
 	}
 }

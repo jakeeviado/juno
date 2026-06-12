@@ -1,9 +1,10 @@
 package org.juno.core.domain.exception.wallet;
 
-import java.util.UUID;
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
 
-public class SameWalletTransferException extends RuntimeException {
-	public SameWalletTransferException(UUID walletId) {
-		super(String.format("Source and target wallet cannot be the same: %s", walletId));
+public class SameWalletTransferException extends DomainException {
+	public SameWalletTransferException() {
+		super(ErrorCode.SAME_WALLET_TRANSFER);
 	}
 }

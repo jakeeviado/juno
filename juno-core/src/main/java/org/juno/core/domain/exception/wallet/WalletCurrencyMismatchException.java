@@ -1,7 +1,10 @@
 package org.juno.core.domain.exception.wallet;
 
-public class WalletCurrencyMismatchException extends RuntimeException {
-	public WalletCurrencyMismatchException(Object sourceCurrency, Object targetCurrency) {
-		super(String.format("Currency mismatch: source is %s, target is %s", sourceCurrency, targetCurrency));
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
+
+public class WalletCurrencyMismatchException extends DomainException {
+	public WalletCurrencyMismatchException() {
+		super(ErrorCode.CURRENCY_MISMATCH);
 	}
 }

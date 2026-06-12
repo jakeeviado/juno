@@ -45,7 +45,7 @@ public class WalletController {
 		);
 		Wallet wallet = createWalletService.createWallet(command);
 		WalletResponse responseDTO = WalletResponse.from(wallet);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(HttpStatus.CREATED.value(), "Wallet created successfully", responseDTO));
+		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(responseDTO, "Wallet created successfully"));
 	}
 
 	/**
@@ -54,7 +54,7 @@ public class WalletController {
 	@GetMapping("/{id}/balance")
 	public ResponseEntity<ApiResponse<WalletBalanceResponse>> getBalance(@PathVariable UUID id) {
 		WalletBalance balance = getWalletBalanceService.getBalance(id);
-		return ResponseEntity.ok(ApiResponse.success(200, "Balance retrieved successfully", WalletBalanceResponse.from(balance)));
+		return ResponseEntity.ok(ApiResponse.ok(WalletBalanceResponse.from(balance), "Balance retrieved successfully"));
 	}
 
 	/**
@@ -63,6 +63,6 @@ public class WalletController {
 	@GetMapping("/{walletId}")
 	public ResponseEntity<ApiResponse<WalletResponse>> getWallet(@PathVariable UUID walletId) {
 		Wallet wallet = getWalletDetailsService.getDetails(walletId);
-		return ResponseEntity.ok(ApiResponse.success(200, "Wallet details retrieved successfully", WalletResponse.from(wallet)));
+		return ResponseEntity.ok(ApiResponse.ok(WalletResponse.from(wallet), "Wallet details retrieved successfully"));
 	}
 }

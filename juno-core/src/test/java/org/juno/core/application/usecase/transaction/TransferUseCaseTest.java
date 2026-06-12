@@ -10,7 +10,7 @@ import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.enums.wallet.WalletStatus;
 import org.juno.core.domain.event.transaction.PaymentCompletedEvent;
-import org.juno.core.domain.exception.transaction.DuplicateIdempotencyKeyException;
+import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.exception.transaction.InsufficientFundsException;
 import org.juno.core.domain.exception.wallet.SameWalletTransferException;
 import org.juno.core.domain.exception.wallet.WalletCurrencyMismatchException;
@@ -79,12 +79,12 @@ class TransferUseCaseTest {
 	@Test
 	void throwsDuplicateExceptionWhenIdempotencyKeyExists() {
 		String key = "duplicate-key";
-		doThrow(new DuplicateIdempotencyKeyException(buildTransaction()))
+		doThrow(new IdempotencyConflictException())
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key))
-		).isInstanceOf(DuplicateIdempotencyKeyException.class);
+		).isInstanceOf(IdempotencyConflictException.class);
 
 		verify(transactionRepository, never()).save(any());
 	}
@@ -92,7 +92,7 @@ class TransferUseCaseTest {
 	@Test
 	void throwsWhenSameWallet() {
 		UUID walletId = UUID.randomUUID();
-		doThrow(new SameWalletTransferException(walletId))
+		doThrow(new SameWalletTransferException())
 			   .when(transactionValidator).validateNotSameWallet(walletId, walletId);
 
 		assertThatThrownBy(() ->
@@ -106,7 +106,7 @@ class TransferUseCaseTest {
 	void throwsWhenCurrencyMismatch() {
 		UUID sourceId = UUID.randomUUID();
 		UUID targetId = UUID.randomUUID();
-		doThrow(new WalletCurrencyMismatchException("PHP", "USD"))
+		doThrow(new WalletCurrencyMismatchException())
 			   .when(transactionValidator).validateCurrencyMatch(sourceId, targetId);
 
 		assertThatThrownBy(() ->
@@ -119,7 +119,7 @@ class TransferUseCaseTest {
 	@Test
 	void throwsWhenSourceWalletNotFound() {
 		UUID sourceId = UUID.randomUUID();
-		doThrow(new WalletNotFoundException(sourceId))
+		doThrow(new WalletNotFoundException())
 			   .when(transactionValidator).validateWalletActive(sourceId);
 
 		assertThatThrownBy(() ->
@@ -135,8 +135,8 @@ class TransferUseCaseTest {
 		BigDecimal balance = new BigDecimal("50.00");
 		BigDecimal amount  = new BigDecimal("100.00");
 		when(ledgerRepository.computeBalanceByWalletId(sourceId)).thenReturn(balance);
-		doThrow(new InsufficientFundsException(sourceId, balance, amount))
-			   .when(transactionValidator).validateSufficientFunds(sourceId, balance, amount);
+		doThrow(new InsufficientFundsException())
+			   .when(transactionValidator).validateSufficientFunds(balance, amount);
 
 		assertThatThrownBy(() ->
 			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
@@ -213,13 +213,13 @@ class TransferUseCaseTest {
 		inOrder.verify(transactionValidator).validateCurrencyMatch(sourceId, targetId);
 		inOrder.verify(transactionValidator).validateWalletActive(sourceId);
 		inOrder.verify(transactionValidator).validateWalletActive(targetId);
-		inOrder.verify(transactionValidator).validateSufficientFunds(eq(sourceId), any(), any());
+		inOrder.verify(transactionValidator).validateSufficientFunds(any(), any());
 	}
 
 	@Test
 	void throwsWhenTargetWalletNotFound() {
 		UUID targetId = UUID.randomUUID();
-		doThrow(new WalletNotFoundException(targetId))
+		doThrow(new WalletNotFoundException())
 			   .when(transactionValidator).validateWalletActive(targetId);
 
 		assertThatThrownBy(() ->
@@ -233,20 +233,20 @@ class TransferUseCaseTest {
 	void exceptionCarriesOriginalTransaction() {
 		String key = "duplicate-key";
 		Transaction existing = buildTransaction();
-		doThrow(new DuplicateIdempotencyKeyException(existing))
+		doThrow(new IdempotencyConflictException())
 			   .when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
 			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key))
-		).isInstanceOf(DuplicateIdempotencyKeyException.class)
-			   .extracting(ex -> ((DuplicateIdempotencyKeyException) ex).getOriginalTransaction())
+		).isInstanceOf(IdempotencyConflictException.class)
+			   .extracting(ex -> ((IdempotencyConflictException) ex))
 			   .isEqualTo(existing);
 	}
 
 	@Test
 	void ledgerIsNotWrittenWhenSameWallet() {
 		UUID walletId = UUID.randomUUID();
-		doThrow(new SameWalletTransferException(walletId))
+		doThrow(new SameWalletTransferException())
 			   .when(transactionValidator).validateNotSameWallet(walletId, walletId);
 
 		assertThatThrownBy(() ->
@@ -262,8 +262,8 @@ class TransferUseCaseTest {
 		BigDecimal balance = new BigDecimal("50.00");
 		BigDecimal amount  = new BigDecimal("100.00");
 		when(ledgerRepository.computeBalanceByWalletId(sourceId)).thenReturn(balance);
-		doThrow(new InsufficientFundsException(sourceId, balance, amount))
-			   .when(transactionValidator).validateSufficientFunds(sourceId, balance, amount);
+		doThrow(new InsufficientFundsException())
+			   .when(transactionValidator).validateSufficientFunds(balance, amount);
 
 		assertThatThrownBy(() ->
 			   useCase.transfer(buildCommand(sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))
@@ -276,7 +276,7 @@ class TransferUseCaseTest {
 	void ledgerIsNotWrittenWhenCurrencyMismatch() {
 		UUID sourceId = UUID.randomUUID();
 		UUID targetId = UUID.randomUUID();
-		doThrow(new WalletCurrencyMismatchException("PHP", "USD"))
+		doThrow(new WalletCurrencyMismatchException())
 			   .when(transactionValidator).validateCurrencyMatch(sourceId, targetId);
 
 		assertThatThrownBy(() ->
@@ -289,7 +289,7 @@ class TransferUseCaseTest {
 	@Test
 	void throwsWhenSourceWalletFrozenOrClosed() {
 		UUID sourceId = UUID.randomUUID();
-		doThrow(new WalletNotActiveException(sourceId, WalletStatus.FROZEN))
+		doThrow(new WalletNotActiveException())
 			   .when(transactionValidator).validateWalletActive(sourceId);
 
 		assertThatThrownBy(() ->
@@ -303,7 +303,7 @@ class TransferUseCaseTest {
 	@Test
 	void throwsWhenTargetWalletFrozenOrClosed() {
 		UUID targetId = UUID.randomUUID();
-		doThrow(new WalletNotActiveException(targetId, WalletStatus.CLOSED))
+		doThrow(new WalletNotActiveException())
 			   .when(transactionValidator).validateWalletActive(targetId);
 
 		assertThatThrownBy(() ->
@@ -326,8 +326,8 @@ class TransferUseCaseTest {
 
 	@Test
 	void doesNotPublishEventWhenValidationFails() {
-		doThrow(new InsufficientFundsException(UUID.randomUUID(), new BigDecimal("50.00"), new BigDecimal("100.00")))
-			   .when(transactionValidator).validateSufficientFunds(any(), any(), any());
+		doThrow(new InsufficientFundsException())
+			   .when(transactionValidator).validateSufficientFunds(any(), any());
 
 		assertThatThrownBy(() ->
 			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", UUID.randomUUID().toString()))

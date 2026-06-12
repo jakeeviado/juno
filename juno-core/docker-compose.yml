@@ -1,0 +1,17 @@
+name: juno-core
+
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres-dev
+    environment:
+      POSTGRES_USER: juno-dev
+      POSTGRES_PASSWORD: Changeme0
+      POSTGRES_DB: juno
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

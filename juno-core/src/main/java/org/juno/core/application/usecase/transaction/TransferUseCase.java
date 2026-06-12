@@ -50,7 +50,7 @@ public class TransferUseCase implements TransferService {
 		BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(command.sourceWalletId());
 		BigDecimal destBalance   = ledgerRepository.computeBalanceByWalletId(command.targetWalletId());
 
-		validator.validateSufficientFunds(command.sourceWalletId(), sourceBalance, command.amount());
+		validator.validateSufficientFunds(sourceBalance, command.amount());
 
 		Transaction transaction = transactionRepository.save(
 			   Transaction.builder()

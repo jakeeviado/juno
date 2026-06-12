@@ -1,11 +1,10 @@
 package org.juno.core.domain.exception.wallet;
 
-import org.juno.core.domain.enums.wallet.WalletStatus;
+import org.juno.core.domain.enums.http.ErrorCode;
+import org.juno.core.domain.exception.layers.domain.DomainException;
 
-import java.util.UUID;
-
-public class WalletNotActiveException extends RuntimeException {
-	public WalletNotActiveException(UUID walletId, WalletStatus walletStatus) {
-		super(String.format("Wallet %s not active. Current status: %s", walletId, walletStatus));
+public class WalletNotActiveException extends DomainException {
+	public WalletNotActiveException() {
+		super(ErrorCode.WALLET_NOT_ACTIVE);
 	}
 }
