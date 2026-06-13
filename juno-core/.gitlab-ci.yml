@@ -11,17 +11,17 @@ cache:
   paths:
     - .gradle/
     - build/
-
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
 build:
   stage: build
   image: eclipse-temurin:21-jdk
   script:
     - chmod +x gradlew
     - ./gradlew build --no-daemon -x test
-  only:
-    - merge_requests
-
 test:
+  stage: test
   image: eclipse-temurin:21-jdk
   services:
     - name: postgres:latest
@@ -36,6 +36,8 @@ test:
     SPRING_DATASOURCE_PASSWORD: Changeme0
     # PayMongo Config
     PAYMONGO_SECRET_KEY: $PAYMONGO_SECRET_KEY
+    # Stripe Config
+    STRIPE_SECRET_KEY: $STRIPE_SECRET_KEY
   script:
     - chmod +x gradlew
     - ./gradlew test --no-daemon
