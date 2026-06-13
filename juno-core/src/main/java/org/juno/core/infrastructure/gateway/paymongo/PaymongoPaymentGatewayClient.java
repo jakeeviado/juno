@@ -17,6 +17,7 @@
  */
 package org.juno.core.infrastructure.gateway.paymongo;
 
+import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -27,7 +28,6 @@ import org.juno.core.domain.port.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoPaymentIntentResponse;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -75,10 +75,7 @@ public class PaymongoPaymentGatewayClient implements PaymentGatewayClient {
      */
     @Override
     public String createPaymentIntent(BigDecimal amount, String currency, String source) {
-        long centavos = amount
-                .multiply(BigDecimal.valueOf(100))
-                .setScale(0, RoundingMode.HALF_UP)
-                .longValueExact();
+        long centavos = MoneyUtils.toSmallestUnit(amount);
 
         Map<String, Object> body = Map.of(
                 PaymongoFields.DATA, Map.of(PaymongoFields.ATTRIBUTES, buildAttributes(centavos, currency, source)));

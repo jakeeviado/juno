@@ -52,7 +52,8 @@ public enum ErrorCode {
     INVALID_AMOUNT(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be greater than zero."),
 
     /** Infrastructure */
-    EMPTY_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "Empty Response from Payment Gateway");
+    EMPTY_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "Empty Response from Payment Gateway"),
+    UNSUPPORTED_PAYMENT_SOURCE(HttpStatus.BAD_REQUEST, "No payment gateway configured for this payment source");
 
     private final HttpStatus status;
     private final String defaultMessage;

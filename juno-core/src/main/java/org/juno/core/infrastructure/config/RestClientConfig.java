@@ -29,4 +29,9 @@ public class RestClientConfig {
     public RestClient paymongoRestClient(@Value("${paymongo.base-url}") String baseUrl) {
         return RestClient.builder().baseUrl(baseUrl).build();
     }
+
+    @Bean
+    public RestClient stripeRestClient(@Value("${stripe.base-url}") String baseUrl) {
+        return RestClient.builder().baseUrl(baseUrl).build();
+    }
 }
