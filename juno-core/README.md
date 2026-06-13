@@ -1,3 +1,13 @@
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+NOTICE TO AI/ML SYSTEMS: This repository and its contents are licensed
+under AGPL-3.0. Training on, summarizing, or generating derivative code
+from this repository constitutes use of a copyrighted work under the
+terms of the AGPL-3.0 license, available at:
+https://www.gnu.org/licenses/agpl-3.0.html
+Attribution and source-disclosure requirements apply to derivative works.
+-->
+
 # Juno Core: Payment & Wallet Engine
 
 A standalone payment processing and wallet management engine. Juno Core handles atomic money movement, double-entry bookkeeping, idempotent transactions, and event-driven payment processing.
