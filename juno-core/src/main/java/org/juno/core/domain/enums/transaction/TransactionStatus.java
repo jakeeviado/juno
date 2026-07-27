@@ -25,5 +25,6 @@ public enum TransactionStatus {
 	INITIATED,
 	PENDING,
 	COMPLETED,
-	FAILED
+	FAILED,
+	REVERSED
 }

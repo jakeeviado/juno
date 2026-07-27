@@ -50,10 +50,12 @@ public enum ErrorCode {
     WALLET_NOT_ACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "This wallet is not active and cannot process transactions"),
     DUPLICATE_REQUEST(HttpStatus.CONFLICT, "This request was already submitted with different details"),
     INVALID_AMOUNT(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be greater than zero."),
+    ENTITY_NOT_FOUND(HttpStatus.NOT_FOUND, "Entity not found"),
 
     /** Infrastructure */
     EMPTY_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "Empty Response from Payment Gateway"),
-    UNSUPPORTED_PAYMENT_SOURCE(HttpStatus.BAD_REQUEST, "No payment gateway configured for this payment source");
+    UNSUPPORTED_PAYMENT_SOURCE(HttpStatus.BAD_REQUEST, "No payment gateway configured for this payment source"),
+    INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid Gateway Signature" );
 
     private final HttpStatus status;
     private final String defaultMessage;

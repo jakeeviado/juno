@@ -21,6 +21,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
@@ -31,6 +32,7 @@ import java.util.UUID;
 
 @Entity
 @Getter
+@Setter
 @Builder
 @Table(
 	   name = "transactions",
@@ -50,10 +52,10 @@ public class Transaction {
 	@Column(name = "idempotency_key", nullable = false, updatable = false, length = 64)
 	private String idempotencyKey;
 
-	@Column(nullable = false)
+	@Column(name = "source_wallet_id", nullable = false)
 	private UUID walletId;
 
-	@Column
+	@Column(name = "destination_wallet_id")
 	private UUID targetWalletId;
 
 	@Enumerated(EnumType.STRING)
@@ -85,5 +87,16 @@ public class Transaction {
 	 * */
 	public void complete() {
 		this.status = TransactionStatus.COMPLETED;
+	}
+
+	/**
+	 * Transitions this transaction to {@link TransactionStatus#FAILED}.
+	 * */
+	public void failed() {
+		this.status = TransactionStatus.FAILED;
+	}
+
+	public void reversed() {
+		this.status = TransactionStatus.REVERSED;
 	}
 }
