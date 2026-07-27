@@ -50,4 +50,6 @@ public interface TransactionRepository {
 	 * Retrieves a transaction by its idempotency key.
 	 * */
 	Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
+
+    Optional<Transaction> findByGatewayReference(String gatewayRef);
 }

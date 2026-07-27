@@ -17,12 +17,12 @@
  */
 package org.juno.core.application.usecase.wallet;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.wallet.WalletRepository;
 import org.juno.core.domain.service.wallet.GetWalletDetailsService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 

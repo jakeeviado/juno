@@ -25,4 +25,6 @@ import java.util.UUID;
 
 public interface TransactionJpaRepository extends JpaRepository<Transaction, UUID> {
 	Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
+
+    Optional<Transaction> findByGatewayReference(String gatewayRef);
 }

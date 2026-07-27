@@ -48,4 +48,9 @@ public class TransactionRepositoryImpl implements TransactionRepository {
 	public Optional<Transaction> findByIdempotencyKey(String idempotencyKey) {
 		return transactionJpaRepository.findByIdempotencyKey(idempotencyKey);
 	}
+
+	@Override
+	public Optional<Transaction> findByGatewayReference(String gatewayRef) {
+		return transactionJpaRepository.findByGatewayReference(gatewayRef);
+	}
 }
