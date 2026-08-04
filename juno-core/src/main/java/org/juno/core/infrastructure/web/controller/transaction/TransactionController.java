@@ -1,0 +1,110 @@
+/*
+ * Juno Core - Payment & Wallet Engine
+ * Copyright (C) 2026 Jake Viado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+package org.juno.core.infrastructure.web.controller.transaction;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.juno.core.application.command.transaction.DepositCommand;
+import org.juno.core.application.command.transaction.TransferCommand;
+import org.juno.core.domain.entity.transaction.Transaction;
+import org.juno.core.domain.service.transaction.DepositService;
+import org.juno.core.domain.service.transaction.TransferService;
+import org.juno.core.domain.service.transaction.WithdrawService;
+import org.juno.core.infrastructure.web.common.ApiResponse;
+import org.juno.core.infrastructure.web.dto.transaction.DepositRequest;
+import org.juno.core.infrastructure.web.dto.transaction.TransactionResponse;
+import org.juno.core.infrastructure.web.dto.transaction.TransferRequest;
+import org.juno.core.infrastructure.web.dto.transaction.WithdrawRequest;
+
+/**
+ * REST controller for transaction operations.
+ * */
+@RestController
+@RequestMapping("/api/v1/transaction")
+public class TransactionController {
+
+    private final DepositService depositService;
+    private final WithdrawService withdrawService;
+    private final TransferService transferService;
+
+    public TransactionController(DepositService depositService, WithdrawService withdrawService, TransferService transferService) {
+        this.depositService = depositService;
+        this.withdrawService = withdrawService;
+        this.transferService = transferService;
+    }
+
+    /**
+     * Deposits funds into a wallet.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * */
+    @PostMapping("/deposit")
+    public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
+        DepositCommand command = new DepositCommand(
+                request.getWalletId(),
+                request.getAmount(),
+                request.getCurrency(),
+                request.getIdempotencyKey(),
+                request.getSource()
+        );
+        Transaction transaction = depositService.deposit(command);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(TransactionResponse.from(transaction), "Deposit initiated"));
+    }
+
+    /**
+     * Withdraws funds from a wallet.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * */
+    @PostMapping("/withdraw")
+    public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(@Valid @RequestBody WithdrawRequest request) {
+        Transaction transaction = withdrawService.withdraw(
+                request.getWalletId(),
+                request.getAmount(),
+                request.getCurrency(),
+                request.getIdempotencyKey()
+        );
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.ok(TransactionResponse.from(transaction), "Withdrawal successful"));
+    }
+
+    /**
+     * Transfers funds between wallets.
+     * Returns 409 Conflict if the idempotency key already exists.
+     * Returns 404 Not Found if either wallet does not exist.
+     * Returns 422 Unprocessable Content if either wallet is FROZEN or CLOSED, or insufficient funds.
+     * Returns 400 Bad Request if wallets have different currencies or are the same wallet.
+     */
+    @PostMapping("/transfer")
+    public ResponseEntity<ApiResponse<TransactionResponse>> transfer(@Valid @RequestBody TransferRequest request) {
+        Transaction transaction = transferService.transfer(
+                new TransferCommand(
+                        request.getSourceWalletId(),
+                        request.getTargetWalletId(),
+                        request.getAmount(),
+                        request.getCurrency(),
+                        request.getIdempotencyKey()
+                )
+        );
+        return ResponseEntity
+                .ok(ApiResponse.ok(TransactionResponse.from(transaction), "Transfer completed successfully"));
+    }
+}

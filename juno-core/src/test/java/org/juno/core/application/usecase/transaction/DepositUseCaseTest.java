@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -81,13 +81,12 @@ class DepositUseCaseTest {
 	void exceptionCarriesOriginalTransaction() {
 		String key = "duplicate-key";
 		Transaction existing = buildTransaction();
-		doThrow(new IdempotencyConflictException())
-				.when(transactionValidator).validateIdempotencyKey(key);
+		doThrow(new IdempotencyConflictException(existing)).when(transactionValidator).validateIdempotencyKey(key);
 
 		assertThatThrownBy(() ->
-				useCase.deposit(new DepositCommand(UUID.randomUUID(), new BigDecimal("500.00"), "PHP", key, "GCASH"))
-		).isInstanceOf(IdempotencyConflictException.class)
-				.extracting(ex -> ((IdempotencyConflictException) ex))
+				useCase.deposit(new DepositCommand(UUID.randomUUID(), new BigDecimal("500.00"), "PHP", key, "GCASH")))
+				.isInstanceOf(IdempotencyConflictException.class)
+				.extracting(ex -> ((IdempotencyConflictException) ex).getOriginalTransaction())
 				.isEqualTo(existing);
 	}
 

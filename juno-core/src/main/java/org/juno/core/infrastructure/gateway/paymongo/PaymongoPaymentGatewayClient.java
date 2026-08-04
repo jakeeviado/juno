@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,6 +17,8 @@
  */
 package org.juno.core.infrastructure.gateway.paymongo;
 
+import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEndpoints;
+import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoFields;
 import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;

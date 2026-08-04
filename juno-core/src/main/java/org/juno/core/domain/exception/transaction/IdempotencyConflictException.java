@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -17,11 +17,25 @@
  */
 package org.juno.core.domain.exception.transaction;
 
+import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.http.ErrorCode;
 import org.juno.core.domain.exception.layers.application.ApplicationException;
 
 public class IdempotencyConflictException extends ApplicationException {
+
+	private final Transaction originalTransaction;
+
 	public IdempotencyConflictException() {
 		super(ErrorCode.DUPLICATE_REQUEST);
+		this.originalTransaction = null;
+	}
+
+	public IdempotencyConflictException(Transaction originalTransaction) {
+		super(ErrorCode.DUPLICATE_REQUEST);
+		this.originalTransaction = originalTransaction;
+	}
+
+	public Transaction getOriginalTransaction() {
+		return originalTransaction;
 	}
 }

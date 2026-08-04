@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -250,14 +250,12 @@ class TransferUseCaseTest {
 	void exceptionCarriesOriginalTransaction() {
 		String key = "duplicate-key";
 		Transaction existing = buildTransaction();
-		doThrow(new IdempotencyConflictException())
-			   .when(transactionValidator).validateIdempotencyKey(key);
+		doThrow(new IdempotencyConflictException(existing)).when(transactionValidator).validateIdempotencyKey(key);
 
-		assertThatThrownBy(() ->
-			   useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key))
-		).isInstanceOf(IdempotencyConflictException.class)
-			   .extracting(ex -> ((IdempotencyConflictException) ex))
-			   .isEqualTo(existing);
+		assertThatThrownBy(() -> useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key)))
+				.isInstanceOf(IdempotencyConflictException.class)
+				.extracting(ex -> ((IdempotencyConflictException) ex).getOriginalTransaction())
+				.isEqualTo(existing);
 	}
 
 	@Test

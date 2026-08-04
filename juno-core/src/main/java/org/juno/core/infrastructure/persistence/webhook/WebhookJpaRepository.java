@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -19,10 +19,12 @@ package org.juno.core.infrastructure.persistence.webhook;
 
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.UUID;
 
+@Repository
 public interface WebhookJpaRepository extends JpaRepository<PaymentGatewayWebhook, UUID> {
     Optional<PaymentGatewayWebhook> findByProviderAndEventId(String provider, String eventId);
 }
