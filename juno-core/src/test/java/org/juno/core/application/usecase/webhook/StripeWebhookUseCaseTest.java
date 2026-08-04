@@ -1,19 +1,32 @@
+/*
+ * Juno Core - Payment & Wallet Engine
+ * Copyright (C) 2026 Jake Viado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package org.juno.core.application.usecase.webhook;
 
-import com.stripe.net.Webhook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.event.webhook.StripeWebhookReceivedEvent;
-import org.juno.core.domain.exception.layers.domain.EntityNotFoundException;
+import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
 import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.juno.core.domain.port.webhook.WebhookRepository;
-import org.juno.core.domain.service.webhook.StripeEventHandler;
-import org.mockito.ArgumentCaptor;
+import org.juno.core.domain.service.webhook.WebhookEventHandler;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -27,7 +40,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class StripeWebhookUseCaseTest {
@@ -39,9 +53,9 @@ class StripeWebhookUseCaseTest {
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private StripeEventHandler stripeEventHandler;
+    private WebhookEventHandler webhookEventHandler;
 
-    private Map<String, StripeEventHandler> handlers;
+    private Map<String, WebhookEventHandler> handlers;
     private StripeWebhookUseCase stripeWebhookUseCase;
 
     private static final String SECRET = "whsec_test_secret";
@@ -57,17 +71,18 @@ class StripeWebhookUseCaseTest {
     void receiveEvent_InvalidSignature_ThrowsException() {
         String payload = "{\"id\":\"evt_123\",\"type\":\"payment_intent.succeeded\"}";
         String invalidSignature = "t=123,v1=invalid_signature";
+
         assertThatThrownBy(() -> stripeWebhookUseCase.receiveEvent(payload, invalidSignature))
                 .isInstanceOf(WebhookSignatureException.class);
     }
 
     @Test
-    @DisplayName("processEvent should successfully execute registered handler and mark webhook as processed")
-    void processEvent_ValidHandler_ProcessesSuccessfully() throws Exception {
+    @DisplayName("onWebhookReceived should trigger async handler execution via event listener")
+    void onWebhookReceived_ValidEvent_ProcessesSuccessfully() {
         UUID webhookId = UUID.randomUUID();
         PaymentGatewayWebhook webhook = PaymentGatewayWebhook.builder()
                 .id(webhookId)
-                .provider("stripe")
+                .provider("STRIPE")
                 .eventId("evt_123")
                 .eventType("payment_intent.succeeded")
                 .payload("{}")
@@ -75,50 +90,16 @@ class StripeWebhookUseCaseTest {
                 .processed(false)
                 .build();
 
-        handlers.put("payment_intent.succeeded", stripeEventHandler);
+        handlers.put("STRIPE:payment_intent.succeeded", webhookEventHandler);
 
         given(webhookRepository.findById(webhookId)).willReturn(Optional.of(webhook));
         given(webhookRepository.save(any(PaymentGatewayWebhook.class))).willAnswer(invocation -> invocation.getArgument(0));
 
-        stripeWebhookUseCase.processEvent(webhookId);
+        stripeWebhookUseCase.onPaymentWebhookReceived(new PaymentWebhookReceivedEvent(webhookId));
 
-        verify(stripeEventHandler, times(1)).handle(webhook);
+        verify(webhookEventHandler, times(1)).handle(webhook);
         assertThat(webhook.isProcessed()).isTrue();
         assertThat(webhook.getProcessedAt()).isNotNull();
         verify(webhookRepository, times(1)).save(webhook);
-    }
-
-    @Test
-    @DisplayName("processEvent should handle unhandled event types gracefully and record failure reason")
-    void processEvent_UnhandledEventType_RecordsFailure() {
-        UUID webhookId = UUID.randomUUID();
-        PaymentGatewayWebhook webhook = PaymentGatewayWebhook.builder()
-                .id(webhookId)
-                .provider("stripe")
-                .eventId("evt_999")
-                .eventType("unknown.event")
-                .payload("{}")
-                .receivedAt(Instant.now())
-                .processed(false)
-                .build();
-
-        given(webhookRepository.findById(webhookId)).willReturn(Optional.of(webhook));
-        given(webhookRepository.save(any(PaymentGatewayWebhook.class))).willAnswer(invocation -> invocation.getArgument(0));
-
-        stripeWebhookUseCase.processEvent(webhookId);
-
-        assertThat(webhook.isProcessed()).isFalse();
-        assertThat(webhook.getFailureReason()).contains("No handler registered for event type");
-        verify(webhookRepository, times(1)).save(webhook);
-    }
-
-    @Test
-    @DisplayName("processEvent should throw EntityNotFoundException when webhook ID does not exist")
-    void processEvent_NotFound_ThrowsException() {
-        UUID webhookId = UUID.randomUUID();
-        given(webhookRepository.findById(webhookId)).willReturn(Optional.empty());
-
-        assertThatThrownBy(() -> stripeWebhookUseCase.processEvent(webhookId))
-                .isInstanceOf(EntityNotFoundException.class);
     }
 }

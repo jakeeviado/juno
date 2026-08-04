@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -22,14 +22,12 @@ import com.stripe.model.Event;
 import com.stripe.net.Webhook;
 import jakarta.transaction.Transactional;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.event.webhook.StripeWebhookReceivedEvent;
-import org.juno.core.domain.exception.layers.domain.EntityNotFoundException;
+import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
 import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.juno.core.domain.port.webhook.WebhookRepository;
-import org.juno.core.domain.service.webhook.StripeEventHandler;
+import org.juno.core.domain.service.webhook.WebhookEventHandler;
 import org.juno.core.domain.service.webhook.StripeWebhookService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
@@ -49,34 +47,44 @@ import java.util.UUID;
  * asynchronous webhook notifications received from Stripe
  */
 @Service
-public class StripeWebhookUseCase implements StripeWebhookService {
+public class StripeWebhookUseCase extends AbstractPaymentWebhookUseCase implements StripeWebhookService {
 
-    private static final Logger log = LoggerFactory.getLogger(StripeWebhookUseCase.class);
-    private static final String PROVIDER = "stripe";
-    private final WebhookRepository webhookRepository;
-    private final Map<String, StripeEventHandler> handlers;
-
-    // event publisher used to trigger asynchronous
-    // processing internally (in-memory event bus pattern)
     private final ApplicationEventPublisher eventPublisher;
+    private final String secret;
 
-    @Value("${stripe.webhook-secret}") String secret;
-
+    /**
+     * Constructs a new instance of {@link StripeWebhookUseCase}.
+     *
+     * @param webhookRepository  repository interface for persisting webhook audit logs
+     * @param handlers           map of registered webhook event handlers keyed by provider:eventType
+     * @param eventPublisher     publisher for emitting internal domain events
+     * @param secret             Stripe webhook signing secret configured for verification
+     */
     public StripeWebhookUseCase(
             WebhookRepository webhookRepository,
-            Map<String, StripeEventHandler> handlers, ApplicationEventPublisher eventPublisher,
-            @Value("${stripe.webhook-secret}") String secret)
-    {
-        this.webhookRepository = webhookRepository;
-        this.handlers = handlers;
+            Map<String, WebhookEventHandler> handlers,
+            ApplicationEventPublisher eventPublisher,
+            @Value("${stripe.webhook-secret}") String secret) {
+        super(webhookRepository, handlers);
         this.eventPublisher = eventPublisher;
         this.secret = secret;
     }
 
+    /**
+     * Receives, verifies signature, and persists an incoming Stripe webhook event payload.
+     * <p>
+     * Performs cryptographic verification against the Stripe signing secret and checks for idempotency
+     * before persisting the raw audit log entity and publishing a {@link PaymentWebhookReceivedEvent}.
+     * </p>
+     *
+     * @param payload the raw JSON payload string from the HTTP request body
+     * @param signatureHeader the {@code Stripe-Signature} header value
+     * @return the existing {@link PaymentGatewayWebhook} if already present, or the newly saved entity
+     * @throws WebhookSignatureException if the signature header verification fails or is malformed
+     */
     @Transactional
     @Override
-    public PaymentGatewayWebhook receiveEvent(String payload, String signatureHeader)
-    {
+    public PaymentGatewayWebhook receiveEvent(String payload, String signatureHeader) {
         Event event;
         try {
             event = Webhook.constructEvent(payload, signatureHeader, secret);
@@ -84,14 +92,16 @@ public class StripeWebhookUseCase implements StripeWebhookService {
             throw new WebhookSignatureException(e);
         }
 
-        Optional<PaymentGatewayWebhook> existing = webhookRepository.findByProviderAndEventId(PROVIDER, event.getId());
+        Optional<PaymentGatewayWebhook> existing = findExistingWebhook(
+                PaymentGatewayProvider.STRIPE.getValue(),
+                event.getId()
+        );
         if (existing.isPresent()) {
-            log.info("Duplicate Stripe event {} received, returning existing record", event.getId());
             return existing.get();
         }
 
         PaymentGatewayWebhook webhook = PaymentGatewayWebhook.builder()
-                .provider(PROVIDER)
+                .provider(PaymentGatewayProvider.STRIPE.getValue())
                 .eventId(event.getId())
                 .eventType(event.getType())
                 .payload(payload)
@@ -103,7 +113,7 @@ public class StripeWebhookUseCase implements StripeWebhookService {
 
         // publish event so processing happens asynchronously *after*
         // the database transaction commits successfully
-        eventPublisher.publishEvent(new StripeWebhookReceivedEvent(savedWebhook.getId()));
+        eventPublisher.publishEvent(new PaymentWebhookReceivedEvent(savedWebhook.getId()));
 
         return savedWebhook;
     }
@@ -111,34 +121,20 @@ public class StripeWebhookUseCase implements StripeWebhookService {
     // @Async runs this method on a separate worker thread pool.
     // @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) ensures this code
     // only runs AFTER the database transaction in receiveEvent() has safely finished writing and committing.
+    /**
+     * Asynchronously handles {@link PaymentWebhookReceivedEvent} after the database transaction commits.
+     *
+     * @param event the internal webhook received event containing the stored webhook ID
+     */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPaymentWebhookReceived(PaymentWebhookReceivedEvent event) {
+        processEvent(event.webhookId());
+    }
+
+    /** {@inheritDoc} */
     @Override
-    public void processEvent(UUID webhookId)
-    {
-        PaymentGatewayWebhook webhook = webhookRepository.findById(webhookId).orElseThrow(EntityNotFoundException::new);
-
-        if (webhook.isProcessed()) {
-            log.info("Webhook {} already processed — skipping", webhookId);
-            return;
-        }
-
-        try {
-            StripeEventHandler handler = handlers.get(webhook.getEventType());
-            if (handler != null) {
-                handler.handle(webhook);
-                webhook.setProcessed(true);
-                webhook.setProcessedAt(Instant.now());
-            } else {
-                log.warn("Unhandled Stripe event type: {}", webhook.getEventType());
-                webhook.setFailureReason("No handler registered for event type: " + webhook.getEventType());
-                webhook.setProcessed(false);
-            }
-        } catch (Exception e) {
-            log.error("Failed processing webhook {}: {}", webhookId, e.getMessage(), e);
-            webhook.setFailureReason(e.getMessage());
-        } finally {
-            webhookRepository.save(webhook);
-        }
+    public void processEvent(UUID webhookId) {
+        super.processEvent(webhookId);
     }
 }

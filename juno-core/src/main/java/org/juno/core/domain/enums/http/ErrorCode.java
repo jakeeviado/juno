@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -55,7 +55,8 @@ public enum ErrorCode {
     /** Infrastructure */
     EMPTY_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "Empty Response from Payment Gateway"),
     UNSUPPORTED_PAYMENT_SOURCE(HttpStatus.BAD_REQUEST, "No payment gateway configured for this payment source"),
-    INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid Gateway Signature" );
+    INVALID_GATEWAY_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid Gateway Signature"),
+    INVALID_WEBHOOK_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid Webhook Signature");
 
     private final HttpStatus status;
     private final String defaultMessage;

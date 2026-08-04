@@ -1,6 +1,6 @@
 /*
  * Juno Core - Payment & Wallet Engine
- * Copyright (C) 2026 Jake Viado (oomkilled)
+ * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -20,6 +20,8 @@ package org.juno.core.infrastructure.gateway.stripe;
 import org.juno.core.domain.exception.gateway.PaymentGatewayEmptyResponseException;
 import org.juno.core.domain.port.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
+import org.juno.core.infrastructure.gateway.stripe.constant.StripeEndpoints;
+import org.juno.core.infrastructure.gateway.stripe.constant.StripeFields;
 import org.juno.core.infrastructure.gateway.stripe.dto.StripePaymentIntentResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
