@@ -19,6 +19,8 @@ The system is built around the idea that money handling should fail loudly and s
 * **The ledger can't be edited, only corrected.** Once something's written to the ledger, it stays. No updates, no deletes; PostgreSQL enforces that at the rule level. If something needs fixing, it gets a reversal entry instead, so there's always an honest record of what actually happened.
 * **Balances aren't stored, they're calculated.** There's no "balance" field on any entity that can drift out of sync with reality. Every balance is derived live from the ledger, so the ledger is always the real source of truth.
 
+This project is being built incrementally, module by module. See [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
+
 ### Modules
 The codebase is organized into modules by business capability.
 
