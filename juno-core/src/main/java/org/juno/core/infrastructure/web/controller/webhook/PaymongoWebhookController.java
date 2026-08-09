@@ -17,46 +17,67 @@
  */
 package org.juno.core.infrastructure.web.controller.webhook;
 
-import org.juno.core.domain.service.webhook.PaymongoWebhookService;
+import org.juno.core.application.command.webhook.IngestWebhookCommand;
+import org.juno.core.application.port.in.webhook.PaymongoWebhookUseCase;
+import org.juno.core.domain.exception.webhook.WebhookSignatureException;
+import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
+import org.juno.core.infrastructure.util.security.PaymongoSignatureVerifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
-/**
- * REST controller adapter for receiving incoming Paymongo webhook HTTP requests.
- */
 @RestController
 @RequestMapping("/api/v1/webhooks/paymongo")
 public class PaymongoWebhookController {
 
     private static final Logger log = LoggerFactory.getLogger(PaymongoWebhookController.class);
-    private final PaymongoWebhookService paymongoWebhookService;
 
-    /**
-     * Constructs a new {@link PaymongoWebhookController}.
-     *
-     * @param paymongoWebhookService domain service for receiving Paymongo webhooks
-     */
-    public PaymongoWebhookController(PaymongoWebhookService paymongoWebhookService) {
-        this.paymongoWebhookService = paymongoWebhookService;
+    private final PaymongoWebhookUseCase paymongoWebhookUseCase;
+    private final PaymongoSignatureVerifier signatureVerifier;
+    private final ObjectMapper objectMapper;
+    private final String secret;
+
+    public PaymongoWebhookController(
+            PaymongoWebhookUseCase paymongoWebhookUseCase,
+            PaymongoSignatureVerifier signatureVerifier,
+            ObjectMapper objectMapper,
+            @Value("${paymongo.webhook-secret}") String secret)
+    {
+        this.paymongoWebhookUseCase = paymongoWebhookUseCase;
+        this.signatureVerifier = signatureVerifier;
+        this.objectMapper = objectMapper;
+        this.secret = secret;
     }
 
     /**
      * Handles incoming webhook HTTP POST requests from Paymongo.
-     *
-     * @param payload the raw JSON payload string
-     * @param paymongoSignature the Paymongo-Signature header value for HMAC verification
-     * @return HTTP 200 OK acknowledging receipt of the event
      */
     @PostMapping
-    public ResponseEntity<Void> handleWebhook(@RequestBody String payload, @RequestHeader("Paymongo-Signature") String paymongoSignature) {
+    public ResponseEntity<Void> handleWebhook(@RequestBody String payload, @RequestHeader("Paymongo-Signature") String signatureHeader) {
         log.info("Received incoming Paymongo webhook HTTP request");
-        paymongoWebhookService.receiveEvent(payload, paymongoSignature);
-        return ResponseEntity.ok().build();
+
+        if (signatureHeader == null || signatureHeader.isBlank() || !signatureVerifier.isValidSignature(payload, signatureHeader, secret)) {
+            throw new WebhookSignatureException();
+        }
+
+        try {
+            PaymongoEventPayload eventPayload = objectMapper.readValue(payload, PaymongoEventPayload.class);
+
+            IngestWebhookCommand command = new IngestWebhookCommand(
+                    "PAYMONGO",
+                    eventPayload.data().id(),
+                    eventPayload.data().attributes().type(),
+                    payload
+            );
+
+            paymongoWebhookUseCase.receiveEvent(command);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            log.error("Failed to parse Paymongo payload", e);
+            throw new WebhookSignatureException(e);
+        }
     }
 }

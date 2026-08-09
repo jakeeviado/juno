@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.domain.entity.ledger.LedgerEntry;
-import org.juno.core.domain.port.ledger.LedgerRepository;
+import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.infrastructure.persistence.ledger.LedgerJpaRepository;
 
 import java.math.BigDecimal;

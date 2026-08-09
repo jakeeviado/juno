@@ -19,7 +19,7 @@ package org.juno.core.infrastructure.persistence.transaction.impl;
 
 import org.springframework.stereotype.Repository;
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.domain.port.transaction.TransactionRepository;
+import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.infrastructure.persistence.transaction.TransactionJpaRepository;
 
 import java.util.Optional;

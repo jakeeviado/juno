@@ -21,11 +21,12 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
-import org.juno.core.application.usecase.webhook.settlement.PaymentSuccessUseCase;
+import org.juno.core.application.service.webhook.settlement.PaymentSuccessService;
+import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
+import org.juno.core.application.port.in.webhook.settlement.PaymentSuccessUseCase;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
-import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -76,7 +77,7 @@ public class StripePaymentIntentSucceededAdapter implements WebhookEventHandler 
 
     /**
      * Deserializes the Stripe {@link Event} payload into a {@link PaymentIntent} object and triggers
-     * the {@link PaymentSuccessUseCase}.
+     * the {@link PaymentSuccessService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing or Stripe event object deserialization fails
@@ -88,7 +89,7 @@ public class StripePaymentIntentSucceededAdapter implements WebhookEventHandler 
             Event event = objectMapper.readValue(webhook.getPayload(), Event.class);
             PaymentIntent paymentIntent = (PaymentIntent) event.getDataObjectDeserializer().deserializeUnsafe();
             PaymentSuccessCommand command = new PaymentSuccessCommand(stripeFloatWalletId, paymentIntent.getId());
-            paymentSuccessUseCase.execute(command);
+            paymentSuccessUseCase.handleSuccessfulPayment(command);
         } catch (EventDataObjectDeserializationException e) {
             throw new RuntimeException(e);
         }

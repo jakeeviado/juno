@@ -21,9 +21,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
-import org.juno.core.application.usecase.webhook.settlement.PaymentSuccessUseCase;
+import org.juno.core.application.service.webhook.settlement.PaymentSuccessService;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
+import org.juno.core.application.port.in.webhook.settlement.PaymentSuccessUseCase;
 import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEventTypes;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
@@ -46,17 +47,16 @@ public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
     /**
      * Constructs a new {@link PaymongoPaymentPaidAdapter}.
      *
-     * @param processPaymentSuccessUseCase use case for executing payment settlement logic
-     * @param objectMapper objectMapper instance for JSON deserialization
-     * @param paymongoFloatWalletId UUID of Paymongo's designated float/clearing wallet
+     * @param paymentSuccessUseCase use case for executing payment settlement logic
+     * @param objectMapper                 objectMapper instance for JSON deserialization
+     * @param paymongoFloatWalletId        UUID of Paymongo's designated float/clearing wallet
      */
     public PaymongoPaymentPaidAdapter(
-            PaymentSuccessUseCase processPaymentSuccessUseCase,
-            ObjectMapper objectMapper,
+            ObjectMapper objectMapper, PaymentSuccessUseCase paymentSuccessUseCase,
             @Value("${paymongo.float-wallet-id}") UUID paymongoFloatWalletId)
     {
-        this.paymentSuccessUseCase = processPaymentSuccessUseCase;
         this.objectMapper = objectMapper;
+        this.paymentSuccessUseCase = paymentSuccessUseCase;
         this.paymongoFloatWalletId = paymongoFloatWalletId;
     }
 
@@ -74,7 +74,7 @@ public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
 
     /**
      * Deserializes the Paymongo webhook payload into a {@link PaymongoEventPayload} object and triggers
-     * the {@link PaymentSuccessUseCase}.
+     * the {@link PaymentSuccessService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing fails
@@ -87,7 +87,7 @@ public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
                     paymongoFloatWalletId,
                     eventPayload.data().id()
             );
-            paymentSuccessUseCase.execute(paidCommand);
+            paymentSuccessUseCase.handleSuccessfulPayment(paidCommand);
         } catch (JsonMappingException e) {
             log.error("{}", String.valueOf(e));
         } catch (JsonProcessingException e) {

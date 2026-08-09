@@ -18,7 +18,7 @@
 package org.juno.core.infrastructure.gateway.stripe;
 
 import org.juno.core.domain.exception.gateway.PaymentGatewayEmptyResponseException;
-import org.juno.core.domain.port.gateway.PaymentGatewayClient;
+import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEndpoints;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeFields;

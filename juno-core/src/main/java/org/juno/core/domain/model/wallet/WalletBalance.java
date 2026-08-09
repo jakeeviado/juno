@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+// TODO: check usages and responsibility segregation
 /**
  * Represents a computed wallet balance derived from ledger entries.
  */

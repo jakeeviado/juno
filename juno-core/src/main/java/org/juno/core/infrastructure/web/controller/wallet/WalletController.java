@@ -24,32 +24,32 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.model.wallet.WalletBalance;
-import org.juno.core.domain.service.wallet.CreateWalletService;
-import org.juno.core.domain.service.wallet.GetWalletBalanceService;
-import org.juno.core.domain.service.wallet.GetWalletDetailsService;
+import org.juno.core.application.port.in.wallet.CreateWalletUseCase;
+import org.juno.core.application.port.in.wallet.GetWalletBalanceUseCase;
+import org.juno.core.application.port.in.wallet.GetWalletUseCase;
 import org.juno.core.infrastructure.web.common.ApiResponse;
-import org.juno.core.infrastructure.web.dto.wallet.CreateWalletRequest;
-import org.juno.core.infrastructure.web.dto.wallet.WalletBalanceResponse;
-import org.juno.core.infrastructure.web.dto.wallet.WalletResponse;
+import org.juno.core.infrastructure.web.dto.wallet.request.CreateWalletRequest;
+import org.juno.core.infrastructure.web.dto.wallet.response.WalletBalanceResponse;
+import org.juno.core.infrastructure.web.dto.wallet.response.WalletResponse;
 
 import java.util.UUID;
 
 /**
  * REST controller for wallet operations.
  *
- * <p>Depends on {@link CreateWalletService} by interface — never on the use case implementation directly.</p>
+ * <p>Depends on {@link CreateWalletUseCase} by interface — never on the use case implementation directly.</p>
  */
 @RestController
 @RequestMapping("/api/v1/wallets")
 public class WalletController {
-	private final CreateWalletService createWalletService;
-	private final GetWalletBalanceService getWalletBalanceService;
-	private final GetWalletDetailsService getWalletDetailsService;
+	private final CreateWalletUseCase createWalletUseCase;
+	private final GetWalletBalanceUseCase getWalletBalanceUseCase;
+	private final GetWalletUseCase getWalletUseCase;
 
-	public WalletController(CreateWalletService createWalletService, GetWalletBalanceService getWalletBalanceService, GetWalletDetailsService getWalletDetailsService) {
-		this.createWalletService = createWalletService;
-		this.getWalletBalanceService = getWalletBalanceService;
-		this.getWalletDetailsService = getWalletDetailsService;
+	public WalletController(CreateWalletUseCase createWalletUseCase, GetWalletBalanceUseCase getWalletBalanceUseCase, GetWalletUseCase getWalletUseCase) {
+		this.createWalletUseCase = createWalletUseCase;
+		this.getWalletBalanceUseCase = getWalletBalanceUseCase;
+		this.getWalletUseCase = getWalletUseCase;
 	}
 
 	/**
@@ -60,7 +60,7 @@ public class WalletController {
 		CreateWalletCommand command = new CreateWalletCommand(
 				request.getOwnerId(), request.getType(), request.getCurrency()
 		);
-		Wallet wallet = createWalletService.createWallet(command);
+		Wallet wallet = createWalletUseCase.createWallet(command);
 		WalletResponse responseDTO = WalletResponse.from(wallet);
 		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(responseDTO, "Wallet created successfully"));
 	}
@@ -70,7 +70,7 @@ public class WalletController {
 	 */
 	@GetMapping("/{id}/balance")
 	public ResponseEntity<ApiResponse<WalletBalanceResponse>> getBalance(@PathVariable UUID id) {
-		WalletBalance balance = getWalletBalanceService.getBalance(id);
+		WalletBalance balance = getWalletBalanceUseCase.getBalance(id);
 		return ResponseEntity.ok(ApiResponse.ok(WalletBalanceResponse.from(balance), "Balance retrieved successfully"));
 	}
 
@@ -79,7 +79,7 @@ public class WalletController {
 	 */
 	@GetMapping("/{walletId}")
 	public ResponseEntity<ApiResponse<WalletResponse>> getWallet(@PathVariable UUID walletId) {
-		Wallet wallet = getWalletDetailsService.getDetails(walletId);
+		Wallet wallet = getWalletUseCase.getDetails(walletId);
 		return ResponseEntity.ok(ApiResponse.ok(WalletResponse.from(wallet), "Wallet details retrieved successfully"));
 	}
 }

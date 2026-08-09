@@ -21,9 +21,10 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.model.Charge;
 import com.stripe.model.Event;
 import org.juno.core.application.command.webhook.RefundCommand;
-import org.juno.core.application.usecase.webhook.settlement.RefundUseCase;
+import org.juno.core.application.service.webhook.settlement.RefundService;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
+import org.juno.core.application.port.in.webhook.settlement.RefundUseCase;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.slf4j.Logger;
@@ -76,7 +77,7 @@ public class StripeChargeRefundAdapter implements WebhookEventHandler {
 
     /**
      * Deserializes the Stripe {@link Event} payload into a {@link Charge} object and triggers
-     * the {@link RefundUseCase}.
+     * the {@link RefundService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing or Stripe event object deserialization fails
@@ -95,7 +96,7 @@ public class StripeChargeRefundAdapter implements WebhookEventHandler {
                     charge.getAmount()
             );
 
-            refundUseCase.execute(command);
+            refundUseCase.handleRefund(command);
         } catch (JacksonException | EventDataObjectDeserializationException e) {
             log.error("Failed to parse Stripe charge refund webhook payload for event: {}", webhook.getEventId(), e);
             throw new RuntimeException(e);

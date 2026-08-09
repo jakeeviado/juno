@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletType;
-import org.juno.core.domain.port.wallet.WalletRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.juno.core.infrastructure.persistence.wallet.WalletJpaRepository;
 
 import java.util.Optional;

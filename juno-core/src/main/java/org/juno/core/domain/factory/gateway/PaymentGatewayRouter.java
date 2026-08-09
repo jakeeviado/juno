@@ -18,7 +18,7 @@
 package org.juno.core.domain.factory.gateway;
 
 import org.juno.core.domain.exception.gateway.UnsupportedPaymentSourceException;
-import org.juno.core.domain.port.gateway.PaymentGatewayClient;
+import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.paymongo.PaymongoPaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.stripe.StripePaymentGatewayClient;
 import org.springframework.context.annotation.Primary;

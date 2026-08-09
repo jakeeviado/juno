@@ -26,7 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.juno.core.domain.exception.gateway.PaymentGatewayEmptyResponseException;
-import org.juno.core.domain.port.gateway.PaymentGatewayClient;
+import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoPaymentIntentResponse;
 
 import java.math.BigDecimal;

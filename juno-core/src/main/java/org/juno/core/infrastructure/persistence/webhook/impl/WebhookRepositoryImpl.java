@@ -18,7 +18,7 @@
 package org.juno.core.infrastructure.persistence.webhook.impl;
 
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.port.webhook.WebhookRepository;
+import org.juno.core.domain.port.repository.webhook.WebhookRepository;
 import org.juno.core.infrastructure.persistence.webhook.WebhookJpaRepository;
 import org.springframework.stereotype.Repository;
 
