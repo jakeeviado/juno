@@ -21,11 +21,12 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import org.juno.core.application.command.webhook.PaymentFailureCommand;
-import org.juno.core.application.usecase.webhook.settlement.PaymentFailureUseCase;
+import org.juno.core.application.service.webhook.settlement.PaymentFailureService;
+import org.juno.core.application.port.in.webhook.settlement.PaymentFailureUseCase;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -46,7 +47,7 @@ public class StripePaymentIntentFailedAdapter implements WebhookEventHandler {
      * Constructs a new {@link StripePaymentIntentFailedAdapter}.
      *
      * @param paymentFailureUseCase use case for processing failed payment transactions
-     * @param objectMapper objectMapper instance for JSON deserialization
+     * @param objectMapper          objectMapper instance for JSON deserialization
      */
     public StripePaymentIntentFailedAdapter(PaymentFailureUseCase paymentFailureUseCase, ObjectMapper objectMapper) {
         this.paymentFailureUseCase = paymentFailureUseCase;
@@ -67,7 +68,7 @@ public class StripePaymentIntentFailedAdapter implements WebhookEventHandler {
 
     /**
      * Deserializes the Stripe {@link Event} payload into a {@link PaymentIntent} object and triggers
-     * the {@link PaymentFailureUseCase}.
+     * the {@link PaymentFailureService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing or Stripe event object deserialization fails
@@ -79,7 +80,7 @@ public class StripePaymentIntentFailedAdapter implements WebhookEventHandler {
             Event event = objectMapper.readValue(webhook.getPayload(), Event.class);
             PaymentIntent paymentIntent = (PaymentIntent) event.getDataObjectDeserializer().deserializeUnsafe();
             PaymentFailureCommand command = new PaymentFailureCommand(paymentIntent.getId());
-            paymentFailureUseCase.execute(command);
+            paymentFailureUseCase.handleFailure(command);
         } catch (JacksonException | EventDataObjectDeserializationException e) {
             throw new RuntimeException(e);
         }

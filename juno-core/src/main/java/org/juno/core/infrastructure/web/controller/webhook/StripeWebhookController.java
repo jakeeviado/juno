@@ -17,46 +17,57 @@
  */
 package org.juno.core.infrastructure.web.controller.webhook;
 
-import org.juno.core.domain.service.webhook.StripeWebhookService;
+import com.stripe.exception.SignatureVerificationException;
+import com.stripe.model.Event;
+import com.stripe.net.Webhook;
+import org.juno.core.application.command.webhook.IngestWebhookCommand;
+import org.juno.core.application.port.in.webhook.StripeWebhookUseCase;
+import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * REST controller adapter for receiving incoming Stripe webhook HTTP requests.
- */
 @RestController
 @RequestMapping("/api/v1/webhooks/stripe")
 public class StripeWebhookController {
 
     private static final Logger log = LoggerFactory.getLogger(StripeWebhookController.class);
-    private final StripeWebhookService stripeWebhookService;
 
-    /**
-     * Constructs a new {@link StripeWebhookController}.
-     *
-     * @param stripeWebhookService interface port responsible for ingesting and processing Stripe webhooks
-     */
-    public StripeWebhookController(StripeWebhookService stripeWebhookService) {
-        this.stripeWebhookService = stripeWebhookService;
+    private final StripeWebhookUseCase stripeWebhookUseCase;
+    private final String secret;
+
+    public StripeWebhookController(
+            StripeWebhookUseCase stripeWebhookUseCase,
+            @Value("${stripe.webhook-secret}") String secret)
+    {
+        this.stripeWebhookUseCase = stripeWebhookUseCase;
+        this.secret = secret;
     }
 
     /**
      * Handles incoming webhook HTTP POST requests from Stripe.
-     *
-     * @param payload the raw JSON payload string
-     * @param stripeSignature the Stripe-Signature header for HMAC signature verification
-     * @return HTTP 200 OK acknowledging receipt of the event
      */
     @PostMapping
-    public ResponseEntity<Void> handleWebhook(@RequestBody String payload, @RequestHeader("Stripe-Signature") String stripeSignature) {
+    public ResponseEntity<Void> handleWebhook(@RequestBody String payload, @RequestHeader("Stripe-Signature") String signatureHeader) {
         log.info("Received incoming Stripe webhook HTTP request");
-        stripeWebhookService.receiveEvent(payload, stripeSignature);
+
+        Event event;
+        try {
+            event = Webhook.constructEvent(payload, signatureHeader, secret);
+        } catch (SignatureVerificationException e) {
+            throw new WebhookSignatureException(e);
+        }
+
+        IngestWebhookCommand command = new IngestWebhookCommand(
+                "STRIPE",
+                event.getId(),
+                event.getType(),
+                payload
+        );
+
+        stripeWebhookUseCase.receiveEvent(command);
         return ResponseEntity.ok().build();
     }
 }

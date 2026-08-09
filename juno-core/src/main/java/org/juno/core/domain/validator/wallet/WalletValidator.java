@@ -22,7 +22,7 @@ import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletType;
 import org.juno.core.domain.exception.wallet.DuplicateWalletException;
-import org.juno.core.domain.port.wallet.WalletRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 
 import java.util.UUID;
 

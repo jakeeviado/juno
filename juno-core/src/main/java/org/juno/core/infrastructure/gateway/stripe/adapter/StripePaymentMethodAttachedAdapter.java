@@ -23,11 +23,12 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentMethod;
 import org.juno.core.application.command.webhook.PaymentMethodAttachedCommand;
-import org.juno.core.application.usecase.webhook.settlement.PaymentMethodAttachedUseCase;
+import org.juno.core.application.service.webhook.settlement.PaymentMethodAttachedService;
+import org.juno.core.application.port.in.webhook.settlement.PaymentMethodAttachedUseCase;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -46,7 +47,7 @@ public class StripePaymentMethodAttachedAdapter implements WebhookEventHandler {
      * Constructs a new {@link StripePaymentMethodAttachedAdapter}.
      *
      * @param paymentMethodAttachedUseCase use case for handling payment method attachment workflows
-     * @param objectMapper objectMapper instance for JSON deserialization
+     * @param objectMapper                 objectMapper instance for JSON deserialization
      */
     public StripePaymentMethodAttachedAdapter(PaymentMethodAttachedUseCase paymentMethodAttachedUseCase, ObjectMapper objectMapper) {
         this.paymentMethodAttachedUseCase = paymentMethodAttachedUseCase;
@@ -67,7 +68,7 @@ public class StripePaymentMethodAttachedAdapter implements WebhookEventHandler {
 
     /**
      * Deserializes the Stripe {@link Event} payload into a {@link PaymentMethod} object and triggers
-     * the {@link PaymentMethodAttachedUseCase}.
+     * the {@link PaymentMethodAttachedService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing or Stripe event object deserialization fails
@@ -86,7 +87,7 @@ public class StripePaymentMethodAttachedAdapter implements WebhookEventHandler {
                     brand,
                     last4
             );
-            paymentMethodAttachedUseCase.execute(command);
+            paymentMethodAttachedUseCase.handlePaymentMethodAttached(command);
         } catch (JsonProcessingException | EventDataObjectDeserializationException e) {
             throw new RuntimeException(e);
         }

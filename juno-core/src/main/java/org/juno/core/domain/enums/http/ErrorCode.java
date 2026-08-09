@@ -51,6 +51,8 @@ public enum ErrorCode {
     DUPLICATE_REQUEST(HttpStatus.CONFLICT, "This request was already submitted with different details"),
     INVALID_AMOUNT(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be greater than zero."),
     ENTITY_NOT_FOUND(HttpStatus.NOT_FOUND, "Entity not found"),
+    TRANSACTION_ALREADY_REVERSED(HttpStatus.CONFLICT,"Transaction is already reversed!"),
+    TRANSACTION_NOT_COMPLETED(HttpStatus.UNPROCESSABLE_CONTENT, "Transaction reversal is not completed"),
 
     /** Infrastructure */
     EMPTY_RESPONSE(HttpStatus.SERVICE_UNAVAILABLE, "Empty Response from Payment Gateway"),

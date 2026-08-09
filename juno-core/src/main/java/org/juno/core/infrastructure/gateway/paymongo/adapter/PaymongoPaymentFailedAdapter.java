@@ -18,9 +18,10 @@
 package org.juno.core.infrastructure.gateway.paymongo.adapter;
 
 import org.juno.core.application.command.webhook.PaymentFailureCommand;
-import org.juno.core.application.usecase.webhook.settlement.PaymentFailureUseCase;
+import org.juno.core.application.service.webhook.settlement.PaymentFailureService;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.domain.service.webhook.WebhookEventHandler;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
+import org.juno.core.application.port.in.webhook.settlement.PaymentFailureUseCase;
 import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEventTypes;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
@@ -42,7 +43,7 @@ public class PaymongoPaymentFailedAdapter implements WebhookEventHandler {
      * Constructs a new {@link PaymongoPaymentFailedAdapter}.
      *
      * @param paymentFailureUseCase use case for processing failed payment transactions
-     * @param objectMapper objectMapper instance for JSON deserialization
+     * @param objectMapper          objectMapper instance for JSON deserialization
      */
     public PaymongoPaymentFailedAdapter(PaymentFailureUseCase paymentFailureUseCase, ObjectMapper objectMapper) {
         this.paymentFailureUseCase = paymentFailureUseCase;
@@ -63,7 +64,7 @@ public class PaymongoPaymentFailedAdapter implements WebhookEventHandler {
 
     /**
      * Deserializes the Paymongo webhook payload into a {@link PaymongoEventPayload} object and triggers
-     * the {@link PaymentFailureUseCase}.
+     * the {@link PaymentFailureService}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing fails
@@ -74,7 +75,7 @@ public class PaymongoPaymentFailedAdapter implements WebhookEventHandler {
         try {
             PaymongoEventPayload eventPayload = objectMapper.readValue(webhook.getPayload(), PaymongoEventPayload.class);
             PaymentFailureCommand command = new PaymentFailureCommand(eventPayload.data().id());
-            paymentFailureUseCase.execute(command);
+            paymentFailureUseCase.handleFailure(command);
         } catch (JacksonException e) {
             throw new RuntimeException(e);
         }

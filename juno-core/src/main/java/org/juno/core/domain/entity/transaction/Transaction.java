@@ -75,6 +75,9 @@ public class Transaction {
 	@Column(nullable = false, length = 10)
 	private String currency;
 
+	@Column(name = "reversed_by")
+	private UUID reversedBy;
+
 	@Builder.Default
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt = Instant.now();
@@ -98,5 +101,34 @@ public class Transaction {
 
 	public void reversed() {
 		this.status = TransactionStatus.REVERSED;
+	}
+
+	/**
+	 * Transitions this transaction to {@link TransactionStatus#REVERSED},
+	 * recording the reversal transaction that reversed it.
+	 * */
+	public void markReversed(UUID reversalTransactionId) {
+		this.status = TransactionStatus.REVERSED;
+		this.reversedBy = reversalTransactionId;
+	}
+
+	/**
+	 * Creates a new REVERSAL transaction mirroring {@code originalTransactionId},
+	 * with source and destination wallets swapped.
+	 * */
+	public static Transaction createReversal(
+			UUID sourceWalletId, UUID targetWalletId,
+			BigDecimal amount, String currency,
+			UUID originalTransactionId)
+	{
+		return Transaction.builder()
+				.idempotencyKey("REVERSAL-" + originalTransactionId)
+				.walletId(sourceWalletId)
+				.targetWalletId(targetWalletId)
+				.type(TransactionType.REVERSAL)
+				.status(TransactionStatus.COMPLETED)
+				.amount(amount)
+				.currency(currency)
+				.build();
 	}
 }

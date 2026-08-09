@@ -27,8 +27,8 @@ import org.juno.core.domain.exception.wallet.SameWalletTransferException;
 import org.juno.core.domain.exception.wallet.WalletCurrencyMismatchException;
 import org.juno.core.domain.exception.wallet.WalletNotActiveException;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
-import org.juno.core.domain.port.transaction.TransactionRepository;
-import org.juno.core.domain.port.wallet.WalletRepository;
+import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 
 import java.math.BigDecimal;
 import java.util.UUID;
