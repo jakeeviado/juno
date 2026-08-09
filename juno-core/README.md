@@ -36,19 +36,27 @@ The codebase is organized into modules by business capability.
 ---
 
 ### System Architecture Diagram of Juno Core
-![System Architecture](src/main/resources/docs/core_system_software_architecture.png)
+![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)
 
-The system architecture diagram shows how juno-core implements Clean and Hexagonal Architecture (Ports and Adapters) to decouple business logic from external dependencies. 
-REST controllers and scheduled jobs both drive the core through the Application layer, which communicates outward through outbound port interfaces, keeping the codebase strictly isolated into:
+The system architecture diagram illustrates how `juno-core` implements Hexagonal Architecture (Ports and Adapters) and 
+Clean Architecture principles to decouple core financial business logic from external frameworks, infrastructure, and delivery mechanisms.
 
-* **Domain:** Pure business rules, domain entities, and invariants.
-* **Application:** Use case interactors orchestrating domain logic.
-* **Infrastructure:** Adapters implementing the ports: PostgreSQL (via JPA/Hibernate), Kafka, Redis, and payment gateway clients (Stripe/PayMongo).
+Primary drivers such as REST controllers, webhook receivers, and scheduled background jobs enters the application core strictly through 
+**Inbound Ports** (Use Case interfaces). The core orchestrates operations and communicates outward using **Outbound Ports** 
+(Repository and Gateway interfaces), which are implemented by secondary adapters in the Infrastructure layer via the Dependency Inversion Principle.
+
+The codebase is strictly isolated into the following layers:
+
+* **Inbound Ports:**         Driver interfaces defining available use cases, serving as the decoupled API contracts for the core.
+* **Domain Layer:**          The innermost core containing pure business rules, entities, value objects, domain events, and invariants.
+* **Application Layer:**     Use case interactors orchestrating domain logic and workflow execution.
+* **Outbound Ports:**        Driven interfaces owned by the core defining required external capabilities, such as repository access and payment gateway abstractions.
+* **Infrastructure Layer:**  Driven adapters implementing outbound port contracts, including PostgreSQL persistence via Spring Data JPA/Hibernate, Redis for idempotency caching, Apache Kafka event producers, and integration adapters for external payment providers (Stripe and PayMongo).
 
 ---
 
 ### Use Case Diagram of Juno Core
-![Use Case Diagram](src/main/resources/docs/core_use_case_diagram.png)
+![Use Case Diagram](src/main/resources/docs/V2__core_use_case_diagram.png)
 
 The use case diagram shows end users managing wallets and executing transactions directly, while the Payment Gateway drives ledger updates asynchronously via webhooks.
 
