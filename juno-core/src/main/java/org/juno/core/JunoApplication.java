@@ -17,9 +17,12 @@
  */
 package org.juno.core;
 
+import org.juno.core.infrastructure.config.FeeConfigurationProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
+@EnableConfigurationProperties(FeeConfigurationProperties.class)
 @SpringBootApplication
 public class JunoApplication {
 
