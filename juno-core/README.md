@@ -12,7 +12,7 @@ Attribution and source-disclosure requirements apply to derivative works.
 juno-core is a Java-based core microservice that moves money safely: it creates and manages wallets, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
 
 ### System Overview
-The system is built around the idea that money handling should fail loudly and safely, never silently and wrong.
+The system is built around the idea that **money handling should fail loudly and safely, never silently and wrong**.
 
 * **Retries shouldn't cost twice.** If a request gets sent twice, due to a bad network, a client retry, or anything else, it shouldn't double-charge anyone. Idempotency keys are enforced right at the database level, so duplicates get rejected before they can do damage.
 * **Transfers are all-or-nothing.** A wallet-to-wallet transfer runs in one database transaction. If anything fails midway, the whole thing rolls back. You never end up with money missing from one wallet and not yet in the other.
@@ -24,15 +24,13 @@ This project is being built incrementally, module by module. See [Milestones Boa
 ### Modules
 The codebase is organized into modules by business capability.
 
-| Module                 | Responsibility                                                                                                                  |
-|:-----------------------|:--------------------------------------------------------------------------------------------------------------------------------|
-| **Wallet Module**      | Manages wallet lifecycle (create/freeze/unfreeze/close) and exposes live balance and detail retrieval, derived from the ledger. |
-| **Transaction Module** | Executes deposits, withdrawals, and transfers with database-enforced idempotency.                                               |
-| **Ledger Module**      | Double-entry bookkeeping (debit/credit) with immutable, append-only constraints.                                                |
-| **Gateway Module**     | Abstracts Stripe and PayMongo behind a single interface; verifies webhook authenticity via HMAC-SHA256 signature validation.    |   
-| **Events Module**      | Kafka-based publisher for post-commit system state transitions.                                                                 |
-| **Integrity Module**   | Manages fee calculations, transaction reversals, and system reconciliation.                                                     |
-
+| Module                      | Responsibility                                                                                                                                                                       |
+|:----------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Wallet Management**       | Manages wallet lifecycle (create/freeze/unfreeze/close) and exposes live balance and detail retrieval, derived from the ledger.                                                      |
+| **Core Transactions**       | Executes deposits, withdrawals, and transfers with database-enforced idempotency.                                                                                                    |
+| **Ledger**                  | Double-entry bookkeeping (debit/credit) with immutable, append-only constraints for all transactions and reversals.                                                                  |
+| **Events**                  | Kafka-based publisher for post-commit system state transitions.                                                                                                                      |
+| **Reliability & Integrity** | Abstracts payment gateways (Stripe & PayMongo with HMAC-SHA256 webhook verification), handles fee calculations, processes transaction reversals, and enforces system reconciliation. |
 ---
 
 ### System Architecture Diagram of Juno Core
@@ -73,4 +71,4 @@ The use case diagram shows end users managing wallets and executing transactions
 ---
 
 ### Copyright
-Copyright (C) 2026 Jake Viado. Licensed under AGPL-3.0 — see [LICENSE](LICENSE).
+Copyright © 2026 Jake Viado. Licensed under AGPL-3.0 — see [LICENSE](LICENSE).
