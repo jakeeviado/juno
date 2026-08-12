@@ -66,11 +66,18 @@ public class Transaction {
 	@Column(nullable = false)
 	private TransactionStatus status;
 
-	@Column
+	@Column(name = "gateway_reference")
 	private String gatewayReference;
+
+	@Column(name = "gateway_provider", length = 50)
+	private String gatewayProvider;
 
 	@Column(nullable = false, precision = 19, scale = 4)
 	private BigDecimal amount;
+
+	@Builder.Default
+	@Column(name = "fee_amount", nullable = false, precision = 19, scale = 4)
+	private BigDecimal feeAmount = BigDecimal.ZERO;
 
 	@Column(nullable = false, length = 10)
 	private String currency;

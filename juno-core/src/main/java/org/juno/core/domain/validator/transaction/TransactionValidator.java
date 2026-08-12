@@ -17,6 +17,7 @@
  */
 package org.juno.core.domain.validator.transaction;
 
+import org.juno.core.domain.exception.transaction.DepositAmountInsufficientException;
 import org.springframework.stereotype.Component;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.WalletStatus;
@@ -74,9 +75,21 @@ public class TransactionValidator {
 			throw new InvalidAmountException();
 	}
 
+	/**
+	 * Used by WithdrawalService and TransferService (Money Out operations).
+	 */
 	public void validateSufficientFunds(BigDecimal balance, BigDecimal amount) {
 		if (balance.compareTo(amount) < 0) {
 			throw new InsufficientFundsException();
+		}
+	}
+
+	/**
+	 * Validates that the deposit amount is greater than the transaction fee.
+	 */
+	public void validateDepositCoversFee(BigDecimal amount, BigDecimal fee) {
+		if (fee != null && amount.compareTo(fee) <= 0) {
+			throw new DepositAmountInsufficientException();
 		}
 	}
 

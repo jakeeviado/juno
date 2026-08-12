@@ -25,5 +25,5 @@ public final class PaymongoEndpoints {
     private PaymongoEndpoints() {}
 
     /** Endpoint path for Paymongo Payment Intent creation and query operations. */
-    public static final String PAYMENT_INTENTS = "/v1/payment-intents";
+    public static final String PAYMENT_INTENTS = "/v1/payment_intents";
 }

@@ -17,6 +17,7 @@
  */
 package org.juno.core.infrastructure.gateway.stripe;
 
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.exception.gateway.PaymentGatewayEmptyResponseException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
@@ -51,6 +52,11 @@ public class StripePaymentGatewayClient implements PaymentGatewayClient {
     {
         this.restClient = stripeRestClient;
         this.authHeader = "Bearer " + secretKey;
+    }
+
+    @Override
+    public PaymentGatewayProvider getProvider(String source) {
+        return PaymentGatewayProvider.STRIPE;
     }
 
     @Override

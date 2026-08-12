@@ -28,8 +28,7 @@ import java.util.UUID;
  * @param currency        the ISO 4217 currency code (e.g. {@code "PHP"}, {@code "USD"})
  * @param idempotencyKey  a client-generated unique key to ensure exactly-once processing;
  *                        must not be blank
- * @param source          the PayMongo payment method source token (e.g. {@code "GCASH"},
- *                        {@code "card"}); provided by the client after tokenization
+ * @param source          the payment method source token (e.g. {@code "GCASH"}, {@code "card"}); provided by the client after tokenization
  * */
 public record DepositCommand(
         UUID       walletId,

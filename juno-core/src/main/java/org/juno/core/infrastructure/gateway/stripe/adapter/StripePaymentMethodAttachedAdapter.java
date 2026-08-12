@@ -25,7 +25,7 @@ import com.stripe.model.PaymentMethod;
 import org.juno.core.application.command.webhook.PaymentMethodAttachedCommand;
 import org.juno.core.application.service.webhook.settlement.PaymentMethodAttachedService;
 import org.juno.core.application.port.in.webhook.settlement.PaymentMethodAttachedUseCase;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.application.port.out.webhook.WebhookEventHandler;

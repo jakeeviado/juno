@@ -32,28 +32,28 @@ Fee rules are defined in application.yml and matched using normalized, case-inse
 
 ```yaml
 fee-config:
-  # Fallback rule if no specific match is found
-  default-rule:
-    type: FLAT
-    flat-amount: 0.00
-    percentage: 0.00
-
   gateways:
+    # Source-specific rules (paymongo:gcash)
+    paymongo:gcash:
+      DEPOSIT:
+        type: PERCENTAGE
+        percentage: 2.00
+        fee-floor: 5.00
+    # Provider-wide rules
     paymongo:
       DEPOSIT:
-        type: FLAT
+        type: COMBINED
         flat-amount: 15.00
-      WITHDRAWAL:
-        type: PERCENTAGE
-        percentage: 1.50
+        percentage: 3.50
+        fee-cap: 150.00
     stripe:
       DEPOSIT:
         type: COMBINED
         flat-amount: 15.00
-        percentage: 2.50
-      WITHDRAWAL:
-        type: PERCENTAGE
-        percentage: 2.00
+        percentage: 3.50
+  default-rule:
+    type: FLAT
+    flat-amount: 0.00
 ```
 
 ---

@@ -1,5 +1,23 @@
+/*
+ * Juno Core - Payment & Wallet Engine
+ * Copyright (C) 2026 Jake Viado
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
 package org.juno.core.application.port.in.fee;
 
+import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.domain.enums.transaction.TransactionType;
 
 import java.math.BigDecimal;
@@ -22,10 +40,7 @@ public interface FeeCalculationUseCase {
      * returns {@link BigDecimal#ZERO}.
      * </p>
      *
-     * @param gateway         the payment gateway provider identifier (e.g., {@code "STRIPE"}, {@code "PAYMONGO"})
-     * @param transactionType the type of transaction being processed (e.g., {@code DEPOSIT}, {@code WITHDRAWAL})
-     * @param amount          the principal monetary amount of the transaction
      * @return the calculated fee amount rounded to 2 decimal places using {@link RoundingMode#HALF_UP}
      */
-    BigDecimal calculateFee(String gateway, TransactionType transactionType, BigDecimal amount);
+    BigDecimal calculateFee(FeeCalculationContext context);
 }

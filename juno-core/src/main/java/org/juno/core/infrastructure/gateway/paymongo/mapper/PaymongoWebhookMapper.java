@@ -19,7 +19,7 @@ package org.juno.core.infrastructure.gateway.paymongo.mapper;
 
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;

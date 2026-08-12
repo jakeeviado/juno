@@ -25,7 +25,7 @@ import org.juno.core.application.service.webhook.settlement.RefundService;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.application.port.in.webhook.settlement.RefundUseCase;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

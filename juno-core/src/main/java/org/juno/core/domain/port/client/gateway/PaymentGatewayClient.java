@@ -17,6 +17,8 @@
  */
 package org.juno.core.domain.port.client.gateway;
 
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
+
 import java.math.BigDecimal;
 
 /**
@@ -36,4 +38,13 @@ public interface PaymentGatewayClient {
      * @param source    the payment method source token provided by the client
      */
     String createPaymentIntent(BigDecimal amount, String currency, String source);
+
+
+    /**
+     * Resolves the gateway provider associated with the given payment source.
+     *
+     * @param source payment method source token (e.g., "gcash", "card")
+     * @return the resolved {@link PaymentGatewayProvider}
+     */
+    PaymentGatewayProvider getProvider(String source);
 }

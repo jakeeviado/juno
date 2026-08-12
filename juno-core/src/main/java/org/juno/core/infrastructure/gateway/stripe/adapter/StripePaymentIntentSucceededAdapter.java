@@ -21,11 +21,10 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
-import org.juno.core.application.service.webhook.settlement.PaymentSuccessService;
-import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.application.port.in.webhook.settlement.PaymentSuccessUseCase;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
+import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,22 +44,26 @@ public class StripePaymentIntentSucceededAdapter implements WebhookEventHandler 
     private final PaymentSuccessUseCase paymentSuccessUseCase;
     private final ObjectMapper objectMapper;
     private final UUID stripeFloatWalletId;
+    private final UUID feeWalletId;
 
     /**
      * Constructs a new {@link StripePaymentIntentSucceededAdapter}.
      *
      * @param paymentSuccessUseCase use case for executing payment settlement logic
-     * @param objectMapper          objectMapper instance for JSON deserialization
-     * @param stripeFloatWalletId   UUID of Stripe's designated float/clearing wallet
+     * @param objectMapper objectMapper instance for JSON deserialization
+     * @param stripeFloatWalletId UUID of Stripe's designated float/clearing wallet
+     * @param feeWalletId UUID of the platform's designated fee collection wallet
      */
     public StripePaymentIntentSucceededAdapter(
             PaymentSuccessUseCase paymentSuccessUseCase,
             ObjectMapper objectMapper,
-            @Value("${paymongo.float-wallet-id}") UUID stripeFloatWalletId)
+            @Value("${stripe.float-wallet-id}") UUID stripeFloatWalletId,
+            @Value("${juno.fee-wallet-id}") UUID feeWalletId)
     {
         this.paymentSuccessUseCase = paymentSuccessUseCase;
         this.objectMapper = objectMapper;
         this.stripeFloatWalletId = stripeFloatWalletId;
+        this.feeWalletId = feeWalletId;
     }
 
     /** {@inheritDoc} */
@@ -77,7 +80,7 @@ public class StripePaymentIntentSucceededAdapter implements WebhookEventHandler 
 
     /**
      * Deserializes the Stripe {@link Event} payload into a {@link PaymentIntent} object and triggers
-     * the {@link PaymentSuccessService}.
+     * the {@link PaymentSuccessUseCase}.
      *
      * @param webhook the persisted webhook entity containing the raw event payload
      * @throws RuntimeException if JSON parsing or Stripe event object deserialization fails
@@ -88,7 +91,11 @@ public class StripePaymentIntentSucceededAdapter implements WebhookEventHandler 
         try {
             Event event = objectMapper.readValue(webhook.getPayload(), Event.class);
             PaymentIntent paymentIntent = (PaymentIntent) event.getDataObjectDeserializer().deserializeUnsafe();
-            PaymentSuccessCommand command = new PaymentSuccessCommand(stripeFloatWalletId, paymentIntent.getId());
+            PaymentSuccessCommand command = new PaymentSuccessCommand(
+                    paymentIntent.getId(),
+                    stripeFloatWalletId,
+                    feeWalletId
+            );
             paymentSuccessUseCase.handleSuccessfulPayment(command);
         } catch (EventDataObjectDeserializationException e) {
             throw new RuntimeException(e);

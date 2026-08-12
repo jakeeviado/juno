@@ -24,7 +24,7 @@ import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.application.port.in.webhook.settlement.PaymentFailureUseCase;
 import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEventTypes;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;

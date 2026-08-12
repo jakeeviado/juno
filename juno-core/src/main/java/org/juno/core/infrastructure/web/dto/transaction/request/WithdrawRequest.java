@@ -40,4 +40,7 @@ public class WithdrawRequest {
 
 	@NotBlank
 	private String idempotencyKey;
+
+	@NotBlank
+	private String source;
 }
