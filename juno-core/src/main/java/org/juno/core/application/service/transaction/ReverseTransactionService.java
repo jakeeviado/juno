@@ -33,6 +33,7 @@ import org.juno.core.application.port.in.transaction.ReverseTransactionUseCase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
@@ -40,8 +41,8 @@ import java.math.BigDecimal;
  * Service implementation for processing transaction reversals.
  * <p>
  * Ensures business validations are met (verifies existence, status, and prior non-reversal),
- * generates an opposing transaction record, records double-entry offsetting ledger entries,
- * and updates the state of the original transaction.
+ * generates an opposing transaction record including original fee refunds, records double-entry
+ * offsetting ledger entries, and updates the state of the original transaction.
  * </p>
  */
 @Service
@@ -52,13 +53,6 @@ public class ReverseTransactionService implements ReverseTransactionUseCase {
     private final LedgerRepository ledgerRepository;
     private final WriteLedgerEntriesUseCase writeLedgerEntriesUseCase;
 
-    /**
-     * Constructs a new {@code ReverseTransactionService}.
-     *
-     * @param transactionRepository repository port for transaction persistence operations
-     * @param ledgerRepository      repository port for retrieving wallet balances
-     * @param writeLedgerEntriesUseCase use case for writing double-entry ledger entries
-     */
     public ReverseTransactionService(
             TransactionRepository transactionRepository,
             LedgerRepository ledgerRepository,
@@ -70,6 +64,7 @@ public class ReverseTransactionService implements ReverseTransactionUseCase {
     }
 
     @Override
+    @Transactional
     public ReversalTransactionResult reverse(ReverseTransactionCommand reverseTransactionCommand) {
 
         Transaction originalTransaction = transactionRepository.findById(reverseTransactionCommand.transactionId())
@@ -85,13 +80,17 @@ public class ReverseTransactionService implements ReverseTransactionUseCase {
             throw new TransactionNotCompletedException();
         }
 
+        BigDecimal originalFee = originalTransaction.getFeeAmount() != null ? originalTransaction.getFeeAmount() : BigDecimal.ZERO;
+
+        BigDecimal totalRefundAmount = originalTransaction.getAmount().add(originalFee);
+
         BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(originalTransaction.getTargetWalletId());
         BigDecimal destBalance   = ledgerRepository.computeBalanceByWalletId(originalTransaction.getWalletId());
 
         Transaction reversal = Transaction.createReversal(
                 originalTransaction.getTargetWalletId(),
                 originalTransaction.getWalletId(),
-                originalTransaction.getAmount(),
+                totalRefundAmount,
                 originalTransaction.getCurrency(),
                 originalTransaction.getId()
         );
@@ -101,7 +100,7 @@ public class ReverseTransactionService implements ReverseTransactionUseCase {
                 reversal.getId(),
                 originalTransaction.getTargetWalletId(),
                 originalTransaction.getWalletId(),
-                originalTransaction.getAmount(),
+                totalRefundAmount,
                 originalTransaction.getCurrency(),
                 sourceBalance,
                 destBalance
@@ -110,7 +109,8 @@ public class ReverseTransactionService implements ReverseTransactionUseCase {
         originalTransaction.markReversed(reversal.getId());
         transactionRepository.save(originalTransaction);
 
-        log.info("Reversed transaction {} -> reversal transaction {}", originalTransaction.getId(), reversal.getId());
+        log.info("Reversed transaction {} -> reversal transaction {} (Principal: {}, Fee Refunded: {})",
+                originalTransaction.getId(), reversal.getId(), originalTransaction.getAmount(), originalFee);
 
         return new ReversalTransactionResult(
                 reversal.getId(),

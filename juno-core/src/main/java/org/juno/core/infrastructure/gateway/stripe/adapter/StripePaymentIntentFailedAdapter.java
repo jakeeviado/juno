@@ -23,7 +23,7 @@ import com.stripe.model.PaymentIntent;
 import org.juno.core.application.command.webhook.PaymentFailureCommand;
 import org.juno.core.application.service.webhook.settlement.PaymentFailureService;
 import org.juno.core.application.port.in.webhook.settlement.PaymentFailureUseCase;
-import org.juno.core.infrastructure.gateway.shared.PaymentGatewayProvider;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.stripe.constant.StripeEventTypes;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.application.port.out.webhook.WebhookEventHandler;

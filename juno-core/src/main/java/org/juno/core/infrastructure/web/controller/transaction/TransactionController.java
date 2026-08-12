@@ -19,6 +19,7 @@ package org.juno.core.infrastructure.web.controller.transaction;
 
 import jakarta.validation.Valid;
 import org.juno.core.application.command.transaction.ReverseTransactionCommand;
+import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.result.transaction.ReversalTransactionResult;
 import org.juno.core.application.port.in.transaction.ReverseTransactionUseCase;
 import org.springframework.http.HttpStatus;
@@ -83,10 +84,13 @@ public class TransactionController {
     @PostMapping("/withdraw")
     public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(@Valid @RequestBody WithdrawRequest request) {
         Transaction transaction = withdrawUseCase.withdraw(
-                request.getWalletId(),
-                request.getAmount(),
-                request.getCurrency(),
-                request.getIdempotencyKey()
+                new WithdrawCommand(
+                        request.getWalletId(),
+                        request.getAmount(),
+                        request.getCurrency(),
+                        request.getIdempotencyKey(),
+                        request.getSource()
+                )
         );
         return ResponseEntity
                 .status(HttpStatus.CREATED)

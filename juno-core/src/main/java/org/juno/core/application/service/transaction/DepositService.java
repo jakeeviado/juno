@@ -17,21 +17,19 @@
  */
 package org.juno.core.application.service.transaction;
 
-import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
-import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
-import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
-import org.juno.core.domain.event.transaction.PaymentCompletedEvent;
-import org.juno.core.domain.port.repository.ledger.LedgerRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.DepositCommand;
+import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
+import org.juno.core.application.port.in.transaction.DepositUseCase;
 import org.juno.core.domain.entity.transaction.Transaction;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
-import org.juno.core.application.port.in.transaction.DepositUseCase;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
@@ -57,22 +55,18 @@ import java.math.BigDecimal;
 @Service
 public class DepositService implements DepositUseCase {
 
-	private final TransactionRepository 	transactionRepository;
-	private final LedgerRepository 			ledgerRepository;
-	private final PaymentGatewayClient  	paymentGatewayClient;
-	private final FeeCalculationUseCase 	feeCalculationUseCase;
-	private final WriteLedgerEntriesUseCase writeLedgerEntriesUseCase;
-	private final TransactionValidator  	validator;
+	private final TransactionRepository transactionRepository;
+	private final PaymentGatewayClient paymentGatewayClient;
+	private final FeeCalculationUseCase feeCalculationUseCase;
+	private final TransactionValidator validator;
 
-	public DepositService(TransactionRepository transactionRepository, LedgerRepository ledgerRepository,
-                          PaymentGatewayClient paymentGatewayClient, FeeCalculationUseCase feeCalculationUseCase, WriteLedgerEntriesUseCase writeLedgerEntriesUseCase,
+	public DepositService(TransactionRepository transactionRepository,
+                          PaymentGatewayClient paymentGatewayClient, FeeCalculationUseCase feeCalculationUseCase,
                           TransactionValidator transactionValidator)
 	{
         this.transactionRepository = transactionRepository;
-        this.ledgerRepository = ledgerRepository;
         this.paymentGatewayClient = paymentGatewayClient;
         this.feeCalculationUseCase = feeCalculationUseCase;
-        this.writeLedgerEntriesUseCase = writeLedgerEntriesUseCase;
         this.validator = transactionValidator;
 	}
 
@@ -84,46 +78,38 @@ public class DepositService implements DepositUseCase {
 		validator.validateWalletActive(depositCommand.walletId());
 		validator.validatePositiveAmount(depositCommand.amount());
 
-		BigDecimal feeAmount = feeCalculationUseCase.calculateFee(
-				depositCommand.gateway(),
+		PaymentGatewayProvider provider = paymentGatewayClient.getProvider(depositCommand.source());
+
+		FeeCalculationContext feeContext = new FeeCalculationContext(
+				provider,
+				depositCommand.source(),
 				TransactionType.DEPOSIT,
-				depositCommand.amount()
+				depositCommand.amount(),
+				depositCommand.currency()
 		);
 
-//		String gatewayRef = paymentGatewayClient.createPaymentIntent(
-//				depositCommand.amount(),
-//				depositCommand.currency(),
-//				depositCommand.gateway(),
-//				depositCommand.source()
-//		);
+		BigDecimal fee = feeCalculationUseCase.calculateFee(feeContext);
 
-		Transaction transaction = transactionRepository.save(
+		validator.validateDepositCoversFee(depositCommand.amount(), fee);
+
+		String gatewayRef = paymentGatewayClient.createPaymentIntent(
+				depositCommand.amount(),
+				depositCommand.currency(),
+				depositCommand.source()
+		);
+
+		return transactionRepository.save(
 				Transaction.builder()
 						.idempotencyKey(depositCommand.idempotencyKey())
 						.walletId(depositCommand.walletId())
 						.type(TransactionType.DEPOSIT)
 						.status(TransactionStatus.INITIATED)
 						.amount(depositCommand.amount())
+						.feeAmount(fee)
 						.currency(depositCommand.currency())
-//						.gatewayReference(gatewayRef)
+						.gatewayReference(gatewayRef)
+						.gatewayProvider(provider.getValue())
 						.build()
 		);
-
-		BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(depositCommand.walletId());
-		BigDecimal destBalance   = ledgerRepository.computeBalanceByWalletId(depositCommand.walletId());
-
-		writeLedgerEntriesUseCase.execute(new WriteLedgerEntriesCommand(
-				transaction.getId(),
-				depositCommand.walletId(),
-				depositCommand.walletId(),
-				depositCommand.amount(),
-				depositCommand.currency(),
-				sourceBalance,
-				destBalance
-		));
-
-		transaction.complete();
-		Transaction completed = transactionRepository.save(transaction);
-		return completed;
 	}
 }

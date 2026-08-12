@@ -18,9 +18,9 @@ spring:
       properties:
         spring.json.trusted.packages: "org.juno.core.*"
 
-paymongo:
-  secret-key: ${PAYMONGO_SECRET_KEY:replace_me}
-  base-url: ${PAYMONGO_BASE_URL:https://api.paymongo.com}
-stripe:
-  secret-key: ${STRIPE_SECRET_KEY:replace_me}
-  base-url: ${STRIPE_BASE_URL:https://api.stripe.com}
+#paymongo:
+#  secret-key: ${PAYMONGO_SECRET_KEY:replace_me}
+#  base-url: ${PAYMONGO_BASE_URL:https://api.paymongo.com}
+#stripe:
+#  secret-key: ${STRIPE_SECRET_KEY:replace_me}
+#  base-url: ${STRIPE_BASE_URL:https://api.stripe.com}

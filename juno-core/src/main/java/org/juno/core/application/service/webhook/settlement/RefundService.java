@@ -37,8 +37,8 @@ import java.util.Objects;
 /**
  * Application Use Case responsible for processing charge refund notifications.
  * <p>
- * Validates transaction state, verifies full-refund constraints, records reversal ledger entries,
- * and updates the transaction status to reversed.
+ * Validates transaction state, verifies full-refund constraints, records reversal ledger entries
+ * (including fee adjustments), and updates the transaction status to reversed.
  * </p>
  */
 @Service
@@ -102,6 +102,11 @@ public class RefundService implements RefundUseCase {
             return;
         }
 
+        BigDecimal originalFee = transaction.getFeeAmount() != null ? transaction.getFeeAmount() : BigDecimal.ZERO;
+
+        // Total amount written to ledger (Principal + Original Fee)
+        BigDecimal totalRefundAmount = transaction.getAmount().add(originalFee);
+
         BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(transaction.getWalletId());
         BigDecimal destBalance   = ledgerRepository.computeBalanceByWalletId(command.floatWalletId());
 
@@ -109,7 +114,7 @@ public class RefundService implements RefundUseCase {
                 transaction.getId(),
                 transaction.getWalletId(),
                 command.floatWalletId(),
-                transaction.getAmount(),
+                totalRefundAmount,
                 transaction.getCurrency(),
                 sourceBalance,
                 destBalance
@@ -117,7 +122,7 @@ public class RefundService implements RefundUseCase {
 
         transaction.reversed();
         transactionRepository.save(transaction);
-        log.info("Successfully reversed transaction {} for amount {} {}",
-                transaction.getId(), transaction.getAmount(), transaction.getCurrency());
+        log.info("Successfully reversed transaction {} for total amount {} (Principal: {} + Fee: {}) {}",
+                transaction.getId(), totalRefundAmount, transaction.getAmount(), originalFee, transaction.getCurrency());
     }
 }

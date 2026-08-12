@@ -36,7 +36,8 @@ import java.math.BigDecimal;
 /**
  * Application Use Case responsible for processing successful payment intent notifications.
  * <p>
- * Updates the transaction status to completed and records the corresponding ledger entries.
+ * Updates the transaction status to completed and records ledger entries for net principal
+ * settlement and fee distribution.
  * </p>
  */
 @Service
@@ -86,6 +87,11 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
             return;
         }
 
+        BigDecimal feeAmount = transaction.getFeeAmount() != null ? transaction.getFeeAmount() : BigDecimal.ZERO;
+
+        // Calculate the net amount to be credited to the target wallet
+        BigDecimal netAmount = transaction.getAmount().subtract(feeAmount);
+
         BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(command.sourceFloatWalletId());
         BigDecimal destBalance   = ledgerRepository.computeBalanceByWalletId(transaction.getWalletId());
 
@@ -93,15 +99,28 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
                 transaction.getId(),
                 command.sourceFloatWalletId(),
                 transaction.getWalletId(),
-                transaction.getAmount(),
+                netAmount,
                 transaction.getCurrency(),
                 sourceBalance,
                 destBalance
         ));
 
+        if (feeAmount.compareTo(BigDecimal.ZERO) > 0 && command.feeWalletId() != null) {
+            BigDecimal feeWalletBalance = ledgerRepository.computeBalanceByWalletId(command.feeWalletId());
+            writeLedgerEntriesUseCase.execute(new WriteLedgerEntriesCommand(
+                    transaction.getId(),
+                    command.sourceFloatWalletId(),
+                    command.feeWalletId(),
+                    feeAmount,
+                    transaction.getCurrency(),
+                    sourceBalance,
+                    feeWalletBalance
+            ));
+        }
+
         transaction.complete();
         transactionRepository.save(transaction);
-        log.info("Successfully settled transaction {} for amount {} {}; wallet {}",
-                transaction.getId(), transaction.getAmount(), transaction.getCurrency(), transaction.getWalletId());
+        log.info("Successfully settled transaction {} (Net: {}, Fee: {}) {}; wallet {}",
+                transaction.getId(), netAmount, feeAmount, transaction.getCurrency(), transaction.getWalletId());
     }
 }

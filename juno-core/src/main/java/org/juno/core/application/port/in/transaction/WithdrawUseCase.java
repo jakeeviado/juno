@@ -17,6 +17,7 @@
  */
 package org.juno.core.application.port.in.transaction;
 
+import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 
@@ -49,14 +50,8 @@ public interface WithdrawUseCase {
 	 * once the withdrawal is confirmed by the payout provider.
 	 * </p>
 	 *
-	 * @param walletId        the UUID of the source wallet; must not be {@code null}
-	 * @param amount          the amount to withdraw; must be positive
-	 * @param currency        the ISO 4217 currency code (e.g. {@code "PHP"}, {@code "USD"})
-	 * @param idempotencyKey  a client-generated unique key to ensure exactly-once processing;
-	 *                        must not be blank
-	 *
 	 * @return the newly created {@link Transaction} in {@code PENDING} status
 	 * @throws IdempotencyConflictException if a transaction with the given idempotency key already exists
 	 * */
-	Transaction withdraw(UUID walletId, BigDecimal amount, String currency, String idempotencyKey);
+	Transaction withdraw(WithdrawCommand withdrawCommand);
 }

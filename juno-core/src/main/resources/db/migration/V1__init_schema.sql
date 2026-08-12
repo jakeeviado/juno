@@ -20,6 +20,7 @@ CREATE TABLE transactions (
     source_wallet_id        UUID            NULL REFERENCES wallets(id),
     destination_wallet_id   UUID            NULL REFERENCES wallets(id),
     amount                  NUMERIC(19, 4)  NOT NULL CHECK (amount > 0),
+    fee_amount              NUMERIC(19, 4)  NOT NULL DEFAULT 0.0000 CHECK (fee_amount >= 0),
     currency                VARCHAR(10)     NOT NULL,
     type                    VARCHAR(50)     NOT NULL,
     status                  VARCHAR(50)     NOT NULL DEFAULT 'INITIATED',
@@ -37,15 +38,15 @@ CREATE TABLE transactions (
 
 -- LEDGER ENTRIES (append-only, never updated or deleted)
 CREATE TABLE ledger_entries (
-id               UUID            NOT NULL DEFAULT gen_random_uuid(),
-transaction_id   UUID            NOT NULL REFERENCES transactions(id),
-wallet_id        UUID            NOT NULL REFERENCES wallets(id),
-type             VARCHAR(50)     NOT NULL,
-amount           NUMERIC(19, 4)  NOT NULL CHECK (amount > 0),
-currency         VARCHAR(10)     NOT NULL,
-balance_before   NUMERIC(19, 4)  NOT NULL,
-balance_after    NUMERIC(19, 4)  NOT NULL,
-created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+    id               UUID            NOT NULL DEFAULT gen_random_uuid(),
+    transaction_id   UUID            NOT NULL REFERENCES transactions(id),
+    wallet_id        UUID            NOT NULL REFERENCES wallets(id),
+    type             VARCHAR(50)     NOT NULL,
+    amount           NUMERIC(19, 4)  NOT NULL CHECK (amount > 0),
+    currency         VARCHAR(10)     NOT NULL,
+    balance_before   NUMERIC(19, 4)  NOT NULL,
+    balance_after    NUMERIC(19, 4)  NOT NULL,
+    created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
 
 CONSTRAINT pk_ledger_entries PRIMARY KEY (id)
 );

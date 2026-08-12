@@ -17,6 +17,7 @@
  */
 package org.juno.core.domain.factory.gateway;
 
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.exception.gateway.UnsupportedPaymentSourceException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.infrastructure.gateway.paymongo.PaymongoPaymentGatewayClient;
@@ -48,6 +49,11 @@ public class PaymentGatewayRouter  implements PaymentGatewayClient {
     public PaymentGatewayRouter(PaymongoPaymentGatewayClient paymongoClient, StripePaymentGatewayClient stripeClient) {
         this.paymongoClient = paymongoClient;
         this.stripeClient = stripeClient;
+    }
+
+    @Override
+    public PaymentGatewayProvider getProvider(String source) {
+        return resolve(source).getProvider(source);
     }
 
     @Override

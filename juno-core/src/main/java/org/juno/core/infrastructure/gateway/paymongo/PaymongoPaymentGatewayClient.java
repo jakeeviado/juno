@@ -17,6 +17,7 @@
  */
 package org.juno.core.infrastructure.gateway.paymongo;
 
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEndpoints;
 import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoFields;
 import org.juno.core.infrastructure.gateway.shared.MoneyUtils;
@@ -59,7 +60,12 @@ public class PaymongoPaymentGatewayClient implements PaymentGatewayClient {
             @Value("${paymongo.secret-key}") String secretKey)
     {
         this.restClient = paymongoRestClient;
-        this.authHeader = HttpHeaders.encodeBasicAuth(secretKey, "", StandardCharsets.UTF_8);
+        this.authHeader = "Basic " + HttpHeaders.encodeBasicAuth(secretKey, "", StandardCharsets.UTF_8);
+    }
+
+    @Override
+    public PaymentGatewayProvider getProvider(String source) {
+        return PaymentGatewayProvider.PAYMONGO;
     }
 
     /**
@@ -94,7 +100,7 @@ public class PaymongoPaymentGatewayClient implements PaymentGatewayClient {
             throw new PaymentGatewayEmptyResponseException();
         }
 
-        return response.data().attributes().id();
+        return response.data().id();
     }
 
     /**
