@@ -22,6 +22,8 @@ import org.juno.core.application.command.transaction.ReverseTransactionCommand;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.transaction.*;
 import org.juno.core.application.result.transaction.ReversalTransactionResult;
+import org.juno.core.domain.common.PagedResult;
+import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 import org.juno.core.infrastructure.web.dto.wallet.response.WalletBalanceResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +37,7 @@ import org.juno.core.infrastructure.web.dto.transaction.response.TransactionResp
 import org.juno.core.infrastructure.web.dto.transaction.request.TransferRequest;
 import org.juno.core.infrastructure.web.dto.transaction.request.WithdrawRequest;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,13 +53,15 @@ public class TransactionController {
     private final TransferUseCase transferUseCase;
     private final ReverseTransactionUseCase reverseTransactionUseCase;
     private final RetrieveTransactionUseCase retrieveTransactionUseCase;
+    private final GetTransactionHistoryUseCase getTransactionHistoryUseCase;
 
-    public TransactionController(DepositUseCase depositUseCase, WithdrawUseCase withdrawUseCase, TransferUseCase transferUseCase, ReverseTransactionUseCase reverseTransactionUseCase, RetrieveTransactionUseCase retrieveTransactionUseCase) {
+    public TransactionController(DepositUseCase depositUseCase, WithdrawUseCase withdrawUseCase, TransferUseCase transferUseCase, ReverseTransactionUseCase reverseTransactionUseCase, RetrieveTransactionUseCase retrieveTransactionUseCase, GetTransactionHistoryUseCase getTransactionHistoryUseCase) {
         this.depositUseCase = depositUseCase;
         this.withdrawUseCase = withdrawUseCase;
         this.transferUseCase = transferUseCase;
         this.reverseTransactionUseCase = reverseTransactionUseCase;
         this.retrieveTransactionUseCase = retrieveTransactionUseCase;
+        this.getTransactionHistoryUseCase = getTransactionHistoryUseCase;
     }
 
     /**
@@ -127,6 +132,23 @@ public class TransactionController {
     public ResponseEntity<ApiResponse<TransactionResponse>> getTransactionDetails(@PathVariable UUID transactionId) {
         Transaction transaction = retrieveTransactionUseCase.getTransactionDetails(transactionId);
         return ResponseEntity.ok(ApiResponse.ok(TransactionResponse.from(transaction), "Transaction details retrieved successfully"));
+    }
+
+    /** Retrieves transactions in paginated response */
+    @GetMapping
+    public ResponseEntity<ApiResponse<PagedResult<TransactionResponse>>> getTransactionHistory(@Valid @ModelAttribute TransactionFilterQuery query) {
+        PagedResult<Transaction> history = getTransactionHistoryUseCase.getTransactionHistory(query);
+        List<TransactionResponse> content = history.content().stream()
+                .map(TransactionResponse::from)
+                .toList();
+        PagedResult<TransactionResponse> responsePayload = new PagedResult<>(
+                content,
+                history.page(),
+                history.size(),
+                history.totalElements(),
+                history.totalPages()
+        );
+        return ResponseEntity.ok(ApiResponse.ok(responsePayload, "Transactions retrieved successfully"));
     }
 
 
