@@ -8,18 +8,56 @@ https://www.gnu.org/licenses/agpl-3.0.html
 Attribution and source-disclosure requirements apply to derivative works.
 -->
 
-# Digital Wallet and Payment Engine
-A Spring Boot REST API microservice that moves money safely: it manages wallets, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
+## Digital Wallet and Payment Microservice
+Manages wallets, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
 
-#### The system is built around the idea that money handling should fail loudly and safely, never silently and wrong.
+Implemented in:
+* Java 21, Spring Boot 4.0.6
+* PostgreSQL 16 (Flyway migrations)
+* JUnit 5, Mockito
+* Docker, Docker Compose
 
-**Database-Enforced Idempotency:** Prevents double-charging on retries or duplicate requests by validating idempotency keys at the database layer before processing logic executes.
+### Endpoints
 
-**Atomic Double-Entry Transfers:** Wallet-to-wallet transfers execute inside single database transactions (ACID). If any step fails, the entire transaction rolls back, eliminating partial updates or floating funds.
+#### 1. Wallet Operations
 
-**Append-Only Ledger (No Updates or Deletes):** Ledger entries are strictly immutable and protected by database rules. Correcting a transaction requires posting an explicit, opposing reversal entry to maintain a full audit trail.
+| Method | Endpoint | Description | Status Code |
+|--------|----------|--------------|--------------|
+| POST | `/api/v1/wallets` | Create a new wallet | 201 Created |
+| GET | `/api/v1/wallets/{walletId}` | Retrieve wallet details | 200 OK |
+| GET | `/api/v1/wallets/{walletId}/balance` | Retrieve dynamic balance derived from ledger | 200 OK |
 
-**Derived Balances (Zero Drift):** Balances are never cached or manually stored on entities where they can drift out of sync. Every wallet balance is calculated dynamically from underlying double-entry records.
+#### 2. Core Transactions
+
+| Method | Endpoint | Description | Status Code |
+|--------|----------|--------------|--------------|
+| POST | `/api/v1/transaction/deposit` | Initiate a deposit (Pay-In) | 201 Created |
+| POST | `/api/v1/transaction/withdraw` | Initiate a withdrawal (Pay-Out) | 201 Created |
+| POST | `/api/v1/transaction/transfer` | Execute atomic wallet-to-wallet transfer | 200 OK |
+| GET | `/api/v1/transaction/{transactionId}` | Get transaction details | 200 OK |
+| GET | `/api/v1/transaction` | Get paginated transaction history | 200 OK |
+
+#### 3. Reversals
+
+| Method | Endpoint | Description | Status Code |
+|--------|----------|--------------|--------------|
+| POST | `/api/v1/reversals/{transactionId}` | Reverse transaction via opposing ledger entry | 200 OK |
+
+#### 4. Wallet Administration
+
+| Method | Endpoint | Description | Status Code |
+|--------|----------|--------------|--------------|
+| POST | `/api/v1/admin/wallets/{walletId}/freeze` | Freeze an active wallet | 200 OK |
+| POST | `/api/v1/admin/wallets/{walletId}/unfreeze` | Unfreeze a frozen wallet | 200 OK |
+| POST | `/api/v1/admin/wallets/{walletId}/close` | Permanently close a wallet | 200 OK |
+
+#### 5. Webhook Receivers
+
+| Method | Endpoint | Header Required | Description | Status Code |
+|--------|----------|------------------|--------------|--------------|
+| POST | `/api/v1/webhooks/stripe` | `Stripe-Signature` | Process inbound Stripe webhooks | 200 OK |
+| POST | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks | 200 OK |
+
 
 ### Modules
 The codebase is organized into five (5) modules.
@@ -32,7 +70,7 @@ The codebase is organized into five (5) modules.
 | **Events**                  | Kafka-based publisher for post-commit system state transitions.                                                                                                                      |
 | **Reliability & Integrity** | Abstracts payment gateways (Stripe & PayMongo with HMAC-SHA256 webhook verification), handles fee calculations, processes transaction reversals, and enforces system reconciliation. |
 
-This project is being built incrementally, module by module. See [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
+See [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
 
 ---
 
@@ -41,11 +79,6 @@ This project is being built incrementally, module by module. See [Milestones Boa
 The system implements Hexagonal Architecture (Ports and Adapters) to strictly isolate domain rules from external frameworks and infrastructure:
 
 ![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)
-
-* **Inbound Ports:** API contracts (Use Cases) consumed by REST controllers, webhook receivers, and scheduled background jobs.
-* **Domain & Application Core:** Innermost layers holding pure business rules, entities, invariants, and use case orchestrators.
-* **Outbound Ports:** Driven interfaces defined by the core for persistence, event publishing, and gateway interactions.
-* **Infrastructure Layer:** Concrete adapters implementing outbound ports via Spring Data JPA (PostgreSQL), Redis (caching), Kafka (events), and payment SDKs (Stripe & PayMongo).
 
 ---
 
@@ -98,8 +131,6 @@ flowchart LR
     L_Gateway_UC_SettleWithdraw_0@{ animation: slow } 
     L_UC_Withdraw_Gateway_0@{ animation: slow }
 ```
-The use case diagram shows end users managing wallets and executing transactions directly, while the Payment Gateway drives ledger updates asynchronously via webhooks.
-
 ---
 ### Sequence Diagrams & ER Model
 
@@ -109,16 +140,6 @@ Detailed architectural flows and database design documents are maintained in the
 * **Database Schema:** Immutable ledger entities, balance snapshotting, and webhook event logs.
 
 **[View Full Sequence & ER Diagrams](https://gitlab.com/thejuno/juno-core/-/wikis/home/%7Bsequence_and_er_diagrams%7D)**
-
----
-
-### Tech Stack
-* **Runtime:** Java 21, Spring Boot 4.0.6
-* **Storage:** PostgreSQL 16 (Flyway migrations)
-* **Caching:** Redis
-* **Messaging:** Apache Kafka
-* **Testing:** JUnit 5, Mockito
-* **Infrastructure:** Docker, Docker Compose
 
 ---
 
