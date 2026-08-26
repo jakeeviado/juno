@@ -43,6 +43,7 @@ public enum ErrorCode {
 
     /** Domain */
     WALLET_NOT_FOUND(HttpStatus.NOT_FOUND,"Wallet not found"),
+    TRANSACTION_NOT_FOUND(HttpStatus.NOT_FOUND, "Transaction not found"),
     WALLET_ALREADY_EXISTS(HttpStatus.CONFLICT,"A wallet with this type and currency already exists for your account"),
     INSUFFICIENT_FUNDS(HttpStatus.UNPROCESSABLE_CONTENT, "Wallet balance is too low"),
     DEPOSIT_AMOUNT_INSUFFICIENT(HttpStatus.UNPROCESSABLE_CONTENT, "Deposit amount must be greater than the calculated transaction fee"),
