@@ -17,14 +17,16 @@
  */
 package org.juno.core.infrastructure.persistence.transaction;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.juno.core.domain.entity.transaction.Transaction;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Optional;
 import java.util.UUID;
 
-public interface TransactionJpaRepository extends JpaRepository<Transaction, UUID> {
-	Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
+public interface TransactionJpaRepository extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
+
+    Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
 
     Optional<Transaction> findByGatewayReference(String gatewayRef);
 }

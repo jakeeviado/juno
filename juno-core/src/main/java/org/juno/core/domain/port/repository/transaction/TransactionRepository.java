@@ -17,7 +17,9 @@
  */
 package org.juno.core.domain.port.repository.transaction;
 
+import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
+import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -52,4 +54,9 @@ public interface TransactionRepository {
 	Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
 
     Optional<Transaction> findByGatewayReference(String gatewayRef);
+
+	/**
+	 * Retrieves a paginated list of transactions filtered by the specified criteria.
+	 */
+	PagedResult<Transaction> findAll(TransactionFilterQuery query);
 }
