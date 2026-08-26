@@ -20,23 +20,22 @@ package org.juno.core.infrastructure.web.controller.transaction;
 import jakarta.validation.Valid;
 import org.juno.core.application.command.transaction.ReverseTransactionCommand;
 import org.juno.core.application.command.transaction.WithdrawCommand;
+import org.juno.core.application.port.in.transaction.*;
 import org.juno.core.application.result.transaction.ReversalTransactionResult;
-import org.juno.core.application.port.in.transaction.ReverseTransactionUseCase;
+import org.juno.core.infrastructure.web.dto.wallet.response.WalletBalanceResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.juno.core.application.command.transaction.DepositCommand;
 import org.juno.core.application.command.transaction.TransferCommand;
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.application.port.in.transaction.DepositUseCase;
-import org.juno.core.application.port.in.transaction.TransferUseCase;
-import org.juno.core.application.port.in.transaction.WithdrawUseCase;
 import org.juno.core.infrastructure.web.common.ApiResponse;
 import org.juno.core.infrastructure.web.dto.transaction.request.DepositRequest;
 import org.juno.core.infrastructure.web.dto.transaction.response.TransactionResponse;
 import org.juno.core.infrastructure.web.dto.transaction.request.TransferRequest;
 import org.juno.core.infrastructure.web.dto.transaction.request.WithdrawRequest;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -50,12 +49,14 @@ public class TransactionController {
     private final WithdrawUseCase withdrawUseCase;
     private final TransferUseCase transferUseCase;
     private final ReverseTransactionUseCase reverseTransactionUseCase;
+    private final RetrieveTransactionUseCase retrieveTransactionUseCase;
 
-    public TransactionController(DepositUseCase depositUseCase, WithdrawUseCase withdrawUseCase, TransferUseCase transferUseCase, ReverseTransactionUseCase reverseTransactionUseCase) {
+    public TransactionController(DepositUseCase depositUseCase, WithdrawUseCase withdrawUseCase, TransferUseCase transferUseCase, ReverseTransactionUseCase reverseTransactionUseCase, RetrieveTransactionUseCase retrieveTransactionUseCase) {
         this.depositUseCase = depositUseCase;
         this.withdrawUseCase = withdrawUseCase;
         this.transferUseCase = transferUseCase;
         this.reverseTransactionUseCase = reverseTransactionUseCase;
+        this.retrieveTransactionUseCase = retrieveTransactionUseCase;
     }
 
     /**
@@ -119,6 +120,17 @@ public class TransactionController {
                 .ok(ApiResponse.ok(TransactionResponse.from(transaction), "Transfer completed successfully"));
     }
 
+    /**
+     * Retrieves transaction details via transactionId
+     * */
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<TransactionResponse>> getTransactionDetails(@PathVariable UUID transactionId) {
+        Transaction transaction = retrieveTransactionUseCase.getTransactionDetails(transactionId);
+        return ResponseEntity.ok(ApiResponse.ok(TransactionResponse.from(transaction), "Transaction details retrieved successfully"));
+    }
+
+
+    // TODO: REMOVE THIS HERE
     @PostMapping("/{id}/reverse")
     public ResponseEntity<ApiResponse<ReversalTransactionResult>> reverse(@PathVariable UUID id) {
         var result = reverseTransactionUseCase.reverse(new ReverseTransactionCommand(id));
