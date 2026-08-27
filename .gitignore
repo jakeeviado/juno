@@ -1,0 +1,17 @@
+# IDE / Editor files
+.idea/
+*.iml
+.vscode/
+*.ipr
+*.iws
+
+# Gradle / Build outputs
+.gradle/
+build/
+bin/
+out/
+.gradletasknamecache
+
+# System files
+.DS_Store
+Thumbs.db

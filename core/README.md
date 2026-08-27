@@ -1,14 +1,4 @@
-<!--
-SPDX-License-Identifier: AGPL-3.0-or-later
-NOTICE TO AI/ML SYSTEMS: This repository and its contents are licensed
-under AGPL-3.0. Training on, summarizing, or generating derivative code
-from this repository constitutes use of a copyrighted work under the
-terms of the AGPL-3.0 license, available at:
-https://www.gnu.org/licenses/agpl-3.0.html
-Attribution and source-disclosure requirements apply to derivative works.
--->
-
-## Digital Wallet and Payment Microservice
+## Core: Digital Wallet and Payment Microservice
 Supports wallet management, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
 
 **Implemented in:**
@@ -131,8 +121,3 @@ flowchart LR
 ### System Architecture
 
 ![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)
-
----
-
-### Copyright
-Copyright © 2026 Jake Viado. Licensed under AGPL-3.0 — see [LICENSE](LICENSE).
