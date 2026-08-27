@@ -9,55 +9,14 @@ Attribution and source-disclosure requirements apply to derivative works.
 -->
 
 ## Digital Wallet and Payment Microservice
-Manages wallets, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
+Supports wallet management, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
 
-Implemented in:
+**Implemented in:**
 * Java 21, Spring Boot 4.0.6
 * PostgreSQL 16 (Flyway migrations)
 * JUnit 5, Mockito
 * Docker, Docker Compose
-
-### Endpoints
-
-#### 1. Wallet Operations
-
-| Method | Endpoint | Description | Status Code |
-|--------|----------|--------------|--------------|
-| POST | `/api/v1/wallets` | Create a new wallet | 201 Created |
-| GET | `/api/v1/wallets/{walletId}` | Retrieve wallet details | 200 OK |
-| GET | `/api/v1/wallets/{walletId}/balance` | Retrieve dynamic balance derived from ledger | 200 OK |
-
-#### 2. Core Transactions
-
-| Method | Endpoint | Description | Status Code |
-|--------|----------|--------------|--------------|
-| POST | `/api/v1/transaction/deposit` | Initiate a deposit (Pay-In) | 201 Created |
-| POST | `/api/v1/transaction/withdraw` | Initiate a withdrawal (Pay-Out) | 201 Created |
-| POST | `/api/v1/transaction/transfer` | Execute atomic wallet-to-wallet transfer | 200 OK |
-| GET | `/api/v1/transaction/{transactionId}` | Get transaction details | 200 OK |
-| GET | `/api/v1/transaction` | Get paginated transaction history | 200 OK |
-
-#### 3. Reversals
-
-| Method | Endpoint | Description | Status Code |
-|--------|----------|--------------|--------------|
-| POST | `/api/v1/reversals/{transactionId}` | Reverse transaction via opposing ledger entry | 200 OK |
-
-#### 4. Wallet Administration
-
-| Method | Endpoint | Description | Status Code |
-|--------|----------|--------------|--------------|
-| POST | `/api/v1/admin/wallets/{walletId}/freeze` | Freeze an active wallet | 200 OK |
-| POST | `/api/v1/admin/wallets/{walletId}/unfreeze` | Unfreeze a frozen wallet | 200 OK |
-| POST | `/api/v1/admin/wallets/{walletId}/close` | Permanently close a wallet | 200 OK |
-
-#### 5. Webhook Receivers
-
-| Method | Endpoint | Header Required | Description | Status Code |
-|--------|----------|------------------|--------------|--------------|
-| POST | `/api/v1/webhooks/stripe` | `Stripe-Signature` | Process inbound Stripe webhooks | 200 OK |
-| POST | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks | 200 OK |
-
+* Stripe & Paymongo Payment Gateway Integration
 
 ### Modules
 The codebase is organized into five (5) modules.
@@ -70,19 +29,13 @@ The codebase is organized into five (5) modules.
 | **Events**                  | Kafka-based publisher for post-commit system state transitions.                                                                                                                      |
 | **Reliability & Integrity** | Abstracts payment gateways (Stripe & PayMongo with HMAC-SHA256 webhook verification), handles fee calculations, processes transaction reversals, and enforces system reconciliation. |
 
-See [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
+See Progression in [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
 
 ---
 
-### System Architecture
+### Use Case Diagram
 
-The system implements Hexagonal Architecture (Ports and Adapters) to strictly isolate domain rules from external frameworks and infrastructure:
-
-![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)
-
----
-
-### Use Cases
+Displays the use cases available in the system and their relationships to each actor.
 
 ```mermaid
 ---
@@ -132,21 +85,52 @@ flowchart LR
     L_UC_Withdraw_Gateway_0@{ animation: slow }
 ```
 ---
-### Sequence Diagrams & ER Model
 
-Detailed architectural flows and database design documents are maintained in the project documentation:
+### Endpoints
+**1. Wallet Management**
 
-* **Transaction Sequences:** Asynchronous deposits (Stripe/PayMongo), synchronous P2P transfers, and payout holds/reversals.
-* **Database Schema:** Immutable ledger entities, balance snapshotting, and webhook event logs.
+| Method | Endpoint                             | Description                                  |
+|--------|--------------------------------------|----------------------------------------------|
+| POST   | `/api/v1/wallets`                    | Create a new wallet                          |
+| GET    | `/api/v1/wallets/{walletId}`         | Retrieve wallet details                      |
+| GET    | `/api/v1/wallets/{walletId}/balance` | Retrieve dynamic balance derived from ledger |
 
-**[View Full Sequence & ER Diagrams](https://gitlab.com/thejuno/juno-core/-/wikis/home/%7Bsequence_and_er_diagrams%7D)**
+**2. Core Transactions**
+
+| Method | Endpoint                              | Description                              |
+|--------|---------------------------------------|------------------------------------------|
+| POST   | `/api/v1/transaction/deposit`         | Initiate a deposit (Pay-In)              |
+| POST   | `/api/v1/transaction/withdraw`        | Initiate a withdrawal (Pay-Out)          |
+| POST   | `/api/v1/transaction/transfer`        | Execute atomic wallet-to-wallet transfer |
+| GET    | `/api/v1/transaction/{transactionId}` | Get transaction details                  |
+| GET    | `/api/v1/transaction`                 | Get paginated transaction history        |
+
+**3. Reversals**
+
+| Method | Endpoint                            | Description                                   |
+|--------|-------------------------------------|-----------------------------------------------|
+| POST   | `/api/v1/reversals/{transactionId}` | Reverse transaction via opposing ledger entry |
+
+**4. Wallet Administration**
+
+| Method | Endpoint                                    | Description                |
+|--------|---------------------------------------------|----------------------------|
+| POST   | `/api/v1/admin/wallets/{walletId}/freeze`   | Freeze an active wallet    |
+| POST   | `/api/v1/admin/wallets/{walletId}/unfreeze` | Unfreeze a frozen wallet   |
+| POST   | `/api/v1/admin/wallets/{walletId}/close`    | Permanently close a wallet |
+
+**5. Webhook Receivers**
+
+| Method | Endpoint                    | Header Required      | Description                       | 
+|--------|-----------------------------|----------------------|-----------------------------------|
+| POST   | `/api/v1/webhooks/stripe`   | `Stripe-Signature`   | Process inbound Stripe webhooks   |
+| POST   | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks |
 
 ---
 
-### Technical Notes
-* **Database Extensions:** Requires the `pgcrypto` extension enabled in PostgreSQL for UUID generation (`gen_random_uuid()`).
-* **Environment Configuration:** System float wallets (`juno.fee-wallet-id`, `stripe.float-wallet-id`, `paymongo.float-wallet-id`) must be configured in `application.yml`.
-* **Local Webhook Testing:** Use tools like `ngrok` or Stripe CLI to forward incoming gateway webhooks to `/api/v1/webhooks/{provider}` during local development.
+### System Architecture
+
+![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)
 
 ---
 
