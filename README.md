@@ -1,11 +1,12 @@
-## juno
 
-E-wallet and payment processing engine built with a microservices monorepo architecture.
+### JUNO: E-wallet and Payment Processing Fullstack Application
+
+_JUNO is a sample cloud-first application with six (6) microservices application showcasing Java, Microservices, Kubernetes, and Google Cloud!_
 
 ```mermaid
 ---
 
-config:
+config:a
 
 layout: dagre
 
@@ -26,7 +27,7 @@ Infra["Infra"]
 
 | **Service** | **Stack**                         | **Description**                                                                                                                           |
 | ----------- | --------------------------------- |-------------------------------------------------------------------------------------------------------------------------------------------|
-| **Web**     | Angular / React                   | Consumer wallet presentation layer and UI components                                                                                      |
+| **Web**     | Angular                           | Consumer wallet presentation layer and UI components                                                                                      |
 | **Gateway** | Spring Cloud Gateway, Redis       | API protection layer, Auth0 JWT verification, Rate limiting, HMAC validation, Circuit breaking                                            |
 | **Core**    | Java 21, Spring Boot, PostgreSQL  | Wallet management & payment processing engine, Double-entry ledger, Idempotency checks, Embedded risk rules, Transactional Outbox pattern |
 | **Kafka**   | Apache Kafka                      | Event bus for asynchronous messaging                                                                                                      |
