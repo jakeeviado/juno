@@ -6,7 +6,7 @@ _JUNO is a sample cloud-first application with six (6) microservices application
 ```mermaid
 ---
 
-config:a
+config:
 
 layout: dagre
 
