@@ -34,5 +34,5 @@ Infra["Infra"]
 | **Notify**  | Spring Boot, Redis, Resend/Twilio | Kafka consumer, Email/SMS delivery, Exponential backoff retries                                                                           |
 | **Infra**   | Terraform, GCP, GitLab CI         | Infrastructure as Code, Secret management, Deployment pipelines                                                                           |
 
-![visitor counter](https://komarev.com/ghpvc/?username=jakeeviado&repo=juno-mono&color=lightgrey&style=pixel&label=)
+![visitor counter](https://komarev.com/ghpvc/?username=jakeeviado&repo=juno-mono&color=lightgrey&style=flat&label=)
 
