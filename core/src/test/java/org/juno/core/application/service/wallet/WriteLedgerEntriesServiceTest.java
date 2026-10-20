@@ -24,7 +24,7 @@ import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.service.ledger.WriteLedgerEntriesService;
 import org.juno.core.domain.entity.ledger.LedgerEntry;
 import org.juno.core.domain.enums.ledger.LedgerEntryType;
-import org.juno.core.domain.factory.ledger.LedgerEntryFactory;
+import org.juno.core.application.factory.ledger.LedgerEntryFactory;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 
 import java.math.BigDecimal;

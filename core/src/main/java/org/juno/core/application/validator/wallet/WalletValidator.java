@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.domain.validator.wallet;
+package org.juno.core.application.validator.wallet;
 
 import org.springframework.stereotype.Component;
 import org.juno.core.domain.entity.wallet.Wallet;

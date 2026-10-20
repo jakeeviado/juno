@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.domain.factory.gateway;
+package org.juno.core.infrastructure.gateway;
 
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.exception.gateway.UnsupportedPaymentSourceException;

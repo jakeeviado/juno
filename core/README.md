@@ -117,7 +117,3 @@ flowchart LR
 | POST   | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks |
 
 ---
-
-### System Architecture
-
-![System Architecture](src/main/resources/docs/V2__core_system_software_architecture_diagram.png)

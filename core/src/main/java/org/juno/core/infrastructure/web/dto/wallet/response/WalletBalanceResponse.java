@@ -19,11 +19,12 @@ package org.juno.core.infrastructure.web.dto.wallet.response;
 
 import lombok.Builder;
 import lombok.Getter;
-import org.juno.core.domain.model.wallet.WalletBalance;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+
+import org.juno.core.application.result.wallet.WalletBalance;
 
 /**
  * Response containing the computed balance of a {@link org.juno.core.domain.entity.wallet.Wallet}.

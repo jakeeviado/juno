@@ -20,11 +20,11 @@ package org.juno.core.application.service.wallet;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.domain.entity.wallet.Wallet;
-import org.juno.core.domain.model.wallet.WalletBalance;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.juno.core.application.port.in.wallet.GetWalletBalanceUseCase;
+import org.juno.core.application.result.wallet.WalletBalance;
 
 import java.math.BigDecimal;
 import java.time.Instant;

@@ -17,9 +17,9 @@
  */
 package org.juno.core.application.port.in.wallet;
 
-import org.juno.core.domain.model.wallet.WalletBalance;
-
 import java.util.UUID;
+
+import org.juno.core.application.result.wallet.WalletBalance;
 
 /**
  * Domain service contract for retrieving the computed balance of a {@link org.juno.core.domain.entity.wallet.Wallet}.

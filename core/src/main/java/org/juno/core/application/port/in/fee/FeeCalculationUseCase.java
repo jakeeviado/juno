@@ -18,7 +18,6 @@
 package org.juno.core.application.port.in.fee;
 
 import org.juno.core.application.command.fee.FeeCalculationContext;
-import org.juno.core.domain.enums.transaction.TransactionType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

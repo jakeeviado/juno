@@ -31,7 +31,7 @@ import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
-import org.juno.core.domain.validator.transaction.TransactionValidator;
+import org.juno.core.application.validator.transaction.TransactionValidator;
 
 import java.math.BigDecimal;
 import java.util.UUID;
