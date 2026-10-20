@@ -21,10 +21,10 @@ import org.juno.core.application.command.wallet.CreateWalletCommand;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.domain.entity.wallet.Wallet;
-import org.juno.core.domain.factory.wallet.WalletFactory;
+import org.juno.core.application.factory.wallet.WalletFactory;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.juno.core.application.port.in.wallet.CreateWalletUseCase;
-import org.juno.core.domain.validator.wallet.WalletValidator;
+import org.juno.core.application.validator.wallet.WalletValidator;
 
 /**
  * Use case for creating a new {@link Wallet}.

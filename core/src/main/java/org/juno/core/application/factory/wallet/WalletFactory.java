@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.domain.factory.wallet;
+package org.juno.core.application.factory.wallet;
 
 import org.juno.core.application.command.wallet.CreateWalletCommand;
 import org.springframework.stereotype.Component;

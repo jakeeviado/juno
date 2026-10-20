@@ -15,13 +15,12 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.domain.model.wallet;
+package org.juno.core.application.result.wallet;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-// TODO: check usages and responsibility segregation
 /**
  * Represents a computed wallet balance derived from ledger entries.
  */

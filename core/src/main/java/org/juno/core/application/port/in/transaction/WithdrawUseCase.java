@@ -21,8 +21,6 @@ import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 
-import java.math.BigDecimal;
-import java.util.UUID;
 
 /**
  * Domain service contract for withdrawing funds from a wallet.

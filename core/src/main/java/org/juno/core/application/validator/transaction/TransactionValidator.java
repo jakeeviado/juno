@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.domain.validator.transaction;
+package org.juno.core.application.validator.transaction;
 
 import org.juno.core.domain.exception.transaction.DepositAmountInsufficientException;
 import org.springframework.stereotype.Component;

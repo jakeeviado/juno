@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.domain.entity.ledger.LedgerEntry;
-import org.juno.core.domain.factory.ledger.LedgerEntryFactory;
+import org.juno.core.application.factory.ledger.LedgerEntryFactory;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
 
@@ -44,7 +44,6 @@ public class WriteLedgerEntriesService implements WriteLedgerEntriesUseCase {
 		this.factory = factory;
 	}
 
-	/** {@inheritDoc} */
 	@Override
 	@Transactional
 	public void execute(WriteLedgerEntriesCommand command) {

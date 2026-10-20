@@ -36,7 +36,7 @@ import org.juno.core.domain.exception.wallet.WalletNotActiveException;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
-import org.juno.core.domain.validator.transaction.TransactionValidator;
+import org.juno.core.application.validator.transaction.TransactionValidator;
 import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.mockito.ArgumentCaptor;
 

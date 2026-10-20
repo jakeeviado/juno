@@ -20,7 +20,6 @@ package org.juno.core.application.service.webhook;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
-import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.juno.core.domain.port.repository.webhook.WebhookRepository;
 import org.juno.core.application.port.in.webhook.PaymongoWebhookUseCase;
 import org.juno.core.application.port.out.webhook.WebhookEventHandler;
