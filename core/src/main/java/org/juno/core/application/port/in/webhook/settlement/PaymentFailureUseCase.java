@@ -20,17 +20,17 @@ package org.juno.core.application.port.in.webhook.settlement;
 import org.juno.core.application.command.webhook.PaymentFailureCommand;
 
 /**
- * Inbound port defining the use case for handling failed payment settlement events.
+ * Input port interface for handling failed payment settlement events.
  *
- * <p>Handles failed payment notifications by updating internal transaction statuses to {@code
- * FAILED}, releasing reserved resources, and recording failure reason codes.
+ * <p>Updates internal transaction statuses to {@code FAILED}, releases reserved resources, and
+ * records failure reason codes.
  */
 public interface PaymentFailureUseCase {
 
   /**
    * Handles a failed payment webhook notification.
    *
-   * @param command command containing failure reasons, transaction IDs, and error payload metadata
+   * @param command the payment failure command payload.
    */
   void handleFailure(PaymentFailureCommand command);
 }

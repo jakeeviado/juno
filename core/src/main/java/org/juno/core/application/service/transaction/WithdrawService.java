@@ -22,7 +22,6 @@ import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
 import org.juno.core.application.port.in.transaction.WithdrawUseCase;
-import org.juno.core.application.validator.transaction.TransactionValidator;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
@@ -30,26 +29,15 @@ import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Service responsible for initiating wallet withdrawal operations.
+ * Application service for initiating wallet withdrawal operations.
  *
- * <p>Implements the {@link WithdrawUseCase} contract to register and initiate external fund payout
- * requests from a specified wallet.
- *
- * <p><b>Execution Workflow:</b>
- *
- * <ol>
- *   <li>Validates input idempotency constraints using {@link TransactionValidator}.
- *   <li>Persists an initial {@link Transaction} record configured as {@link
- *       TransactionType#WITHDRAWAL} in {@link TransactionStatus#PENDING} status.
- * </ol>
- *
- * @see WithdrawUseCase
- * @see TransactionRepository
- * @see TransactionValidator
+ * <p>Orchestrates validation, fee calculation, gateway payout intent creation, and initial
+ * transaction persistence.
  */
 @Service
 public class WithdrawService implements WithdrawUseCase {

@@ -23,17 +23,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Application Use Case responsible for processing payment method attachment notifications. */
+/** Application service for processing payment method attachment notifications. */
 @Service
 public class PaymentMethodAttachedService implements PaymentMethodAttachedUseCase {
 
   private static final Logger log = LoggerFactory.getLogger(PaymentMethodAttachedService.class);
 
-  /**
-   * Executes the payment method attachment workflow.
-   *
-   * @param command the command containing details of the attached payment method
-   */
   public void handlePaymentMethodAttached(PaymentMethodAttachedCommand command) {
     // TODO: implement payment_method.attached business logic
     log.info(

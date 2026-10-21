@@ -33,9 +33,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Use Case responsible for processing successful payment intent notifications.
+ * Application service for processing successful payment intent notifications.
  *
- * <p>Updates the transaction status to completed and records ledger entries for net principal
+ * <p>Updates transaction statuses to completed and records ledger entries for net principal
  * settlement and fee distribution.
  */
 @Service
@@ -46,13 +46,6 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
   private final TransactionRepository transactionRepository;
   private final LedgerRepository ledgerRepository;
 
-  /**
-   * Constructs a new {@link PaymentSuccessService}.
-   *
-   * @param writeLedgerEntriesUseCase domain service for recording double-entry ledger records
-   * @param transactionRepository repository for managing transaction entities
-   * @param ledgerRepository repository for querying wallet balance states
-   */
   public PaymentSuccessService(
       WriteLedgerEntriesUseCase writeLedgerEntriesUseCase,
       TransactionRepository transactionRepository,
@@ -62,12 +55,6 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
     this.ledgerRepository = ledgerRepository;
   }
 
-  /**
-   * Executes the payment success workflow for the given command.
-   *
-   * @param command the command containing the gateway reference of the successful payment
-   * @throws EntityNotFoundException if no transaction matches the gateway reference
-   */
   @Transactional
   public void handleSuccessfulPayment(PaymentSuccessCommand command) {
     log.info(

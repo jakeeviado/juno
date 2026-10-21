@@ -37,11 +37,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Service implementation for processing transaction reversals.
+ * Application service for processing transaction reversals.
  *
- * <p>Ensures business validations are met (verifies existence, status, and prior non-reversal),
- * generates an opposing transaction record including original fee refunds, records double-entry
- * offsetting ledger entries, and updates the state of the original transaction.
+ * <p>Validates transaction state, creates opposing reversal records, issues offsetting ledger
+ * entries, and updates the original transaction status.
  */
 @Service
 public class ReverseTransactionService implements ReverseTransactionUseCase {

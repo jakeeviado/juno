@@ -22,11 +22,10 @@ import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletType;
 
 /**
- * Command representing the intent to create a new {@link
- * org.juno.core.domain.entity.wallet.Wallet}.
+ * Command to create a new wallet.
  *
- * @param ownerId the UUID of the entity that will own the wallet
- * @param type the {@link WalletType} of the wallet to create
- * @param currency the {@link Currency} the wallet will operate in
+ * @param ownerId owner entity ID.
+ * @param type the {@link WalletType}.
+ * @param currency the operating {@link Currency}.
  */
 public record CreateWalletCommand(UUID ownerId, WalletType type, Currency currency) {}

@@ -26,17 +26,13 @@ import org.juno.core.domain.enums.transaction.TransactionType;
 /**
  * Application result container holding details of a completed transaction reversal.
  *
- * <p>Returned by the {@link
- * org.juno.core.application.port.in.transaction.ReverseTransactionUseCase} upon successful
- * execution of a transaction reversal workflow.
- *
- * @param reversalTransactionId the unique identifier of the newly created reversal transaction
- * @param originalTransactionId the unique identifier of the original transaction being reversed
- * @param amount the monetary amount involved in the reversal
- * @param currency the ISO currency code of the transaction amount
- * @param type the type of the transaction (typically {@link TransactionType#REVERSAL})
- * @param status the current status of the reversal transaction
- * @param createdAt the timestamp when the reversal transaction was created
+ * @param reversalTransactionId unique identifier of the newly created reversal transaction.
+ * @param originalTransactionId unique identifier of the original transaction being reversed.
+ * @param amount monetary amount involved in the reversal.
+ * @param currency ISO currency code.
+ * @param type transaction type (typically {@link TransactionType#REVERSAL}).
+ * @param status current status of the reversal transaction.
+ * @param createdAt timestamp when the reversal was created.
  */
 public record ReversalTransactionResult(
     UUID reversalTransactionId,

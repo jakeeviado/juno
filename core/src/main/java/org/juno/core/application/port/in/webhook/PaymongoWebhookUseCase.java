@@ -21,21 +21,21 @@ import java.util.UUID;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
-/** Domain Service Contract for receiving and processing Paymongo webhook notifications. */
+/** Input port interface for receiving and processing PayMongo webhook notifications. */
 public interface PaymongoWebhookUseCase {
 
   /**
-   * Receives, validates signature, and persists an incoming Paymongo webhook event payload.
+   * Validates and ingests an incoming PayMongo webhook event.
    *
-   * @return the existing {@link PaymentGatewayWebhook} if already recorded, or the newly persisted
-   *     entity
+   * @param command webhook ingestion command payload.
+   * @return the existing {@link PaymentGatewayWebhook} if duplicate, or the newly persisted entity.
    */
   PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
 
   /**
-   * Asynchronously executes the event-handler pipeline for a persisted Paymongo webhook.
+   * Asynchronously executes the event handler pipeline for a persisted webhook.
    *
-   * @param webhookId the unique identifier of the webhook entity to process
+   * @param webhookId unique webhook identifier.
    */
   void processEvent(UUID webhookId);
 }

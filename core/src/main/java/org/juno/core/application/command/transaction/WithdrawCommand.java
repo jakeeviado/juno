@@ -21,15 +21,13 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Command containing the required parameters to initiate a wallet withdrawal operation.
+ * Command to initiate a wallet withdrawal operation.
  *
- * <p>Passed to {@link org.juno.core.application.port.in.transaction.WithdrawUseCase} to register an
- * external fund payout request from a specified wallet.
- *
- * @param walletId the unique identifier of the source wallet requesting the withdrawal
- * @param amount the monetary amount to be debited/withdrawn
- * @param currency the ISO 4217 currency code of the withdrawal amount
- * @param idempotencyKey a unique client-generated key used to prevent duplicate withdrawal requests
+ * @param walletId source wallet ID to debit.
+ * @param amount withdrawal amount.
+ * @param currency ISO 4217 currency code.
+ * @param idempotencyKey unique key for idempotent execution.
+ * @param source payout method token or external destination account.
  */
 public record WithdrawCommand(
     UUID walletId, BigDecimal amount, String currency, String idempotencyKey, String source) {}

@@ -24,10 +24,9 @@ import java.util.UUID;
 /**
  * Command carrying successful payment details parsed from a payment gateway webhook.
  *
- * @param sourceFloatWalletId the float/clearing wallet ID of the payment gateway
- * @param gatewayReference the unique gateway identifier (e.g., Payment Intent ID) for the
- *     successful transaction
- * @param feeWalletId the platform fee wallet designated to collect transaction processing fees
+ * @param gatewayReference unique gateway identifier for the successful transaction.
+ * @param sourceFloatWalletId float/clearing wallet ID of the payment gateway.
+ * @param feeWalletId platform fee wallet designated to collect processing fees.
  */
 public record PaymentSuccessCommand(
     @NotBlank(message = "Gateway reference must not be blank") String gatewayReference,

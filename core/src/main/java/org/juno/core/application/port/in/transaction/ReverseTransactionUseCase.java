@@ -21,19 +21,18 @@ import org.juno.core.application.command.transaction.ReverseTransactionCommand;
 import org.juno.core.application.result.transaction.ReversalTransactionResult;
 
 /**
- * Inbound port defining the use case for executing a transaction reversal.
+ * Input port interface for reversing a completed transaction.
  *
- * <p>Reversal undoes the economic effect of a previously completed transaction by creating an
- * opposing reversal transaction and issuing corresponding double-entry ledger records.
+ * <p>Undoes the economic effect of a previous transaction by creating an opposing transaction and
+ * recording offsetting ledger entries.
  */
 public interface ReverseTransactionUseCase {
 
   /**
    * Reverses a completed transaction.
    *
-   * @param reverseTransactionCommand command containing the unique identifier of the transaction to
-   *     reverse
-   * @return the result detailing the created reversal transaction
+   * @param reverseTransactionCommand reverse transaction command payload.
+   * @return the reversal transaction result.
    */
   ReversalTransactionResult reverse(ReverseTransactionCommand reverseTransactionCommand);
 }

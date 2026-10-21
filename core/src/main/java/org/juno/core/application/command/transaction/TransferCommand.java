@@ -20,6 +20,15 @@ package org.juno.core.application.command.transaction;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+/**
+ * Command to initiate a transfer between two wallets.
+ *
+ * @param sourceWalletId debit wallet ID.
+ * @param targetWalletId credit wallet ID.
+ * @param amount transfer amount.
+ * @param currency the ISO 4217 currency code.
+ * @param idempotencyKey unique key for idempotent execution.
+ */
 public record TransferCommand(
     UUID sourceWalletId,
     UUID targetWalletId,

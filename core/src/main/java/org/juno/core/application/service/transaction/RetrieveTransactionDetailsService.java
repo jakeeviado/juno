@@ -24,7 +24,7 @@ import org.juno.core.domain.exception.transaction.TransactionNotFound;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.springframework.stereotype.Service;
 
-/** Service implementation for retrieving transaction details. */
+/** Application service for retrieving transaction details. */
 @Service
 public class RetrieveTransactionDetailsService implements RetrieveTransactionUseCase {
 

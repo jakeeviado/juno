@@ -21,9 +21,14 @@ import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 
-/** Domain service contract for retrieving paginated transactions. */
+/** Input port interface for retrieving paginated transaction history. */
 public interface GetTransactionHistoryUseCase {
 
-  /** Used to retrieve transactions */
+  /**
+   * Retrieves a paginated list of transactions matching the specified filter criteria.
+   *
+   * @param query transaction filter and pagination query parameters.
+   * @return a {@link PagedResult} containing the matching transactions.
+   */
   PagedResult<Transaction> getTransactionHistory(TransactionFilterQuery query);
 }

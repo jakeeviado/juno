@@ -21,11 +21,9 @@ import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import org.juno.core.application.command.transaction.DepositCommand;
-import org.juno.core.application.command.transaction.ReverseTransactionCommand;
 import org.juno.core.application.command.transaction.TransferCommand;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.transaction.*;
-import org.juno.core.application.result.transaction.ReversalTransactionResult;
 import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.infrastructure.web.common.ApiResponse;
@@ -46,7 +44,6 @@ public class TransactionController {
   private final DepositUseCase depositUseCase;
   private final WithdrawUseCase withdrawUseCase;
   private final TransferUseCase transferUseCase;
-  private final ReverseTransactionUseCase reverseTransactionUseCase;
   private final RetrieveTransactionUseCase retrieveTransactionUseCase;
   private final GetTransactionHistoryUseCase getTransactionHistoryUseCase;
 
@@ -54,13 +51,11 @@ public class TransactionController {
       DepositUseCase depositUseCase,
       WithdrawUseCase withdrawUseCase,
       TransferUseCase transferUseCase,
-      ReverseTransactionUseCase reverseTransactionUseCase,
       RetrieveTransactionUseCase retrieveTransactionUseCase,
       GetTransactionHistoryUseCase getTransactionHistoryUseCase) {
     this.depositUseCase = depositUseCase;
     this.withdrawUseCase = withdrawUseCase;
     this.transferUseCase = transferUseCase;
-    this.reverseTransactionUseCase = reverseTransactionUseCase;
     this.retrieveTransactionUseCase = retrieveTransactionUseCase;
     this.getTransactionHistoryUseCase = getTransactionHistoryUseCase;
   }
@@ -97,12 +92,7 @@ public class TransactionController {
         .body(ApiResponse.ok(TransactionResponse.from(transaction), "Withdrawal successful"));
   }
 
-  /**
-   * Transfers funds between wallets. Returns 409 Conflict if the idempotency key already exists.
-   * Returns 404 Not Found if either wallet does not exist. Returns 422 Unprocessable Content if
-   * either wallet is FROZEN or CLOSED, or insufficient funds. Returns 400 Bad Request if wallets
-   * have different currencies or are the same wallet.
-   */
+  /** Transfers funds between wallets. */
   @PostMapping("/transfer")
   public ResponseEntity<ApiResponse<TransactionResponse>> transfer(
       @Valid @RequestBody TransferRequest request) {
@@ -143,9 +133,9 @@ public class TransactionController {
   }
 
   // TODO: REMOVE THIS HERE
-  @PostMapping("/{id}/reverse")
-  public ResponseEntity<ApiResponse<ReversalTransactionResult>> reverse(@PathVariable UUID id) {
-    var result = reverseTransactionUseCase.reverse(new ReverseTransactionCommand(id));
-    return ResponseEntity.ok(ApiResponse.ok(result, "Transaction reversed successfully"));
-  }
+  //  @PostMapping("/{id}/reverse")
+  //  public ResponseEntity<ApiResponse<ReversalTransactionResult>> reverse(@PathVariable UUID id) {
+  //    var result = reverseTransactionUseCase.reverse(new ReverseTransactionCommand(id));
+  //    return ResponseEntity.ok(ApiResponse.ok(result, "Transaction reversed successfully"));
+  //  }
 }

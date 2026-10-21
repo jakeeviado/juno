@@ -24,7 +24,7 @@ import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 import org.springframework.stereotype.Service;
 
-/** Service implementation for retrieving paginated transactions. */
+/** Application service for retrieving paginated transaction history. */
 @Service
 public class GetTransactionHistoryService implements GetTransactionHistoryUseCase {
 

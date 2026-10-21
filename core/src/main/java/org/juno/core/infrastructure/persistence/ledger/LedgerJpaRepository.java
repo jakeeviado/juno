@@ -23,13 +23,18 @@ import org.juno.core.domain.entity.ledger.LedgerEntry;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+/**
+ * Spring Data JPA repository for persistent {@link LedgerEntry} storage and custom query execution.
+ */
 public interface LedgerJpaRepository extends JpaRepository<LedgerEntry, UUID> {
 
   /**
-   * This query is used to compute the current balance of a wallet by summing its ledger entries.
-   * Query logic: - CREDIT entries ADD to the balance (positive) - DEBIT entries SUBTRACT from the
-   * balance (negative, via ELSE -le.amount) - COALESCE(..., 0) returns 0 instead of NULL when the
-   * wallet has no entries
+   * Computes the current balance of a wallet by retrieving the most recent ledger entry's balance.
+   *
+   * <p>Returns {@link BigDecimal#ZERO} via COALESCE if no ledger entries exist for the wallet.
+   *
+   * @param walletId the unique identifier of the wallet
+   * @return the computed balance amount
    */
   @Query(
       """

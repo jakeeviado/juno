@@ -22,10 +22,10 @@ import java.util.UUID;
 /**
  * Command representing a payment refund notification to be processed by settlement logic.
  *
- * @param floatWalletId the unique identifier of the payment gateway's float/clearing wallet
- * @param gatewayReference the provider-specific payment intent or charge reference identifier
- * @param refundedAmount the cumulative amount refunded for the transaction
- * @param totalAmount the total original amount of the transaction
+ * @param floatWalletId unique identifier of the payment gateway's float/clearing wallet.
+ * @param gatewayReference provider-specific payment intent or charge reference identifier.
+ * @param refundedAmount cumulative amount refunded for the transaction (in minor units/cents).
+ * @param totalAmount total original amount of the transaction (in minor units/cents).
  */
 public record RefundCommand(
     UUID floatWalletId, String gatewayReference, Long refundedAmount, Long totalAmount) {}

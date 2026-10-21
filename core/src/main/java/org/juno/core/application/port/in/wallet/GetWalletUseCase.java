@@ -19,24 +19,17 @@ package org.juno.core.application.port.in.wallet;
 
 import java.util.UUID;
 import org.juno.core.domain.entity.wallet.Wallet;
+import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 
-/**
- * Domain service contract for retrieving the details of a {@link Wallet}.
- *
- * <p>This interface defines the boundary between the web layer and the application layer for wallet
- * detail lookups.
- *
- * <p>Do not call the use case implementation directly; depend on this interface instead.
- */
+/** Input port interface for retrieving wallet details. */
 public interface GetWalletUseCase {
 
   /**
-   * Retrieves the wallet identified by the given ID.
+   * Retrieves wallet details by its unique identifier.
    *
-   * @param walletId the UUID of the wallet to retrieve
-   * @return the {@link Wallet} matching the given ID
-   * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for
-   *     the given ID
+   * @param walletId unique wallet identifier.
+   * @return the matching {@link Wallet}.
+   * @throws WalletNotFoundException if no wallet exists for the given ID.
    */
   Wallet getDetails(UUID walletId);
 }

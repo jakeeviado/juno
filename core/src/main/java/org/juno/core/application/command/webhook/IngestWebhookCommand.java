@@ -17,7 +17,14 @@
  */
 package org.juno.core.application.command.webhook;
 
-/** Command containing pre-validated and parsed webhook event details. */
+/**
+ * Command containing pre-validated and parsed webhook event details.
+ *
+ * @param provider payment or service provider name.
+ * @param eventId unique event identifier from the provider.
+ * @param eventType type or name of the webhook event.
+ * @param rawPayload raw JSON payload string.
+ */
 public record IngestWebhookCommand(
     String provider, String eventId, String eventType, String rawPayload) {
   public IngestWebhookCommand {

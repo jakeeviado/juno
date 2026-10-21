@@ -22,37 +22,21 @@ import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.DepositCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
 import org.juno.core.application.port.in.transaction.DepositUseCase;
-import org.juno.core.application.validator.transaction.TransactionValidator;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Service responsible for initiating wallet deposit transactions.
+ * Application service for initiating wallet deposit transactions.
  *
- * <p>Implements the {@link DepositUseCase} contract to manage the initial lifecycle phase of a
- * wallet deposit.
- *
- * <p><b>Execution Workflow:</b>
- *
- * <ol>
- *   <li>Validates idempotency keys, target wallet activity status, and deposit amount limits via
- *       {@link TransactionValidator}.
- *   <li>Creates a payment intent with the external payment provider using the outbound {@link
- *       PaymentGatewayClient} port.
- *   <li>Persists an initial {@link Transaction} entity in {@link TransactionStatus#INITIATED} state
- *       with the external gateway reference.
- * </ol>
- *
- * @see DepositUseCase
- * @see DepositCommand
- * @see PaymentGatewayClient
- * @see TransactionRepository
+ * <p>Orchestrates validation, fee calculation, gateway payment intent creation, and initial
+ * transaction persistence.
  */
 @Service
 public class DepositService implements DepositUseCase {

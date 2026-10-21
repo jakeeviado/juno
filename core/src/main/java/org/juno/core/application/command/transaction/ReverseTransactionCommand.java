@@ -20,11 +20,8 @@ package org.juno.core.application.command.transaction;
 import java.util.UUID;
 
 /**
- * Command carrying the required payload to initiate a transaction reversal.
+ * Command to initiate a transaction reversal.
  *
- * <p>Passed to {@link org.juno.core.application.port.in.transaction.ReverseTransactionUseCase} to
- * uniquely identify and reverse a previously completed transaction.
- *
- * @param transactionId the unique identifier of the target transaction to be reversed
+ * @param transactionId target transaction ID to be reversed
  */
 public record ReverseTransactionCommand(UUID transactionId) {}

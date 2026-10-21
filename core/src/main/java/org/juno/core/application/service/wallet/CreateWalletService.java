@@ -20,21 +20,16 @@ package org.juno.core.application.service.wallet;
 import org.juno.core.application.command.wallet.CreateWalletCommand;
 import org.juno.core.application.factory.wallet.WalletFactory;
 import org.juno.core.application.port.in.wallet.CreateWalletUseCase;
-import org.juno.core.application.validator.wallet.WalletValidator;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
+import org.juno.core.domain.validator.wallet.WalletValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Use case for creating a new {@link Wallet}.
+ * Application service for creating a new wallet.
  *
- * <p>Orchestrates duplicate validation, wallet construction, and persistence as a single atomic
- * operation. The entire method runs within one transaction - if persistence fails, the validation
- * and construction are rolled back.
- *
- * <p>Do not inject or call this class directly, depend on {@link CreateWalletUseCase} instead. Bean
- * wiring is handled in {@code WalletUseCaseConfig}.
+ * <p>Orchestrates duplicate validation, wallet construction, and atomic persistence.
  */
 @Service
 @Transactional

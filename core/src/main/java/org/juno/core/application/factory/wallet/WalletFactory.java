@@ -27,18 +27,17 @@ import org.springframework.stereotype.Component;
 /**
  * Factory responsible for constructing new {@link Wallet} instances.
  *
- * <p>Centralizes wallet creation logic so that defaults (e.g. {@link WalletStatus#ACTIVE},
- * timestamps) are applied consistently and the use case stays free of construction details.
+ * <p>Centralizes creation logic so defaults (e.g., {@link WalletStatus#ACTIVE}, timestamps) are
+ * applied consistently, keeping use cases free of boilerplate setup.
  */
 @Component
 public class WalletFactory {
 
   /**
-   * Creates a new {@link Wallet} from the given request, with status defaulted to {@link
-   * WalletStatus#ACTIVE} and timestamps set to the current time.
+   * Creates a new unpersisted instance from the specified command.
    *
-   * @param createWalletCommand the incoming wallet creation request
-   * @return a new, unpersisted {@link Wallet} instance
+   * @param createWalletCommand the incoming wallet creation command.
+   * @return A new {@link Wallet} instance.
    */
   public Wallet create(CreateWalletCommand createWalletCommand) {
     Wallet wallet = new Wallet();

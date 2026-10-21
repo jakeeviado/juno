@@ -21,19 +21,18 @@ import org.juno.core.application.command.wallet.CreateWalletCommand;
 import org.juno.core.domain.entity.wallet.Wallet;
 
 /**
- * Domain service contract for creating a new {@link Wallet}.
+ * Input port interface for creating a new wallet.
  *
- * <p>This interface defines the boundary between the web layer and the application layer. Callers
- * are expected to construct a {@link CreateWalletCommand} at the web boundary and pass it in,
- * keeping the domain and application layers free of any {@code infrastructure.web} dependencies.
+ * <p>Defines the boundary for creating wallets using command payloads, keeping the core application
+ * logic independent of web or infrastructure details.
  */
 public interface CreateWalletUseCase {
 
   /**
-   * Creates and persists a new {@link Wallet} from the given command.
+   * Creates and persists a new wallet.
    *
-   * @param createWalletCommand the command carrying owner, type, and currency
-   * @return the newly created and persisted {@link Wallet}
+   * @param createWalletCommand create wallet command payload.
+   * @return the newly created and persisted {@link Wallet}.
    */
   Wallet createWallet(CreateWalletCommand createWalletCommand);
 }

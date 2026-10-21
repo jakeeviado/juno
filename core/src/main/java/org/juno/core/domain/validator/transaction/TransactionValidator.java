@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.juno.core.application.validator.transaction;
+package org.juno.core.domain.validator.transaction;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -31,7 +31,6 @@ import org.juno.core.domain.exception.wallet.WalletNotActiveException;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
-import org.springframework.stereotype.Component;
 
 /**
  * Domain validator for {@link org.juno.core.domain.entity.transaction.Transaction} business rules.
@@ -39,7 +38,6 @@ import org.springframework.stereotype.Component;
  * <p>Encapsulates invariants that must hold before a transaction operation is allowed to proceed.
  * Depends on {@link WalletRepository} to query wallet state.
  */
-@Component
 public class TransactionValidator {
 
   private final TransactionRepository transactionRepository;

@@ -35,8 +35,8 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Application Service responsible for ingesting pre-validated Stripe webhooks and managing their
- * asynchronous execution lifecycle.
+ * Application service responsible for ingesting Stripe webhooks and managing asynchronous
+ * execution.
  */
 @Service
 public class StripeWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
@@ -44,13 +44,6 @@ public class StripeWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
 
   private final ApplicationEventPublisher eventPublisher;
 
-  /**
-   * Constructs a new instance of {@link StripeWebhookProcessorImpl}.
-   *
-   * @param webhookRepository repository interface for persisting webhook audit logs
-   * @param handlers map of registered outbound webhook event handlers
-   * @param eventPublisher publisher for emitting internal domain events
-   */
   public StripeWebhookProcessorImpl(
       WebhookRepository webhookRepository,
       Map<String, WebhookEventHandler> handlers,
@@ -83,16 +76,6 @@ public class StripeWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
     return savedWebhook;
   }
 
-  // @Async runs this method on a separate worker thread pool.
-  // @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT) ensures this code
-  // only runs AFTER the database transaction in receiveEvent() has safely finished writing and
-  // committing.
-  /**
-   * Asynchronously handles {@link PaymentWebhookReceivedEvent} on a worker thread after the
-   * database transaction commits.
-   *
-   * @param event the internal webhook received event containing the stored webhook ID
-   */
   @Async
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onPaymentWebhookReceived(PaymentWebhookReceivedEvent event) {

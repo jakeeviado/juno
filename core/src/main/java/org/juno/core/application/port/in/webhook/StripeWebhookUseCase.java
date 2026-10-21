@@ -22,33 +22,25 @@ import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
 /**
- * Domain Service Contract for receiving, validating, and asynchronously processing Stripe webhooks.
+ * Input port interface for receiving, validating, and asynchronously processing Stripe webhooks.
  *
  * @see <a href="https://stripe.com/docs/webhooks">Stripe Webhooks Overview</a>
  */
 public interface StripeWebhookUseCase {
 
   /**
-   * Receives, validates, and persistently ingests an incoming Stripe webhook event idempotently.
+   * Validates and idempotently ingests an incoming Stripe webhook event.
    *
-   * <p>- Constructs and validates the event payload using the signature and secret.<br>
-   * - Checks for duplicate events and persists the raw webhook record to the database.<br>
-   * - Publishes an internal event for asynchronous execution *only after* the transaction commits.
-   *
-   * @return the persisted {@link PaymentGatewayWebhook} entity
+   * @param command webhook ingestion command payload.
+   * @return the persisted {@link PaymentGatewayWebhook} entity.
    * @see <a href="https://stripe.com/docs/api/events/object">Stripe Event Object</a>
    */
   PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
 
   /**
-   * Processes a stored webhook event asynchronously by its unique identifier in a separate
-   * transaction.
+   * Processes a stored webhook event asynchronously by its unique identifier.
    *
-   * <p>- Fetches the persisted webhook entity from the database.<br>
-   * - Dispatches the event to the appropriate registered handler based on the event type.<br>
-   * - Marks the webhook as successfully processed or records failure reasons securely.
-   *
-   * @param webhookId the unique identifier of the webhook to process
+   * @param webhookId unique webhook identifier.
    */
   void processEvent(UUID webhookId);
 }

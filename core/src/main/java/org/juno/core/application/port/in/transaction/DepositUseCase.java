@@ -22,27 +22,19 @@ import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 
 /**
- * Domain service contract for depositing funds into a wallet.
+ * Input port interface for depositing funds into a wallet.
  *
- * <p>A deposit represents an inbound money movement from an external source (e.g. a payment gateway
- * such as PayMongo or Stripe) into a wallet held within the platform. The transaction is recorded
- * as {@code PENDING} until the gateway confirms the payment via webhook.
- *
- * <p>Every deposit request must carry a client-generated idempotency key to prevent duplicate
- * processing on retries. If the same key is submitted more than once, a {@link
- * IdempotencyConflictException} is thrown and no new transaction is created.
+ * <p>Deposits start as {@code PENDING} until confirmed via gateway webhook. Every request requires
+ * a unique idempotency key to prevent duplicate processing.
  */
 public interface DepositUseCase {
 
   /**
-   * Initiates a deposit of the specified amount into the given wallet.
+   * Initiates a deposit transaction.
    *
-   * <p>The returned transaction will have a status of {@code PENDING}. It transitions to {@code
-   * COMPLETED} or {@code FAILED} only after the payment gateway confirms the outcome via webhook.
-   *
-   * @return the newly created {@link Transaction} in {@code PENDING} status
-   * @throws IdempotencyConflictException if a transaction with the given idempotency key already
-   *     exists
+   * @param depositCommand deposit command payload.
+   * @return newly created {@link Transaction} in {@code PENDING} status.
+   * @throws IdempotencyConflictException if a transaction with the given idempotency key exists.
    */
   Transaction deposit(DepositCommand depositCommand);
 }

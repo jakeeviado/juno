@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
-import org.juno.core.application.validator.transaction.TransactionValidator;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
@@ -39,6 +38,7 @@ import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.mockito.ArgumentCaptor;
 
 class WithdrawServiceTest {
