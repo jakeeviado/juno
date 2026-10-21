@@ -20,9 +20,14 @@ package org.juno.core.application.port.in.transaction;
 import java.util.UUID;
 import org.juno.core.domain.entity.transaction.Transaction;
 
-/** Domain service contract for retrieving transactions. */
+/** Input port interface for retrieving transaction details. */
 public interface RetrieveTransactionUseCase {
 
-  /** Used to retrieve transaction details using transaction id */
+  /**
+   * Retrieves transaction details by its unique identifier.
+   *
+   * @param transactionId unique transaction identifier.
+   * @return the matching {@link Transaction}.
+   */
   Transaction getTransactionDetails(UUID transactionId);
 }

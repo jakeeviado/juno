@@ -26,11 +26,17 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Spring Data JPA implementation of the outbound {@link LedgerRepository} domain port. */
 @Repository
 public class LedgerRepositoryImpl implements LedgerRepository {
 
   private final LedgerJpaRepository ledgerJpaRepository;
 
+  /**
+   * Constructs a new {@code LedgerRepositoryImpl} with the given JPA repository dependency.
+   *
+   * @param ledgerJpaRepository the Spring Data JPA repository for ledger entries
+   */
   public LedgerRepositoryImpl(LedgerJpaRepository ledgerJpaRepository) {
     this.ledgerJpaRepository = ledgerJpaRepository;
   }

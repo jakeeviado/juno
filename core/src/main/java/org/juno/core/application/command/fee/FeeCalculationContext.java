@@ -22,18 +22,13 @@ import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionType;
 
 /**
- * Context payload containing attributes required to evaluate and calculate transaction fees.
+ * Command to evaluate and calculate transaction fees.
  *
- * <p>Passed to application services to resolve fee rules based on the active payment gateway,
- * payment method, transaction classification, and financial parameters.
- *
- * @param gateway the target {@link PaymentGatewayProvider} handling the transaction
- * @param paymentMethod the specific payment source token or channel (e.g. {@code "gcash"}, {@code
- *     "card"})
- * @param transactionType the classification of the transaction (e.g. {@link
- *     TransactionType#DEPOSIT})
- * @param amount the principal transaction amount
- * @param currency the ISO 4217 3-letter currency code (e.g. {@code "PHP"}, {@code "USD"})
+ * @param gateway target {@link PaymentGatewayProvider} handling the transaction.
+ * @param paymentMethod specific payment source token or channel.
+ * @param transactionType classification of the transaction.
+ * @param amount principal transaction amount.
+ * @param currency ISO 4217 currency code.
  */
 public record FeeCalculationContext(
     PaymentGatewayProvider gateway,

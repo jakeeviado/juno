@@ -36,12 +36,6 @@ public class FeeCalculationService implements FeeCalculationUseCase {
 
   private final FeeConfigurationProperties feeConfigurationProperties;
 
-  /**
-   * Constructs the service with the externalized fee configuration properties.
-   *
-   * @param feeConfigurationProperties the configuration binder holding gateway fee rules and
-   *     defaults
-   */
   public FeeCalculationService(FeeConfigurationProperties feeConfigurationProperties) {
     this.feeConfigurationProperties = feeConfigurationProperties;
   }

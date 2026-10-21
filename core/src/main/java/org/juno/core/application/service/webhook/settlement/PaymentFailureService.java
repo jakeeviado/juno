@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Use Case responsible for processing failed payment intent notifications.
+ * Application service for processing failed payment intent notifications.
  *
  * <p>Updates the associated transaction status to failed if it has not already reached a terminal
  * state.
@@ -40,21 +40,10 @@ public class PaymentFailureService implements PaymentFailureUseCase {
   private static final Logger log = LoggerFactory.getLogger(PaymentFailureService.class);
   private final TransactionRepository transactionRepository;
 
-  /**
-   * Constructs a new {@link PaymentFailureService}.
-   *
-   * @param transactionRepository the repository for managing transaction entities
-   */
   public PaymentFailureService(TransactionRepository transactionRepository) {
     this.transactionRepository = transactionRepository;
   }
 
-  /**
-   * Executes the payment failure workflow for the given command.
-   *
-   * @param command the command containing the gateway reference of the failed payment
-   * @throws EntityNotFoundException if no transaction matches the gateway reference
-   */
   @Transactional
   public void handleFailure(PaymentFailureCommand command) {
     log.info(

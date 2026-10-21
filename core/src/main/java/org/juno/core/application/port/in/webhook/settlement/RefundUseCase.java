@@ -20,18 +20,17 @@ package org.juno.core.application.port.in.webhook.settlement;
 import org.juno.core.application.command.webhook.RefundCommand;
 
 /**
- * Inbound port defining the use case for processing settlement refund events.
+ * Input port interface for processing settlement refund events.
  *
- * <p>Implementations are responsible for executing business operations in response to refund
- * notifications received from external payment gateways (e.g., adjusting wallet balances or
- * recording reversals).
+ * <p>Executes business operations in response to gateway refund notifications, such as adjusting
+ * balances or recording reversals.
  */
 public interface RefundUseCase {
 
   /**
    * Handles an incoming refund event.
    *
-   * @param command command containing the parsed refund details and transaction identifiers
+   * @param command the refund command payload.
    */
   void handleRefund(RefundCommand command);
 }

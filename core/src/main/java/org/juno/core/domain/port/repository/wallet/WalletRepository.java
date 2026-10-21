@@ -23,22 +23,15 @@ import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletType;
 
-/**
- * Port interface defining persistence operations for {@link Wallet}
- *
- * <p>The domain and application layers depend only on this port interface. Implementations are
- * provided inside the infrastructure layer.
- */
+/** Outbound domain repository port for {@link Wallet} persistence. */
 public interface WalletRepository {
 
   /** Persists a new wallet or updates an existing one. */
   Wallet save(Wallet wallet);
 
-  /**
-   * Checks whether a wallet already exists for the given owner, type, and currency combination.
-   * Used to enforce the no-duplicate-wallet business rule.
-   */
+  /** Checks if a wallet exists for the given owner, type, and currency. */
   boolean existsByOwnerIdAndTypeAndCurrency(UUID ownerId, WalletType type, Currency currency);
 
+  /** Finds a wallet by its unique ID. */
   Optional<Wallet> findById(UUID id);
 }

@@ -34,10 +34,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Use Case responsible for processing charge refund notifications.
+ * Application service for processing charge refund notifications.
  *
- * <p>Validates transaction state, verifies full-refund constraints, records reversal ledger entries
- * (including fee adjustments), and updates the transaction status to reversed.
+ * <p>Validates transaction state, verifies full-refund constraints, records reversal ledger
+ * entries, and updates transaction statuses to reversed.
  */
 @Service
 public class RefundService implements RefundUseCase {
@@ -48,13 +48,6 @@ public class RefundService implements RefundUseCase {
   private final LedgerRepository ledgerRepository;
   private final WriteLedgerEntriesUseCase writeLedgerEntriesUseCase;
 
-  /**
-   * Constructs a new {@link RefundService}.
-   *
-   * @param transactionRepository repository for managing transaction entities
-   * @param ledgerRepository repository for querying wallet balance states
-   * @param writeLedgerEntriesUseCase domain service for recording double-entry ledger records
-   */
   public RefundService(
       TransactionRepository transactionRepository,
       LedgerRepository ledgerRepository,
@@ -64,12 +57,6 @@ public class RefundService implements RefundUseCase {
     this.writeLedgerEntriesUseCase = writeLedgerEntriesUseCase;
   }
 
-  /**
-   * Executes the refund workflow for the given command.
-   *
-   * @param command the command containing gateway reference, float wallet ID, and refund amounts
-   * @throws EntityNotFoundException if no transaction matches the gateway reference
-   */
   @Transactional
   public void handleRefund(RefundCommand command) {
     log.info("Processing refund webhook for gateway reference: {}", command.gatewayReference());

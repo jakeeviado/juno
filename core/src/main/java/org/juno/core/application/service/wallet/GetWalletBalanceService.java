@@ -30,10 +30,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Use case for retrieving the computed balance of a wallet.
+ * Application service for retrieving the computed balance of a wallet.
  *
- * <p>A balance is derived from {@code ledger_entries} computed in real time, it is never read from
- * a stored field.
+ * <p>Balances are derived dynamically by aggregating ledger entries in real time.
  */
 @Service
 @Transactional(readOnly = true)

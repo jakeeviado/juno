@@ -20,18 +20,17 @@ package org.juno.core.application.port.in.webhook.settlement;
 import org.juno.core.application.command.webhook.PaymentMethodAttachedCommand;
 
 /**
- * Inbound port defining the use case for processing payment method attachment notifications.
+ * Input port interface for processing payment method attachment notifications.
  *
- * <p>Handles events triggered when a customer successfully links a payment source (e.g., credit
- * card, e-wallet) to their account or payment intent on the gateway.
+ * <p>Handles events triggered when a customer successfully links a payment source to their account
+ * or payment intent on the gateway.
  */
 public interface PaymentMethodAttachedUseCase {
 
   /**
    * Handles a payment method attached notification.
    *
-   * @param command command containing payment method identifiers, customer details, and provider
-   *     metadata
+   * @param command the payment method attached command payload.
    */
   void handlePaymentMethodAttached(PaymentMethodAttachedCommand command);
 }

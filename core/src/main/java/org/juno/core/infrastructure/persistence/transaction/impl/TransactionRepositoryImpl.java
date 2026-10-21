@@ -34,11 +34,17 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+/** Spring Data JPA implementation of the outbound {@link TransactionRepository} domain port. */
 @Repository
 public class TransactionRepositoryImpl implements TransactionRepository {
 
   private final TransactionJpaRepository transactionJpaRepository;
 
+  /**
+   * Constructs a new {@code TransactionRepositoryImpl} with the given JPA repository dependency.*
+   *
+   * @param transactionJpaRepository the Spring Data JPA repository for transactions
+   */
   public TransactionRepositoryImpl(TransactionJpaRepository transactionJpaRepository) {
     this.transactionJpaRepository = transactionJpaRepository;
   }

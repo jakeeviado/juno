@@ -29,11 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Abstract base use case providing common orchestration logic for receiving, dispatching, and
- * processing incoming payment gateway webhooks.
- *
- * <p>Handles idempotency checks, handler routing via a provider-event key, outcome tracking, and
- * persistence updates.
+ * Abstract base processor providing common orchestration logic for webhook ingestion and execution.
  */
 public abstract class AbstractPaymentWebhookProcessor {
 
@@ -41,12 +37,6 @@ public abstract class AbstractPaymentWebhookProcessor {
   protected final WebhookRepository webhookRepository;
   protected final Map<String, WebhookEventHandler> handlers;
 
-  /**
-   * Constructs a new {@link AbstractPaymentWebhookProcessor}.
-   *
-   * @param webhookRepository repository port for managing webhook persistence
-   * @param handlers map of registered handlers keyed by provider and event type
-   */
   protected AbstractPaymentWebhookProcessor(
       WebhookRepository webhookRepository, Map<String, WebhookEventHandler> handlers) {
     this.webhookRepository = webhookRepository;
@@ -56,12 +46,6 @@ public abstract class AbstractPaymentWebhookProcessor {
   /**
    * Fetches a stored webhook by its unique identifier and dispatches it to the appropriate {@link
    * WebhookEventHandler} based on its provider and event type.
-   *
-   * <p>Updates the webhook status to processed upon success or records failure details if an error
-   * occurs or no matching handler is registered.
-   *
-   * @param webhookId the unique identifier of the webhook to process
-   * @throws EntityNotFoundException if no webhook is found matching the provided ID
    */
   public void processEvent(UUID webhookId) {
     PaymentGatewayWebhook webhook =
@@ -93,14 +77,6 @@ public abstract class AbstractPaymentWebhookProcessor {
     }
   }
 
-  /**
-   * Helper method to check if a webhook with the given provider and event ID has already been
-   * persisted.
-   *
-   * @param provider the payment gateway provider name (e.g., "STRIPE", "PAYMONGO")
-   * @param eventId the provider-native event identifier
-   * @return an {@link Optional} containing the existing webhook if found, or empty otherwise
-   */
   protected Optional<PaymentGatewayWebhook> findExistingWebhook(String provider, String eventId) {
     Optional<PaymentGatewayWebhook> existing =
         webhookRepository.findByProviderAndEventId(provider, eventId);

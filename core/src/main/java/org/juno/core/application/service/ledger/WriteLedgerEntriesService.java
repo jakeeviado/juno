@@ -26,11 +26,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Writes exactly two ledger entries — DEBIT then CREDIT — for every completed transaction. Both
- * writes occur in the same transaction; if either fails the entire operation rolls back.
+ * Application service for writing double-entry ledger records.
  *
- * <p>Callers must supply the pre-computed balance of each wallet immediately before this call, so
- * balance_before/after are accurate.
+ * <p>Writes a DEBIT and CREDIT pair atomically for completed transactions. Requires pre-computed
+ * balances to ensure accurate before and after snapshots.
  */
 @Service
 public class WriteLedgerEntriesService implements WriteLedgerEntriesUseCase {

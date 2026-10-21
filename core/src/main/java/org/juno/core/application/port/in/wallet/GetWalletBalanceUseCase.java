@@ -19,25 +19,21 @@ package org.juno.core.application.port.in.wallet;
 
 import java.util.UUID;
 import org.juno.core.application.result.wallet.WalletBalance;
+import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 
 /**
- * Domain service contract for retrieving the computed balance of a {@link
- * org.juno.core.domain.entity.wallet.Wallet}.
+ * Input port interface for retrieving the computed balance of a wallet.
  *
- * <p>Balance is not stored directly on the wallet — it is derived by aggregating ledger entries.
- * Implementations are responsible for that aggregation.
- *
- * <p>Do not call the use case implementation directly; depend on this interface instead.
+ * <p>Balance is derived dynamically by aggregating ledger entries rather than stored directly.
  */
 public interface GetWalletBalanceUseCase {
 
   /**
-   * Computes and returns the current balance of the wallet identified by the given ID.
+   * Computes and returns the current balance of the specified wallet.
    *
-   * @param walletId the UUID of the wallet whose balance is to be computed
-   * @return a {@link WalletBalance} containing the computed balance and metadata
-   * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for
-   *     the given ID
+   * @param walletId unique wallet identifier.
+   * @return a {@link WalletBalance} containing the computed balance and metadata.
+   * @throws WalletNotFoundException if no wallet exists for the given ID.
    */
   WalletBalance getBalance(UUID walletId);
 }

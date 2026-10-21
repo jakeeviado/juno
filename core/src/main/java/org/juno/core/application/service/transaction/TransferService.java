@@ -24,39 +24,22 @@ import org.juno.core.application.command.transaction.TransferCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
 import org.juno.core.application.port.in.transaction.TransferUseCase;
-import org.juno.core.application.validator.transaction.TransactionValidator;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.event.transaction.PaymentCompletedEvent;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Application Service responsible for executing peer-to-peer wallet transfer operations.
+ * Application service for executing peer-to-peer wallet transfer operations.
  *
- * <p>Implements the {@link TransferUseCase} contract to coordinate the end-to-end atomic transfer
- * of funds between two wallets.
- *
- * <p><b>Execution Workflow:</b>
- *
- * <ol>
- *   <li>Validates transfer preconditions (idempotency, distinct wallets, currency matching, wallet
- *       activity statuses).
- *   <li>Computes real-time ledger balances and verifies source wallet balance sufficiency.
- *   <li>Persists an initial {@link Transaction} in {@link TransactionStatus#PENDING} status.
- *   <li>Executes double-entry bookkeeping via {@link WriteLedgerEntriesUseCase}.
- *   <li>Transitions transaction status to completed, updates record, and emits {@link
- *       PaymentCompletedEvent}.
- * </ol>
- *
- * @see TransferUseCase
- * @see TransferCommand
- * @see WriteLedgerEntriesUseCase
- * @see PaymentEventPublisher
+ * <p>Coordinates validation, balance checks, double-entry ledger execution, transaction completion,
+ * and event publication.
  */
 @Service
 public class TransferService implements TransferUseCase {

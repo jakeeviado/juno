@@ -25,7 +25,7 @@ import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Use case for retrieving the owner's wallet details. */
+/** Application service for retrieving wallet details. */
 @Service
 @Transactional(readOnly = true)
 public class GetWalletService implements GetWalletUseCase {

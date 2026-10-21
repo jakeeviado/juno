@@ -22,23 +22,17 @@ import java.util.UUID;
 import lombok.Builder;
 
 /**
- * Command containing the required details to create double-entry ledger records for a transaction.
+ * Command to record double-entry ledger entries for a transaction.
  *
- * <p>Passed to {@link org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase} to
- * generate balanced debit and credit entries across affected wallet ledgers along with
- * pre-calculated balances.
- *
- * @param transactionId the unique identifier of the transaction associated with these ledger
- *     entries
- * @param sourceWalletId the unique identifier of the source (debit) wallet
- * @param destWalletId the unique identifier of the destination (credit) wallet
- * @param amount the monetary amount being transferred or recorded
- * @param currency the ISO currency code of the transaction amount
- * @param sourceBalance the pre-calculated running balance of the source wallet prior to entry
- *     creation
- * @param destBalance the pre-calculated running balance of the destination wallet prior to entry
- *     creation
+ * @param transactionId associated transaction ID.
+ * @param sourceWalletId debit wallet ID.
+ * @param destWalletId credit wallet ID.
+ * @param amount transfer amount.
+ * @param currency ISO 4217 currency code.
+ * @param sourceBalance pre-transaction balance for the source wallet.
+ * @param destBalance pre-transaction balance for the target wallet.
  */
+// TODO: rename inconsistent source and dest naming
 @Builder
 public record WriteLedgerEntriesCommand(
     UUID transactionId,

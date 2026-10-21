@@ -20,31 +20,30 @@ package org.juno.core.application.port.out.webhook;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
 /**
- * Domain Service Contract for processing individual webhook event types.
+ * Interface for processing individual webhook event types.
  *
- * <p>Each implementation encapsulates the domain rules and state transitions required for a
- * specific notification type received from the payment gateway.
+ * <p>Encapsulates domain rules and state transitions for specific gateway event notifications.
  */
 public interface WebhookEventHandler {
 
   /**
    * Identifies the payment gateway provider supported by this handler.
    *
-   * @return the provider identifier string (e.g., {@code stripe}, {@code paymongo})
+   * @return gateway provider identifier (e.g., {@code stripe}, {@code paymongo}).
    */
   String provider();
 
   /**
-   * Identifies the specific Stripe event type supported by this handler.
+   * Identifies the specific event type supported by this handler.
    *
-   * @return the unique event type string (e.g., {@code payment_intent.succeeded})
+   * @return supported event type string (e.g., {@code payment_intent.succeeded}).
    */
   String eventType();
 
   /**
-   * Executes the business rules for the given webhook event.
+   * Executes business rules for the given webhook event.
    *
-   * @param webhook the persisted webhook record containing the raw event payload
+   * @param webhook persisted webhook record containing the event payload.
    */
   void handle(PaymentGatewayWebhook webhook);
 }

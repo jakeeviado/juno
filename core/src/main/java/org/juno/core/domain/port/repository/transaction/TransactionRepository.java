@@ -23,18 +23,7 @@ import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 
-/**
- * Port interface defining persistence operations for {@link Transaction} entities.
- *
- * <p>This interface follows the hexagonal architecture pattern, decoupling the domain from any
- * specific persistence implementation. Adapters in the infrastructure layer are expected to
- * implement this contract.
- *
- * <p>
- *
- * <p>Idempotency key lookups ({@link #findByIdempotencyKey}) are provided to support safe retry
- * semantics, so callers can detect duplicate submissions before persisting a new transaction.
- */
+/** Outbound domain repository port for {@link Transaction} persistence. */
 public interface TransactionRepository {
 
   /** Persists a new transaction or updates an existing one. */
@@ -46,6 +35,7 @@ public interface TransactionRepository {
   /** Retrieves a transaction by its idempotency key. */
   Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
 
+  /** Finds a transaction by its external gateway reference. */
   Optional<Transaction> findByGatewayReference(String gatewayRef);
 
   /** Retrieves a paginated list of transactions filtered by the specified criteria. */

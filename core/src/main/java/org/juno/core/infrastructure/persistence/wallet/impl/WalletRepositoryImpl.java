@@ -28,18 +28,16 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * JPA-backed implementation of {@link WalletRepository}.
- *
- * <p>Delegates persistence operations to {@link WalletJpaRepository}. All methods participate in
- * the caller's transaction via {@link Propagation#REQUIRED} — meaning they join an existing
- * transaction if one is active (e.g. from the use case layer), or create a new one if called in
- * isolation.
- */
+/** Spring Data JPA implementation of the outbound {@link WalletRepository} domain port. */
 @Repository
 public class WalletRepositoryImpl implements WalletRepository {
   private final WalletJpaRepository walletJpaRepository;
 
+  /**
+   * Constructs a new {@code WalletRepositoryImpl} with the given JPA repository dependency.
+   *
+   * @param walletJpaRepository the Spring Data JPA repository for wallets
+   */
   public WalletRepositoryImpl(WalletJpaRepository walletJpaRepository) {
     this.walletJpaRepository = walletJpaRepository;
   }

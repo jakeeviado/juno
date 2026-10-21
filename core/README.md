@@ -19,8 +19,6 @@ The codebase is organized into five (5) modules.
 | **Events**                  | Kafka-based publisher for post-commit system state transitions.                                                                                                                      |
 | **Reliability & Integrity** | Abstracts payment gateways (Stripe & PayMongo with HMAC-SHA256 webhook verification), handles fee calculations, processes transaction reversals, and enforces system reconciliation. |
 
-See Progression in [Milestones Board](https://gitlab.com/thejuno/juno-core/-/milestones).
-
 ---
 
 ### Use Case Diagram

@@ -28,20 +28,9 @@ import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
  */
 public interface PaymentGatewayClient {
 
-  /**
-   * Creates a payment intent on the external gateway for the given amount.
-   *
-   * @param amount the amount to charge; must be positive
-   * @param currency the ISO 4217 currency code (e.g. {@code "PHP"}, {@code "USD"})
-   * @param source the payment method source token provided by the client
-   */
+  /** Creates a payment intent on the external gateway for the given amount. */
   String createPaymentIntent(BigDecimal amount, String currency, String source);
 
-  /**
-   * Resolves the gateway provider associated with the given payment source.
-   *
-   * @param source payment method source token (e.g., "gcash", "card")
-   * @return the resolved {@link PaymentGatewayProvider}
-   */
+  /** Resolves the gateway provider associated with the given payment source. */
   PaymentGatewayProvider getProvider(String source);
 }

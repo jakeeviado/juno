@@ -34,12 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Application Use Case responsible for receiving and processing Paymongo webhook events.
- *
- * <p>This service implements the {@link PaymongoWebhookUseCase} contract and manages the complete
- * lifecycle of asynchronous webhook notifications received from Paymongo.
- */
+/** Application service responsible for receiving and processing PayMongo webhook events. */
 @Service
 public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
     implements PaymongoWebhookUseCase {
@@ -47,13 +42,6 @@ public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcesso
   private final WebhookRepository webhookRepository;
   private final ApplicationEventPublisher eventPublisher;
 
-  /**
-   * Constructs a new instance of {@link PaymongoWebhookProcessorImpl}.
-   *
-   * @param webhookRepository repository interface for persisting webhook audit logs
-   * @param eventPublisher publisher for emitting internal domain events
-   * @param eventHandlerMap map of registered webhook event handlers keyed by provider:eventType
-   */
   public PaymongoWebhookProcessorImpl(
       WebhookRepository webhookRepository,
       ApplicationEventPublisher eventPublisher,
@@ -87,12 +75,6 @@ public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcesso
     return savedWebhook;
   }
 
-  /**
-   * Asynchronously handles {@link PaymentWebhookReceivedEvent} after the database transaction
-   * commits.
-   *
-   * @param event the internal webhook received event containing the stored webhook ID
-   */
   @Async
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void onPaymentWebhookReceived(PaymentWebhookReceivedEvent event) {
