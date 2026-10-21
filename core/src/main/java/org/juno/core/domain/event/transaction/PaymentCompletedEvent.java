@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,31 +17,26 @@
  */
 package org.juno.core.domain.event.transaction;
 
-import org.juno.core.domain.entity.transaction.Transaction;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import org.juno.core.domain.entity.transaction.Transaction;
 
-/**
- * Kafka message published after a transfer has been successfully completed.
- */
+/** Kafka message published after a transfer has been successfully completed. */
 public record PaymentCompletedEvent(
-	   UUID       transactionId,
-	   UUID       sourceWalletId,
-	   UUID       targetWalletId,
-	   BigDecimal amount,
-	   String     currency,
-	   Instant    occurredAt
-) {
-	public static PaymentCompletedEvent of(Transaction transaction) {
-		return new PaymentCompletedEvent(
-			   transaction.getId(),
-			   transaction.getWalletId(),
-			   transaction.getTargetWalletId(),
-			   transaction.getAmount(),
-			   transaction.getCurrency(),
-			   Instant.now()
-		);
-	}
+    UUID transactionId,
+    UUID sourceWalletId,
+    UUID targetWalletId,
+    BigDecimal amount,
+    String currency,
+    Instant occurredAt) {
+  public static PaymentCompletedEvent of(Transaction transaction) {
+    return new PaymentCompletedEvent(
+        transaction.getId(),
+        transaction.getWalletId(),
+        transaction.getTargetWalletId(),
+        transaction.getAmount(),
+        transaction.getCurrency(),
+        Instant.now());
+  }
 }

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,21 +17,20 @@
  */
 package org.juno.core.domain.port.repository.ledger;
 
-import org.juno.core.domain.entity.ledger.LedgerEntry;
-
 import java.math.BigDecimal;
 import java.util.UUID;
+import org.juno.core.domain.entity.ledger.LedgerEntry;
 
 public interface LedgerRepository {
 
-	/**
-	 * Computes the current balance for a wallet by summing all CREDIT
-	 * entries and subtracting all DEBIT entries from {@code ledger_entries}.
-	 *
-	 * @param walletId the wallet to compute balance for
-	 * @return the net balance, or {@link BigDecimal#ZERO} if no entries exist
-	 */
-	BigDecimal computeBalanceByWalletId(UUID walletId);
+  /**
+   * Computes the current balance for a wallet by summing all CREDIT entries and subtracting all
+   * DEBIT entries from {@code ledger_entries}.
+   *
+   * @param walletId the wallet to compute balance for
+   * @return the net balance, or {@link BigDecimal#ZERO} if no entries exist
+   */
+  BigDecimal computeBalanceByWalletId(UUID walletId);
 
-	LedgerEntry save(LedgerEntry entry);
+  LedgerEntry save(LedgerEntry entry);
 }

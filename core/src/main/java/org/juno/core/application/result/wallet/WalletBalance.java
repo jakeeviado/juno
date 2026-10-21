@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Represents a computed wallet balance derived from ledger entries.
- */
-public record WalletBalance(UUID walletId, BigDecimal balance, String currency, Instant computedAt) {}
+/** Represents a computed wallet balance derived from ledger entries. */
+public record WalletBalance(
+    UUID walletId, BigDecimal balance, String currency, Instant computedAt) {}

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,20 +22,14 @@ import java.util.UUID;
 
 /**
  * Command containing the required parameters to initiate a wallet withdrawal operation.
- * <p>
- * Passed to {@link org.juno.core.application.port.in.transaction.WithdrawUseCase} to register
- * an external fund payout request from a specified wallet.
- * </p>
  *
- * @param walletId       the unique identifier of the source wallet requesting the withdrawal
- * @param amount         the monetary amount to be debited/withdrawn
- * @param currency       the ISO 4217 currency code of the withdrawal amount
+ * <p>Passed to {@link org.juno.core.application.port.in.transaction.WithdrawUseCase} to register an
+ * external fund payout request from a specified wallet.
+ *
+ * @param walletId the unique identifier of the source wallet requesting the withdrawal
+ * @param amount the monetary amount to be debited/withdrawn
+ * @param currency the ISO 4217 currency code of the withdrawal amount
  * @param idempotencyKey a unique client-generated key used to prevent duplicate withdrawal requests
  */
 public record WithdrawCommand(
-        UUID walletId,
-        BigDecimal amount,
-        String currency,
-        String idempotencyKey,
-        String source
-) {}
+    UUID walletId, BigDecimal amount, String currency, String idempotencyKey, String source) {}

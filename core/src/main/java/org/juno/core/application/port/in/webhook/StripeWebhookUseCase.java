@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,10 +17,9 @@
  */
 package org.juno.core.application.port.in.webhook;
 
+import java.util.UUID;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-
-import java.util.UUID;
 
 /**
  * Domain Service Contract for receiving, validating, and asynchronously processing Stripe webhooks.
@@ -29,28 +28,27 @@ import java.util.UUID;
  */
 public interface StripeWebhookUseCase {
 
-    /**
-     * Receives, validates, and persistently ingests an incoming Stripe webhook event idempotently.
-     * <p>
-     * - Constructs and validates the event payload using the signature and secret.<br>
-     * - Checks for duplicate events and persists the raw webhook record to the database.<br>
-     * - Publishes an internal event for asynchronous execution *only after* the transaction commits.
-     * </p>
-     *
-     * @return the persisted {@link PaymentGatewayWebhook} entity
-     * @see <a href="https://stripe.com/docs/api/events/object">Stripe Event Object</a>
-     */
-    PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
+  /**
+   * Receives, validates, and persistently ingests an incoming Stripe webhook event idempotently.
+   *
+   * <p>- Constructs and validates the event payload using the signature and secret.<br>
+   * - Checks for duplicate events and persists the raw webhook record to the database.<br>
+   * - Publishes an internal event for asynchronous execution *only after* the transaction commits.
+   *
+   * @return the persisted {@link PaymentGatewayWebhook} entity
+   * @see <a href="https://stripe.com/docs/api/events/object">Stripe Event Object</a>
+   */
+  PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
 
-    /**
-     * Processes a stored webhook event asynchronously by its unique identifier in a separate transaction.
-     * <p>
-     * - Fetches the persisted webhook entity from the database.<br>
-     * - Dispatches the event to the appropriate registered handler based on the event type.<br>
-     * - Marks the webhook as successfully processed or records failure reasons securely.
-     * </p>
-     *
-     * @param webhookId the unique identifier of the webhook to process
-     */
-    void processEvent(UUID webhookId);
+  /**
+   * Processes a stored webhook event asynchronously by its unique identifier in a separate
+   * transaction.
+   *
+   * <p>- Fetches the persisted webhook entity from the database.<br>
+   * - Dispatches the event to the appropriate registered handler based on the event type.<br>
+   * - Marks the webhook as successfully processed or records failure reasons securely.
+   *
+   * @param webhookId the unique identifier of the webhook to process
+   */
+  void processEvent(UUID webhookId);
 }

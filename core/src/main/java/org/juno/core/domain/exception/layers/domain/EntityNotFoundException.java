@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,7 +20,7 @@ package org.juno.core.domain.exception.layers.domain;
 import org.juno.core.domain.enums.http.ErrorCode;
 
 public class EntityNotFoundException extends DomainException {
-    public EntityNotFoundException() {
-        super(ErrorCode.ENTITY_NOT_FOUND);
-    }
+  public EntityNotFoundException() {
+    super(ErrorCode.ENTITY_NOT_FOUND);
+  }
 }

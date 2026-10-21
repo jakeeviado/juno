@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,27 +17,27 @@
  */
 package org.juno.core.application.command.fee;
 
+import java.math.BigDecimal;
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionType;
-import java.math.BigDecimal;
 
 /**
  * Context payload containing attributes required to evaluate and calculate transaction fees.
- * <p>
- * Passed to application services to resolve fee rules based on the active payment gateway,
+ *
+ * <p>Passed to application services to resolve fee rules based on the active payment gateway,
  * payment method, transaction classification, and financial parameters.
- * </p>
  *
  * @param gateway the target {@link PaymentGatewayProvider} handling the transaction
- * @param paymentMethod the specific payment source token or channel (e.g. {@code "gcash"}, {@code "card"})
- * @param transactionType the classification of the transaction (e.g. {@link TransactionType#DEPOSIT})
+ * @param paymentMethod the specific payment source token or channel (e.g. {@code "gcash"}, {@code
+ *     "card"})
+ * @param transactionType the classification of the transaction (e.g. {@link
+ *     TransactionType#DEPOSIT})
  * @param amount the principal transaction amount
  * @param currency the ISO 4217 3-letter currency code (e.g. {@code "PHP"}, {@code "USD"})
  */
 public record FeeCalculationContext(
-        PaymentGatewayProvider gateway,
-        String paymentMethod,
-        TransactionType transactionType,
-        BigDecimal amount,
-        String currency
-) {}
+    PaymentGatewayProvider gateway,
+    String paymentMethod,
+    TransactionType transactionType,
+    BigDecimal amount,
+    String currency) {}

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,15 +18,14 @@
 package org.juno.core.domain.entity.wallet;
 
 import jakarta.persistence.*;
+import java.util.Date;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletStatus;
 import org.juno.core.domain.enums.wallet.WalletType;
-
-import java.util.Date;
-import java.util.UUID;
 
 /**
  * Represents a financial wallet owned by a user or entity.
@@ -39,29 +38,26 @@ import java.util.UUID;
 @Setter
 @Table(name = "wallets")
 public class Wallet {
-	@Id
-	@GeneratedValue
-	@UuidGenerator
-	private UUID id;
+  @Id @GeneratedValue @UuidGenerator private UUID id;
 
-	@Column(nullable = false)
-	private UUID ownerId;
+  @Column(nullable = false)
+  private UUID ownerId;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private WalletType type;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private WalletType type;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private Currency currency;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private Currency currency;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private WalletStatus status;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private WalletStatus status;
 
-	private Date createdAt;
+  private Date createdAt;
 
-	private Date updatedAt;
+  private Date updatedAt;
 
-	private Date deletedAt;
+  private Date deletedAt;
 }

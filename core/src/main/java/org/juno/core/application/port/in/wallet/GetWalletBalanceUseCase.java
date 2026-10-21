@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,27 +18,26 @@
 package org.juno.core.application.port.in.wallet;
 
 import java.util.UUID;
-
 import org.juno.core.application.result.wallet.WalletBalance;
 
 /**
- * Domain service contract for retrieving the computed balance of a {@link org.juno.core.domain.entity.wallet.Wallet}.
- * <p>
- * Balance is not stored directly on the wallet — it is derived by aggregating
- * ledger entries. Implementations are responsible for that aggregation.
- * </p>
- * <p>
- * Do not call the use case implementation directly; depend on this interface instead.
- * </p>
- * */
+ * Domain service contract for retrieving the computed balance of a {@link
+ * org.juno.core.domain.entity.wallet.Wallet}.
+ *
+ * <p>Balance is not stored directly on the wallet — it is derived by aggregating ledger entries.
+ * Implementations are responsible for that aggregation.
+ *
+ * <p>Do not call the use case implementation directly; depend on this interface instead.
+ */
 public interface GetWalletBalanceUseCase {
 
-	/**
-	 * Computes and returns the current balance of the wallet identified by the given ID.
-	 *
-	 * @param walletId the UUID of the wallet whose balance is to be computed
-	 * @return a {@link WalletBalance} containing the computed balance and metadata
-	 * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for the given ID
-	 */
-	WalletBalance getBalance(UUID walletId);
+  /**
+   * Computes and returns the current balance of the wallet identified by the given ID.
+   *
+   * @param walletId the UUID of the wallet whose balance is to be computed
+   * @return a {@link WalletBalance} containing the computed balance and metadata
+   * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for
+   *     the given ID
+   */
+  WalletBalance getBalance(UUID walletId);
 }

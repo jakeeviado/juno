@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -26,8 +26,4 @@ package org.juno.core.application.command.webhook;
  * @param cardLast4 the last four digits of the card
  */
 public record PaymentMethodAttachedCommand(
-        String paymentMethodId,
-        String customerId,
-        String cardBrand,
-        String cardLast4
-) {}
+    String paymentMethodId, String customerId, String cardBrand, String cardLast4) {}

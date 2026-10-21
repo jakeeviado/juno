@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,8 +20,7 @@ package org.juno.core.application.command.webhook;
 /**
  * Command carrying payment failure details parsed from a payment gateway webhook.
  *
- * @param gatewayReference the unique gateway identifier (e.g., Payment Intent ID) for the failed transaction
+ * @param gatewayReference the unique gateway identifier (e.g., Payment Intent ID) for the failed
+ *     transaction
  */
-public record PaymentFailureCommand(
-        String gatewayReference
-) {}
+public record PaymentFailureCommand(String gatewayReference) {}

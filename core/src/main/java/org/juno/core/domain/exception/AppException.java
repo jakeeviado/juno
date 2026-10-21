@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,14 +21,15 @@ import lombok.Getter;
 import org.juno.core.domain.enums.http.ErrorCode;
 
 /**
- * Base class for all application-defined exceptions across the domain, application, and infrastructure layers.
+ * Base class for all application-defined exceptions across the domain, application, and
+ * infrastructure layers.
  */
 @Getter
 public abstract class AppException extends RuntimeException {
-    private final ErrorCode code;
+  private final ErrorCode code;
 
-    protected AppException(ErrorCode code) {
-        super(code.getDefaultMessage());
-        this.code = code;
-    }
+  protected AppException(ErrorCode code) {
+    super(code.getDefaultMessage());
+    this.code = code;
+  }
 }

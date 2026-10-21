@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -33,51 +33,52 @@ import tools.jackson.databind.ObjectMapper;
 @RequestMapping("/api/v1/webhooks/paymongo")
 public class PaymongoWebhookController {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymongoWebhookController.class);
+  private static final Logger log = LoggerFactory.getLogger(PaymongoWebhookController.class);
 
-    private final PaymongoWebhookUseCase paymongoWebhookUseCase;
-    private final PaymongoSignatureVerifier signatureVerifier;
-    private final ObjectMapper objectMapper;
-    private final String secret;
+  private final PaymongoWebhookUseCase paymongoWebhookUseCase;
+  private final PaymongoSignatureVerifier signatureVerifier;
+  private final ObjectMapper objectMapper;
+  private final String secret;
 
-    public PaymongoWebhookController(
-            PaymongoWebhookUseCase paymongoWebhookUseCase,
-            PaymongoSignatureVerifier signatureVerifier,
-            ObjectMapper objectMapper,
-            @Value("${paymongo.webhook-secret}") String secret)
-    {
-        this.paymongoWebhookUseCase = paymongoWebhookUseCase;
-        this.signatureVerifier = signatureVerifier;
-        this.objectMapper = objectMapper;
-        this.secret = secret;
+  public PaymongoWebhookController(
+      PaymongoWebhookUseCase paymongoWebhookUseCase,
+      PaymongoSignatureVerifier signatureVerifier,
+      ObjectMapper objectMapper,
+      @Value("${paymongo.webhook-secret}") String secret) {
+    this.paymongoWebhookUseCase = paymongoWebhookUseCase;
+    this.signatureVerifier = signatureVerifier;
+    this.objectMapper = objectMapper;
+    this.secret = secret;
+  }
+
+  /** Handles incoming webhook HTTP POST requests from Paymongo. */
+  @PostMapping
+  public ResponseEntity<Void> handleWebhook(
+      @RequestBody String payload, @RequestHeader("Paymongo-Signature") String signatureHeader) {
+    log.info("Received incoming Paymongo webhook HTTP request");
+
+    if (signatureHeader == null
+        || signatureHeader.isBlank()
+        || !signatureVerifier.isValidSignature(payload, signatureHeader, secret)) {
+      throw new WebhookSignatureException();
     }
 
-    /**
-     * Handles incoming webhook HTTP POST requests from Paymongo.
-     */
-    @PostMapping
-    public ResponseEntity<Void> handleWebhook(@RequestBody String payload, @RequestHeader("Paymongo-Signature") String signatureHeader) {
-        log.info("Received incoming Paymongo webhook HTTP request");
+    try {
+      PaymongoEventPayload eventPayload =
+          objectMapper.readValue(payload, PaymongoEventPayload.class);
 
-        if (signatureHeader == null || signatureHeader.isBlank() || !signatureVerifier.isValidSignature(payload, signatureHeader, secret)) {
-            throw new WebhookSignatureException();
-        }
+      IngestWebhookCommand command =
+          new IngestWebhookCommand(
+              "PAYMONGO",
+              eventPayload.data().id(),
+              eventPayload.data().attributes().type(),
+              payload);
 
-        try {
-            PaymongoEventPayload eventPayload = objectMapper.readValue(payload, PaymongoEventPayload.class);
-
-            IngestWebhookCommand command = new IngestWebhookCommand(
-                    "PAYMONGO",
-                    eventPayload.data().id(),
-                    eventPayload.data().attributes().type(),
-                    payload
-            );
-
-            paymongoWebhookUseCase.receiveEvent(command);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            log.error("Failed to parse Paymongo payload", e);
-            throw new WebhookSignatureException(e);
-        }
+      paymongoWebhookUseCase.receiveEvent(command);
+      return ResponseEntity.ok().build();
+    } catch (Exception e) {
+      log.error("Failed to parse Paymongo payload", e);
+      throw new WebhookSignatureException(e);
     }
+  }
 }

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,32 +17,28 @@
  */
 package org.juno.core.domain.port.repository.wallet;
 
+import java.util.Optional;
+import java.util.UUID;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.Currency;
 import org.juno.core.domain.enums.wallet.WalletType;
 
-import java.util.Optional;
-import java.util.UUID;
-
 /**
  * Port interface defining persistence operations for {@link Wallet}
- * <p>
- * The domain and application layers depend only on this port interface.
- * Implementations are provided inside the infrastructure layer.
- * </p>
+ *
+ * <p>The domain and application layers depend only on this port interface. Implementations are
+ * provided inside the infrastructure layer.
  */
 public interface WalletRepository {
 
-	/**
-	 * Persists a new wallet or updates an existing one.
-	 */
-	Wallet save(Wallet wallet);
+  /** Persists a new wallet or updates an existing one. */
+  Wallet save(Wallet wallet);
 
-	/**
-	 * Checks whether a wallet already exists for the given owner, type, and currency combination.
-	 * Used to enforce the no-duplicate-wallet business rule.
-	 */
-	boolean existsByOwnerIdAndTypeAndCurrency(UUID ownerId, WalletType type, Currency currency);
+  /**
+   * Checks whether a wallet already exists for the given owner, type, and currency combination.
+   * Used to enforce the no-duplicate-wallet business rule.
+   */
+  boolean existsByOwnerIdAndTypeAndCurrency(UUID ownerId, WalletType type, Currency currency);
 
-	Optional<Wallet> findById(UUID id);
+  Optional<Wallet> findById(UUID id);
 }

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,33 +17,34 @@
  */
 package org.juno.core.application.command.ledger;
 
-import lombok.Builder;
-
 import java.math.BigDecimal;
 import java.util.UUID;
+import lombok.Builder;
 
 /**
  * Command containing the required details to create double-entry ledger records for a transaction.
- * <p>
- * Passed to {@link org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase} to generate
- * balanced debit and credit entries across affected wallet ledgers along with pre-calculated balances.
- * </p>
  *
- * @param transactionId     the unique identifier of the transaction associated with these ledger entries
- * @param sourceWalletId    the unique identifier of the source (debit) wallet
- * @param destWalletId      the unique identifier of the destination (credit) wallet
- * @param amount            the monetary amount being transferred or recorded
- * @param currency          the ISO currency code of the transaction amount
- * @param sourceBalance     the pre-calculated running balance of the source wallet prior to entry creation
- * @param destBalance       the pre-calculated running balance of the destination wallet prior to entry creation
+ * <p>Passed to {@link org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase} to
+ * generate balanced debit and credit entries across affected wallet ledgers along with
+ * pre-calculated balances.
+ *
+ * @param transactionId the unique identifier of the transaction associated with these ledger
+ *     entries
+ * @param sourceWalletId the unique identifier of the source (debit) wallet
+ * @param destWalletId the unique identifier of the destination (credit) wallet
+ * @param amount the monetary amount being transferred or recorded
+ * @param currency the ISO currency code of the transaction amount
+ * @param sourceBalance the pre-calculated running balance of the source wallet prior to entry
+ *     creation
+ * @param destBalance the pre-calculated running balance of the destination wallet prior to entry
+ *     creation
  */
 @Builder
 public record WriteLedgerEntriesCommand(
-	   UUID       transactionId,
-	   UUID       sourceWalletId,
-	   UUID       destWalletId,
-	   BigDecimal amount,
-	   String     currency,
-	   BigDecimal sourceBalance,
-	   BigDecimal destBalance
-) {}
+    UUID transactionId,
+    UUID sourceWalletId,
+    UUID destWalletId,
+    BigDecimal amount,
+    String currency,
+    BigDecimal sourceBalance,
+    BigDecimal destBalance) {}

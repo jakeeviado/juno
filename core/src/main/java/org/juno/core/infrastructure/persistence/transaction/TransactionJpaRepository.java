@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,16 +17,16 @@
  */
 package org.juno.core.infrastructure.persistence.transaction;
 
+import java.util.Optional;
+import java.util.UUID;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.Optional;
-import java.util.UUID;
+public interface TransactionJpaRepository
+    extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
 
-public interface TransactionJpaRepository extends JpaRepository<Transaction, UUID>, JpaSpecificationExecutor<Transaction> {
+  Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
 
-    Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
-
-    Optional<Transaction> findByGatewayReference(String gatewayRef);
+  Optional<Transaction> findByGatewayReference(String gatewayRef);
 }

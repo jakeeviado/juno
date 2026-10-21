@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,10 +22,10 @@ import org.juno.core.domain.exception.layers.infrastructure.InfrastructureExcept
 
 public class UnsupportedPaymentSourceException extends InfrastructureException {
 
-    private final String source;
+  private final String source;
 
-    public UnsupportedPaymentSourceException(String source) {
-        super(ErrorCode.UNSUPPORTED_PAYMENT_SOURCE);
-        this.source = source;
-    }
+  public UnsupportedPaymentSourceException(String source) {
+    super(ErrorCode.UNSUPPORTED_PAYMENT_SOURCE);
+    this.source = source;
+  }
 }

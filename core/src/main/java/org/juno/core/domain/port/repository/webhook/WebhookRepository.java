@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,15 +17,14 @@
  */
 package org.juno.core.domain.port.repository.webhook;
 
-import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
-
 import java.util.Optional;
 import java.util.UUID;
+import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
 public interface WebhookRepository {
-    PaymentGatewayWebhook save(PaymentGatewayWebhook paymentGatewayWebhook);
+  PaymentGatewayWebhook save(PaymentGatewayWebhook paymentGatewayWebhook);
 
-    Optional<PaymentGatewayWebhook> findById(UUID id);
+  Optional<PaymentGatewayWebhook> findById(UUID id);
 
-    Optional<PaymentGatewayWebhook> findByProviderAndEventId(String provider, String id);
+  Optional<PaymentGatewayWebhook> findByProviderAndEventId(String provider, String id);
 }

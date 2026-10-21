@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,17 +21,17 @@ import org.juno.core.application.command.webhook.PaymentSuccessCommand;
 
 /**
  * Inbound port defining the use case for handling successful payment settlement notifications.
- * <p>
- * Executes post-payment settlement workflows, such as finalizing pending deposits,
- * updating transaction statuses to {@code COMPLETED}, and creating corresponding double-entry ledger records.
- * </p>
+ *
+ * <p>Executes post-payment settlement workflows, such as finalizing pending deposits, updating
+ * transaction statuses to {@code COMPLETED}, and creating corresponding double-entry ledger
+ * records.
  */
 public interface PaymentSuccessUseCase {
 
-    /**
-     * Handles a successful payment webhook notification.
-     *
-     * @param command command containing the successful payment transaction details and metadata
-     */
-    void handleSuccessfulPayment(PaymentSuccessCommand command);
+  /**
+   * Handles a successful payment webhook notification.
+   *
+   * @param command command containing the successful payment transaction details and metadata
+   */
+  void handleSuccessfulPayment(PaymentSuccessCommand command);
 }

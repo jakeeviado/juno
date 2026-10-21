@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,27 +17,25 @@
  */
 package org.juno.core.application.port.in.webhook;
 
+import java.util.UUID;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
-import java.util.UUID;
-
-/**
- * Domain Service Contract for receiving and processing Paymongo webhook notifications.
- */
+/** Domain Service Contract for receiving and processing Paymongo webhook notifications. */
 public interface PaymongoWebhookUseCase {
 
-    /**
-     * Receives, validates signature, and persists an incoming Paymongo webhook event payload.
-     *
-     * @return the existing {@link PaymentGatewayWebhook} if already recorded, or the newly persisted entity
-     */
-    PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
+  /**
+   * Receives, validates signature, and persists an incoming Paymongo webhook event payload.
+   *
+   * @return the existing {@link PaymentGatewayWebhook} if already recorded, or the newly persisted
+   *     entity
+   */
+  PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command);
 
-    /**
-     * Asynchronously executes the event-handler pipeline for a persisted Paymongo webhook.
-     *
-     * @param webhookId the unique identifier of the webhook entity to process
-     */
-    void processEvent(UUID webhookId);
+  /**
+   * Asynchronously executes the event-handler pipeline for a persisted Paymongo webhook.
+   *
+   * @param webhookId the unique identifier of the webhook entity to process
+   */
+  void processEvent(UUID webhookId);
 }

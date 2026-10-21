@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -25,13 +25,13 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientConfig {
 
-    @Bean
-    public RestClient paymongoRestClient(@Value("${paymongo.base-url}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
-    }
+  @Bean
+  public RestClient paymongoRestClient(@Value("${paymongo.base-url}") String baseUrl) {
+    return RestClient.builder().baseUrl(baseUrl).build();
+  }
 
-    @Bean
-    public RestClient stripeRestClient(@Value("${stripe.base-url}") String baseUrl) {
-        return RestClient.builder().baseUrl(baseUrl).build();
-    }
+  @Bean
+  public RestClient stripeRestClient(@Value("${stripe.base-url}") String baseUrl) {
+    return RestClient.builder().baseUrl(baseUrl).build();
+  }
 }

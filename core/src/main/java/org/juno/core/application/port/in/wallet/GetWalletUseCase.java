@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,28 +17,26 @@
  */
 package org.juno.core.application.port.in.wallet;
 
-import org.juno.core.domain.entity.wallet.Wallet;
-
 import java.util.UUID;
+import org.juno.core.domain.entity.wallet.Wallet;
 
 /**
  * Domain service contract for retrieving the details of a {@link Wallet}.
- * <p>
- * This interface defines the boundary between the web layer and the application layer
- * for wallet detail lookups.
- * </p>
- * <p>
- * Do not call the use case implementation directly; depend on this interface instead.
- * </p>
- * */
+ *
+ * <p>This interface defines the boundary between the web layer and the application layer for wallet
+ * detail lookups.
+ *
+ * <p>Do not call the use case implementation directly; depend on this interface instead.
+ */
 public interface GetWalletUseCase {
 
-	/**
-	 * Retrieves the wallet identified by the given ID.
-	 *
-	 * @param walletId the UUID of the wallet to retrieve
-	 * @return the {@link Wallet} matching the given ID
-	 * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for the given ID
-	 */
-	Wallet getDetails(UUID walletId);
+  /**
+   * Retrieves the wallet identified by the given ID.
+   *
+   * @param walletId the UUID of the wallet to retrieve
+   * @return the {@link Wallet} matching the given ID
+   * @throws org.juno.core.domain.exception.wallet.WalletNotFoundException if no wallet exists for
+   *     the given ID
+   */
+  Wallet getDetails(UUID walletId);
 }

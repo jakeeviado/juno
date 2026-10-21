@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,18 +19,19 @@ package org.juno.core.domain.enums.wallet;
 
 /**
  * Defines the type of {@link org.juno.core.domain.entity.wallet.Wallet}.
+ *
  * <p>
+ *
  * <ul>
- *   <li>{@code PERSONAL} - standard individual user wallet</li>
- *   <li>{@code BUSINESS} - wallet tied to a business or merchant account</li>
- *   <li>{@code ESCROW}   - holds funds in trust until a condition is met</li>
- *   <li>{@code FLOAT}    - internal operational wallet used for platform liquidity</li>
+ *   <li>{@code PERSONAL} - standard individual user wallet
+ *   <li>{@code BUSINESS} - wallet tied to a business or merchant account
+ *   <li>{@code ESCROW} - holds funds in trust until a condition is met
+ *   <li>{@code FLOAT} - internal operational wallet used for platform liquidity
  * </ul>
- * </p>
  */
 public enum WalletType {
-	PERSONAL,
-	BUSINESS,
-	ESCROW,
-	FLOAT
+  PERSONAL,
+  BUSINESS,
+  ESCROW,
+  FLOAT
 }
