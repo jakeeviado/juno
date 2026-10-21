@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,33 +17,32 @@
  */
 package org.juno.core.infrastructure.persistence.ledger.impl;
 
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.UUID;
 import org.juno.core.domain.entity.ledger.LedgerEntry;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.infrastructure.persistence.ledger.LedgerJpaRepository;
-
-import java.math.BigDecimal;
-import java.util.UUID;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class LedgerRepositoryImpl implements LedgerRepository {
 
-	private final LedgerJpaRepository ledgerJpaRepository;
+  private final LedgerJpaRepository ledgerJpaRepository;
 
-	public LedgerRepositoryImpl(LedgerJpaRepository ledgerJpaRepository) {
-		this.ledgerJpaRepository = ledgerJpaRepository;
-	}
+  public LedgerRepositoryImpl(LedgerJpaRepository ledgerJpaRepository) {
+    this.ledgerJpaRepository = ledgerJpaRepository;
+  }
 
-	@Transactional(readOnly = true, propagation = Propagation.REQUIRED)
-	@Override
-	public BigDecimal computeBalanceByWalletId(UUID walletId) {
-		return ledgerJpaRepository.computeBalanceByWalletId(walletId);
-	}
+  @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
+  @Override
+  public BigDecimal computeBalanceByWalletId(UUID walletId) {
+    return ledgerJpaRepository.computeBalanceByWalletId(walletId);
+  }
 
-	@Override
-	public LedgerEntry save(LedgerEntry entry) {
-		return ledgerJpaRepository.save(entry);
-	}
+  @Override
+  public LedgerEntry save(LedgerEntry entry) {
+    return ledgerJpaRepository.save(entry);
+  }
 }

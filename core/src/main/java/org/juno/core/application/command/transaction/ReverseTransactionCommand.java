@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,10 +21,9 @@ import java.util.UUID;
 
 /**
  * Command carrying the required payload to initiate a transaction reversal.
- * <p>
- * Passed to {@link org.juno.core.application.port.in.transaction.ReverseTransactionUseCase}
- * to uniquely identify and reverse a previously completed transaction.
- * </p>
+ *
+ * <p>Passed to {@link org.juno.core.application.port.in.transaction.ReverseTransactionUseCase} to
+ * uniquely identify and reverse a previously completed transaction.
  *
  * @param transactionId the unique identifier of the target transaction to be reversed
  */

@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,14 +22,10 @@ import java.util.UUID;
 /**
  * Command representing a payment refund notification to be processed by settlement logic.
  *
- * @param floatWalletId    the unique identifier of the payment gateway's float/clearing wallet
+ * @param floatWalletId the unique identifier of the payment gateway's float/clearing wallet
  * @param gatewayReference the provider-specific payment intent or charge reference identifier
- * @param refundedAmount   the cumulative amount refunded for the transaction
- * @param totalAmount      the total original amount of the transaction
+ * @param refundedAmount the cumulative amount refunded for the transaction
+ * @param totalAmount the total original amount of the transaction
  */
 public record RefundCommand(
-        UUID floatWalletId,
-        String gatewayReference,
-        Long refundedAmount,
-        Long totalAmount
-) {}
+    UUID floatWalletId, String gatewayReference, Long refundedAmount, Long totalAmount) {}

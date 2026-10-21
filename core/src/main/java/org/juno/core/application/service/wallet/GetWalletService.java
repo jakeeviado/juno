@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,30 +17,27 @@
  */
 package org.juno.core.application.service.wallet;
 
+import java.util.UUID;
+import org.juno.core.application.port.in.wallet.GetWalletUseCase;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
-import org.juno.core.application.port.in.wallet.GetWalletUseCase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
-/**
- * Use case for retrieving the owner's wallet details.
- */
+/** Use case for retrieving the owner's wallet details. */
 @Service
 @Transactional(readOnly = true)
 public class GetWalletService implements GetWalletUseCase {
 
-	private final WalletRepository walletRepository;
+  private final WalletRepository walletRepository;
 
-	public GetWalletService(WalletRepository walletRepository) {
-		this.walletRepository = walletRepository;
-	}
+  public GetWalletService(WalletRepository walletRepository) {
+    this.walletRepository = walletRepository;
+  }
 
-	@Override
-	public Wallet getDetails(UUID walletId) {
-		return walletRepository.findById(walletId).orElseThrow(WalletNotFoundException::new);
-	}
+  @Override
+  public Wallet getDetails(UUID walletId) {
+    return walletRepository.findById(walletId).orElseThrow(WalletNotFoundException::new);
+  }
 }

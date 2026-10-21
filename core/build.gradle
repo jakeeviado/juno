@@ -12,6 +12,7 @@ description = 'juno'
 spotless {
     java {
         licenseHeaderFile('AGPL-HEADER.txt')
+        googleJavaFormat('1.28.0')
         target 'src/**/*.java'
     }
 }

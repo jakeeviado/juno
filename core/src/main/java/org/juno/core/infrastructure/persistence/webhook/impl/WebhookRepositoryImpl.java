@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,33 +17,34 @@
  */
 package org.juno.core.infrastructure.persistence.webhook.impl;
 
+import java.util.Optional;
+import java.util.UUID;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.domain.port.repository.webhook.WebhookRepository;
 import org.juno.core.infrastructure.persistence.webhook.WebhookJpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
-import java.util.UUID;
-
 @Repository
 public class WebhookRepositoryImpl implements WebhookRepository {
 
-    private final WebhookJpaRepository webhookJpaRepository;
+  private final WebhookJpaRepository webhookJpaRepository;
 
-    public WebhookRepositoryImpl(WebhookJpaRepository webhookJpaRepository) {
-        this.webhookJpaRepository = webhookJpaRepository;
-    }
+  public WebhookRepositoryImpl(WebhookJpaRepository webhookJpaRepository) {
+    this.webhookJpaRepository = webhookJpaRepository;
+  }
 
-    @Override
-    public PaymentGatewayWebhook save(PaymentGatewayWebhook paymentGatewayWebhook) { return webhookJpaRepository.save(paymentGatewayWebhook); }
+  @Override
+  public PaymentGatewayWebhook save(PaymentGatewayWebhook paymentGatewayWebhook) {
+    return webhookJpaRepository.save(paymentGatewayWebhook);
+  }
 
-    @Override
-    public Optional<PaymentGatewayWebhook> findById(UUID id) {
-        return webhookJpaRepository.findById(id);
-    }
+  @Override
+  public Optional<PaymentGatewayWebhook> findById(UUID id) {
+    return webhookJpaRepository.findById(id);
+  }
 
-    @Override
-    public Optional<PaymentGatewayWebhook> findByProviderAndEventId(String provider, String eventId) {
-        return webhookJpaRepository.findByProviderAndEventId(provider, eventId);
-    }
+  @Override
+  public Optional<PaymentGatewayWebhook> findByProviderAndEventId(String provider, String eventId) {
+    return webhookJpaRepository.findByProviderAndEventId(provider, eventId);
+  }
 }

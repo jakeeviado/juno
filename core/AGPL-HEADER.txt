@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) $YEAR Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify

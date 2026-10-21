@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ import org.juno.core.domain.enums.http.ErrorCode;
 import org.juno.core.domain.exception.layers.domain.DomainException;
 
 public class TransactionNotCompletedException extends DomainException {
-    public TransactionNotCompletedException() {
-        super(ErrorCode.TRANSACTION_NOT_COMPLETED);
-    }
+  public TransactionNotCompletedException() {
+    super(ErrorCode.TRANSACTION_NOT_COMPLETED);
+  }
 }

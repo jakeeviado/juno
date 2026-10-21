@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,29 +17,27 @@
  */
 package org.juno.core.application.port.in.fee;
 
-import org.juno.core.application.command.fee.FeeCalculationContext;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import org.juno.core.application.command.fee.FeeCalculationContext;
 
 /**
  * Input port interface for transaction fee calculation.
- * <p>
- * Serves as the primary entry point boundary for evaluating fee rules based on
- * external payment gateway configurations, transaction types, and monetary amounts.
- * </p>
+ *
+ * <p>Serves as the primary entry point boundary for evaluating fee rules based on external payment
+ * gateway configurations, transaction types, and monetary amounts.
  */
 public interface FeeCalculationUseCase {
 
-    /**
-     * Calculates the transaction fee for a given gateway and transaction type.
-     * <p>
-     * Looks up the specific rule matching the gateway name (case-insensitive) and transaction type.
-     * If no specific rule is found, falls back to the default rule. If no rule or default exists,
-     * returns {@link BigDecimal#ZERO}.
-     * </p>
-     *
-     * @return the calculated fee amount rounded to 2 decimal places using {@link RoundingMode#HALF_UP}
-     */
-    BigDecimal calculateFee(FeeCalculationContext context);
+  /**
+   * Calculates the transaction fee for a given gateway and transaction type.
+   *
+   * <p>Looks up the specific rule matching the gateway name (case-insensitive) and transaction
+   * type. If no specific rule is found, falls back to the default rule. If no rule or default
+   * exists, returns {@link BigDecimal#ZERO}.
+   *
+   * @return the calculated fee amount rounded to 2 decimal places using {@link
+   *     RoundingMode#HALF_UP}
+   */
+  BigDecimal calculateFee(FeeCalculationContext context);
 }

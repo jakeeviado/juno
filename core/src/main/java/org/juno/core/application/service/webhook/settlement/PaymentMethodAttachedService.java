@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -23,31 +23,31 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Application Use Case responsible for processing payment method attachment notifications.
- */
+/** Application Use Case responsible for processing payment method attachment notifications. */
 @Service
 public class PaymentMethodAttachedService implements PaymentMethodAttachedUseCase {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentMethodAttachedService.class);
+  private static final Logger log = LoggerFactory.getLogger(PaymentMethodAttachedService.class);
 
-    /**
-     * Executes the payment method attachment workflow.
-     *
-     * @param command the command containing details of the attached payment method
-     */
-    public void handlePaymentMethodAttached(PaymentMethodAttachedCommand command) {
-        // TODO: implement payment_method.attached business logic
-        log.info("Processing payment method attachment for paymentMethodId: {}, customerId: {}, brand: {}, last4: {}",
-                command.paymentMethodId(),
-                command.customerId(),
-                command.cardBrand(),
-                command.cardLast4());
+  /**
+   * Executes the payment method attachment workflow.
+   *
+   * @param command the command containing details of the attached payment method
+   */
+  public void handlePaymentMethodAttached(PaymentMethodAttachedCommand command) {
+    // TODO: implement payment_method.attached business logic
+    log.info(
+        "Processing payment method attachment for paymentMethodId: {}, customerId: {}, brand: {}, last4: {}",
+        command.paymentMethodId(),
+        command.customerId(),
+        command.cardBrand(),
+        command.cardLast4());
 
-        log.warn("PaymentMethod {} attached to customer {} (brand={}, last4={}) - not yet linked to a Juno wallet owner",
-                command.paymentMethodId(),
-                command.customerId(),
-                command.cardBrand(),
-                command.cardLast4());
-    }
+    log.warn(
+        "PaymentMethod {} attached to customer {} (brand={}, last4={}) - not yet linked to a Juno wallet owner",
+        command.paymentMethodId(),
+        command.customerId(),
+        command.cardBrand(),
+        command.cardLast4());
+  }
 }

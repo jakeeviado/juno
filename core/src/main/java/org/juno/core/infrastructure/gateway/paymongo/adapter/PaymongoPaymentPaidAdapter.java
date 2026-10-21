@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -20,6 +20,7 @@ package org.juno.core.infrastructure.gateway.paymongo.adapter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.UUID;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
 import org.juno.core.application.port.in.webhook.settlement.PaymentSuccessUseCase;
 import org.juno.core.application.port.out.webhook.WebhookEventHandler;
@@ -30,74 +31,66 @@ import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
-import java.util.UUID;
-
-/**
- * Paymongo adapter responsible for handling successful payment paid webhook events.
- */
+/** Paymongo adapter responsible for handling successful payment paid webhook events. */
 public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymongoPaymentPaidAdapter.class);
-    private final ObjectMapper objectMapper;
-    private final PaymentSuccessUseCase paymentSuccessUseCase;
-    private final UUID paymongoFloatWalletId;
-    private final UUID feeWalletId;
+  private static final Logger log = LoggerFactory.getLogger(PaymongoPaymentPaidAdapter.class);
+  private final ObjectMapper objectMapper;
+  private final PaymentSuccessUseCase paymentSuccessUseCase;
+  private final UUID paymongoFloatWalletId;
+  private final UUID feeWalletId;
 
-    /**
-     * Constructs a new {@link PaymongoPaymentPaidAdapter}.
-     *
-     * @param objectMapper objectMapper instance for JSON deserialization
-     * @param paymentSuccessUseCase use case for executing payment settlement logic
-     * @param paymongoFloatWalletId UUID of Paymongo's designated float/clearing wallet
-     * @param feeWalletId UUID of the platform's designated fee collection wallet
-     */
-    public PaymongoPaymentPaidAdapter(
-            ObjectMapper objectMapper,
-            PaymentSuccessUseCase paymentSuccessUseCase,
-            @Value("${paymongo.float-wallet-id}") UUID paymongoFloatWalletId,
-            @Value("${juno.fee-wallet-id}") UUID feeWalletId)
-    {
-        this.objectMapper = objectMapper;
-        this.paymentSuccessUseCase = paymentSuccessUseCase;
-        this.paymongoFloatWalletId = paymongoFloatWalletId;
-        this.feeWalletId = feeWalletId;
-    }
+  /**
+   * Constructs a new {@link PaymongoPaymentPaidAdapter}.
+   *
+   * @param objectMapper objectMapper instance for JSON deserialization
+   * @param paymentSuccessUseCase use case for executing payment settlement logic
+   * @param paymongoFloatWalletId UUID of Paymongo's designated float/clearing wallet
+   * @param feeWalletId UUID of the platform's designated fee collection wallet
+   */
+  public PaymongoPaymentPaidAdapter(
+      ObjectMapper objectMapper,
+      PaymentSuccessUseCase paymentSuccessUseCase,
+      @Value("${paymongo.float-wallet-id}") UUID paymongoFloatWalletId,
+      @Value("${juno.fee-wallet-id}") UUID feeWalletId) {
+    this.objectMapper = objectMapper;
+    this.paymentSuccessUseCase = paymentSuccessUseCase;
+    this.paymongoFloatWalletId = paymongoFloatWalletId;
+    this.feeWalletId = feeWalletId;
+  }
 
-    /** {@inheritDoc} */
-    @Override
-    public String provider() {
-        return PaymentGatewayProvider.PAYMONGO.getValue();
-    }
+  /** {@inheritDoc} */
+  @Override
+  public String provider() {
+    return PaymentGatewayProvider.PAYMONGO.getValue();
+  }
 
-    /** {@inheritDoc} */
-    @Override
-    public String eventType() {
-        return PaymongoEventTypes.PAYMENT_PAID;
-    }
+  /** {@inheritDoc} */
+  @Override
+  public String eventType() {
+    return PaymongoEventTypes.PAYMENT_PAID;
+  }
 
-    /**
-     * Deserializes the Paymongo webhook payload into a {@link PaymongoEventPayload} object and triggers
-     * the {@link PaymentSuccessUseCase}.
-     *
-     * @param webhook the persisted webhook entity containing the raw event payload
-     * @throws RuntimeException if JSON parsing fails
-     */
-    @Override
-    public void handle(PaymentGatewayWebhook webhook) {
-        try {
-            PaymongoEventPayload eventPayload = objectMapper.readValue(webhook.getPayload(), PaymongoEventPayload.class);
-            PaymentSuccessCommand paidCommand = new PaymentSuccessCommand(
-                    eventPayload.data().id(),
-                    paymongoFloatWalletId,
-                    feeWalletId
-            );
-            paymentSuccessUseCase.handleSuccessfulPayment(paidCommand);
-        } catch (JsonMappingException e) {
-            log.error("Failed to map Paymongo webhook payload: {}", e.getMessage(), e);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+  /**
+   * Deserializes the Paymongo webhook payload into a {@link PaymongoEventPayload} object and
+   * triggers the {@link PaymentSuccessUseCase}.
+   *
+   * @param webhook the persisted webhook entity containing the raw event payload
+   * @throws RuntimeException if JSON parsing fails
+   */
+  @Override
+  public void handle(PaymentGatewayWebhook webhook) {
+    try {
+      PaymongoEventPayload eventPayload =
+          objectMapper.readValue(webhook.getPayload(), PaymongoEventPayload.class);
+      PaymentSuccessCommand paidCommand =
+          new PaymentSuccessCommand(eventPayload.data().id(), paymongoFloatWalletId, feeWalletId);
+      paymentSuccessUseCase.handleSuccessfulPayment(paidCommand);
+    } catch (JsonMappingException e) {
+      log.error("Failed to map Paymongo webhook payload: {}", e.getMessage(), e);
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
     }
+  }
 }

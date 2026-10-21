@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,12 +19,13 @@ package org.juno.core.domain.enums.transaction;
 
 /**
  * Defines the lifecycle status of a {@code Transaction}
+ *
  * @see org.juno.core.domain.entity.transaction.Transaction
- * */
+ */
 public enum TransactionStatus {
-	INITIATED,
-	PENDING,
-	COMPLETED,
-	FAILED,
-	REVERSED
+  INITIATED,
+  PENDING,
+  COMPLETED,
+  FAILED,
+  REVERSED
 }

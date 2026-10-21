@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,7 +21,7 @@ import org.juno.core.domain.enums.http.ErrorCode;
 import org.juno.core.domain.exception.layers.infrastructure.InfrastructureException;
 
 public class PaymentGatewayEmptyResponseException extends InfrastructureException {
-    public PaymentGatewayEmptyResponseException() {
-        super(ErrorCode.EMPTY_RESPONSE);
-    }
+  public PaymentGatewayEmptyResponseException() {
+    super(ErrorCode.EMPTY_RESPONSE);
+  }
 }

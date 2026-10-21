@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,41 +17,40 @@
  */
 package org.juno.core.application.service.wallet;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+import org.juno.core.application.port.in.wallet.GetWalletBalanceUseCase;
+import org.juno.core.application.result.wallet.WalletBalance;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
-import org.juno.core.application.port.in.wallet.GetWalletBalanceUseCase;
-import org.juno.core.application.result.wallet.WalletBalance;
-
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Use case for retrieving the computed balance of a wallet.
- * <p>
- * A balance is derived from {@code ledger_entries} computed in real time,
- * it is never read from a stored field.
- * </p>
+ *
+ * <p>A balance is derived from {@code ledger_entries} computed in real time, it is never read from
+ * a stored field.
  */
 @Service
 @Transactional(readOnly = true)
 public class GetWalletBalanceService implements GetWalletBalanceUseCase {
-	private final WalletRepository walletRepository;
-	private final LedgerRepository ledgerRepository;
+  private final WalletRepository walletRepository;
+  private final LedgerRepository ledgerRepository;
 
-	public GetWalletBalanceService(WalletRepository walletRepository, LedgerRepository ledgerRepository) {
-		this.walletRepository = walletRepository;
-		this.ledgerRepository = ledgerRepository;
-	}
+  public GetWalletBalanceService(
+      WalletRepository walletRepository, LedgerRepository ledgerRepository) {
+    this.walletRepository = walletRepository;
+    this.ledgerRepository = ledgerRepository;
+  }
 
-	@Override
-	public WalletBalance getBalance(UUID walletId) {
-		Wallet wallet = walletRepository.findById(walletId).orElseThrow(WalletNotFoundException::new);
-		BigDecimal balance = ledgerRepository.computeBalanceByWalletId(walletId);
-		return new WalletBalance(walletId, balance, wallet.getCurrency().name(), Instant.now());
-	}
+  @Override
+  public WalletBalance getBalance(UUID walletId) {
+    Wallet wallet = walletRepository.findById(walletId).orElseThrow(WalletNotFoundException::new);
+    BigDecimal balance = ledgerRepository.computeBalanceByWalletId(walletId);
+    return new WalletBalance(walletId, balance, wallet.getCurrency().name(), Instant.now());
+  }
 }

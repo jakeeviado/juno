@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,12 +17,16 @@
  */
 package org.juno.core.application.service.webhook;
 
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
+import org.juno.core.application.port.in.webhook.PaymongoWebhookUseCase;
+import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
 import org.juno.core.domain.port.repository.webhook.WebhookRepository;
-import org.juno.core.application.port.in.webhook.PaymongoWebhookUseCase;
-import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -30,76 +34,73 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-import java.time.Instant;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-
 /**
  * Application Use Case responsible for receiving and processing Paymongo webhook events.
- * <p>
- * This service implements the {@link PaymongoWebhookUseCase} contract and manages the complete lifecycle of
- * asynchronous webhook notifications received from Paymongo.
- * </p>
+ *
+ * <p>This service implements the {@link PaymongoWebhookUseCase} contract and manages the complete
+ * lifecycle of asynchronous webhook notifications received from Paymongo.
  */
 @Service
-public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcessor implements PaymongoWebhookUseCase {
+public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
+    implements PaymongoWebhookUseCase {
 
-    private final WebhookRepository webhookRepository;
-    private final ApplicationEventPublisher eventPublisher;
+  private final WebhookRepository webhookRepository;
+  private final ApplicationEventPublisher eventPublisher;
 
-    /**
-     * Constructs a new instance of {@link PaymongoWebhookProcessorImpl}.
-     *
-     * @param webhookRepository  repository interface for persisting webhook audit logs
-     * @param eventPublisher     publisher for emitting internal domain events
-     * @param eventHandlerMap    map of registered webhook event handlers keyed by provider:eventType
-     */
-    public PaymongoWebhookProcessorImpl(
-            WebhookRepository webhookRepository,
-            ApplicationEventPublisher eventPublisher,
-            Map<String, WebhookEventHandler> eventHandlerMap)
-    {
-        super(webhookRepository, eventHandlerMap);
-        this.eventPublisher = eventPublisher;
-        this.webhookRepository = webhookRepository;
+  /**
+   * Constructs a new instance of {@link PaymongoWebhookProcessorImpl}.
+   *
+   * @param webhookRepository repository interface for persisting webhook audit logs
+   * @param eventPublisher publisher for emitting internal domain events
+   * @param eventHandlerMap map of registered webhook event handlers keyed by provider:eventType
+   */
+  public PaymongoWebhookProcessorImpl(
+      WebhookRepository webhookRepository,
+      ApplicationEventPublisher eventPublisher,
+      Map<String, WebhookEventHandler> eventHandlerMap) {
+    super(webhookRepository, eventHandlerMap);
+    this.eventPublisher = eventPublisher;
+    this.webhookRepository = webhookRepository;
+  }
+
+  @Transactional
+  @Override
+  public PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command) {
+    Optional<PaymentGatewayWebhook> existing =
+        findExistingWebhook(command.provider(), command.eventId());
+    if (existing.isPresent()) {
+      return existing.get();
     }
 
-    @Transactional
-    @Override
-    public PaymentGatewayWebhook receiveEvent(IngestWebhookCommand command) {
-        Optional<PaymentGatewayWebhook> existing = findExistingWebhook(command.provider(), command.eventId());
-        if (existing.isPresent()) {
-            return existing.get();
-        }
+    PaymentGatewayWebhook webhook =
+        PaymentGatewayWebhook.builder()
+            .provider(command.provider())
+            .eventId(command.eventId())
+            .eventType(command.eventType())
+            .payload(command.rawPayload())
+            .receivedAt(Instant.now())
+            .processed(false)
+            .build();
 
-        PaymentGatewayWebhook webhook = PaymentGatewayWebhook.builder()
-                .provider(command.provider())
-                .eventId(command.eventId())
-                .eventType(command.eventType())
-                .payload(command.rawPayload())
-                .receivedAt(Instant.now())
-                .processed(false)
-                .build();
+    PaymentGatewayWebhook savedWebhook = webhookRepository.save(webhook);
+    eventPublisher.publishEvent(new PaymentWebhookReceivedEvent(savedWebhook.getId()));
+    return savedWebhook;
+  }
 
-        PaymentGatewayWebhook savedWebhook = webhookRepository.save(webhook);
-        eventPublisher.publishEvent(new PaymentWebhookReceivedEvent(savedWebhook.getId()));
-        return savedWebhook;
-    }
+  /**
+   * Asynchronously handles {@link PaymentWebhookReceivedEvent} after the database transaction
+   * commits.
+   *
+   * @param event the internal webhook received event containing the stored webhook ID
+   */
+  @Async
+  @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+  public void onPaymentWebhookReceived(PaymentWebhookReceivedEvent event) {
+    processEvent(event.webhookId());
+  }
 
-    /**
-     * Asynchronously handles {@link PaymentWebhookReceivedEvent} after the database transaction commits.
-     *
-     * @param event the internal webhook received event containing the stored webhook ID
-     */
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onPaymentWebhookReceived(PaymentWebhookReceivedEvent event) {
-        processEvent(event.webhookId());
-    }
-
-    @Override
-    public void processEvent(UUID webhookId) {
-        super.processEvent(webhookId);
-    }
+  @Override
+  public void processEvent(UUID webhookId) {
+    super.processEvent(webhookId);
+  }
 }

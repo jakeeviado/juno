@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,11 +21,10 @@ package org.juno.core.domain.enums.transaction;
  * Classifies the nature of a {@code Transaction}.
  *
  * @see org.juno.core.domain.entity.transaction.Transaction
- *
  */
 public enum TransactionType {
-	DEPOSIT,
-	WITHDRAWAL,
-	TRANSFER,
-	REVERSAL
+  DEPOSIT,
+  WITHDRAWAL,
+  TRANSFER,
+  REVERSAL
 }

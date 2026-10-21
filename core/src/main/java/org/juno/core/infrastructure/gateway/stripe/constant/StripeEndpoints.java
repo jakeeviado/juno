@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -17,14 +17,12 @@
  */
 package org.juno.core.infrastructure.gateway.stripe.constant;
 
-/**
- * Utility constant class defining REST API endpoint paths for Stripe.
- */
+/** Utility constant class defining REST API endpoint paths for Stripe. */
 public final class StripeEndpoints {
 
-    // Prevent instantiation of utility constant class
-    private StripeEndpoints() {}
+  // Prevent instantiation of utility constant class
+  private StripeEndpoints() {}
 
-    /** Endpoint path for Stripe Payment Intent creation and management operations*/
-    public static final String PAYMENT_INTENTS = "/v1/payment_intents";
+  /** Endpoint path for Stripe Payment Intent creation and management operations */
+  public static final String PAYMENT_INTENTS = "/v1/payment_intents";
 }

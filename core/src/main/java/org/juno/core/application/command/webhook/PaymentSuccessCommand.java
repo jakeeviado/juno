@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,22 +19,17 @@ package org.juno.core.application.command.webhook;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
 import java.util.UUID;
 
 /**
  * Command carrying successful payment details parsed from a payment gateway webhook.
  *
  * @param sourceFloatWalletId the float/clearing wallet ID of the payment gateway
- * @param gatewayReference the unique gateway identifier (e.g., Payment Intent ID) for the successful transaction
+ * @param gatewayReference the unique gateway identifier (e.g., Payment Intent ID) for the
+ *     successful transaction
  * @param feeWalletId the platform fee wallet designated to collect transaction processing fees
  */
 public record PaymentSuccessCommand(
-        @NotBlank(message = "Gateway reference must not be blank")
-        String gatewayReference,
-
-        @NotNull(message = "Source float wallet ID must not be null")
-        UUID sourceFloatWalletId,
-
-        UUID feeWalletId
-) {}
+    @NotBlank(message = "Gateway reference must not be blank") String gatewayReference,
+    @NotNull(message = "Source float wallet ID must not be null") UUID sourceFloatWalletId,
+    UUID feeWalletId) {}

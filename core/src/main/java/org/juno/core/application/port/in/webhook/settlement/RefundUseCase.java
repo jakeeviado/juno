@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,17 +21,17 @@ import org.juno.core.application.command.webhook.RefundCommand;
 
 /**
  * Inbound port defining the use case for processing settlement refund events.
- * <p>
- * Implementations are responsible for executing business operations in response to
- * refund notifications received from external payment gateways (e.g., adjusting wallet balances or recording reversals).
- * </p>
+ *
+ * <p>Implementations are responsible for executing business operations in response to refund
+ * notifications received from external payment gateways (e.g., adjusting wallet balances or
+ * recording reversals).
  */
 public interface RefundUseCase {
 
-    /**
-     * Handles an incoming refund event.
-     *
-     * @param command command containing the parsed refund details and transaction identifiers
-     */
-    void handleRefund(RefundCommand command);
+  /**
+   * Handles an incoming refund event.
+   *
+   * @param command command containing the parsed refund details and transaction identifiers
+   */
+  void handleRefund(RefundCommand command);
 }

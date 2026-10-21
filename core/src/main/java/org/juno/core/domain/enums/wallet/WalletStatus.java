@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -19,17 +19,17 @@ package org.juno.core.domain.enums.wallet;
 
 /**
  * Represents the lifecycle status of a {@link org.juno.core.domain.entity.wallet.Wallet}.
- * <p>
- * Status transitions:
+ *
+ * <p>Status transitions:
+ *
  * <ul>
- *   <li>{@code ACTIVE} - a wallet is operational and can send/receive funds</li>
- *   <li>{@code FROZEN} - a wallet is temporarily locked, no transactions allowed</li>
- *   <li>{@code CLOSED} - a wallet is permanently closed and cannot be reopened</li>
+ *   <li>{@code ACTIVE} - a wallet is operational and can send/receive funds
+ *   <li>{@code FROZEN} - a wallet is temporarily locked, no transactions allowed
+ *   <li>{@code CLOSED} - a wallet is permanently closed and cannot be reopened
  * </ul>
- * </p>
  */
 public enum WalletStatus {
-	ACTIVE,
-	FROZEN,
-	CLOSED
+  ACTIVE,
+  FROZEN,
+  CLOSED
 }

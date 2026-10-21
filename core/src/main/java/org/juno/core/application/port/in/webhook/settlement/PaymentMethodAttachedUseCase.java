@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,17 +21,17 @@ import org.juno.core.application.command.webhook.PaymentMethodAttachedCommand;
 
 /**
  * Inbound port defining the use case for processing payment method attachment notifications.
- * <p>
- * Handles events triggered when a customer successfully links a payment source
- * (e.g., credit card, e-wallet) to their account or payment intent on the gateway.
- * </p>
+ *
+ * <p>Handles events triggered when a customer successfully links a payment source (e.g., credit
+ * card, e-wallet) to their account or payment intent on the gateway.
  */
 public interface PaymentMethodAttachedUseCase {
 
-    /**
-     * Handles a payment method attached notification.
-     *
-     * @param command command containing payment method identifiers, customer details, and provider metadata
-     */
-    void handlePaymentMethodAttached(PaymentMethodAttachedCommand command);
+  /**
+   * Handles a payment method attached notification.
+   *
+   * @param command command containing payment method identifiers, customer details, and provider
+   *     metadata
+   */
+  void handlePaymentMethodAttached(PaymentMethodAttachedCommand command);
 }

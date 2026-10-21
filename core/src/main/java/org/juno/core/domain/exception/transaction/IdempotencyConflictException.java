@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -23,19 +23,19 @@ import org.juno.core.domain.exception.layers.application.ApplicationException;
 
 public class IdempotencyConflictException extends ApplicationException {
 
-	private final Transaction originalTransaction;
+  private final Transaction originalTransaction;
 
-	public IdempotencyConflictException() {
-		super(ErrorCode.DUPLICATE_REQUEST);
-		this.originalTransaction = null;
-	}
+  public IdempotencyConflictException() {
+    super(ErrorCode.DUPLICATE_REQUEST);
+    this.originalTransaction = null;
+  }
 
-	public IdempotencyConflictException(Transaction originalTransaction) {
-		super(ErrorCode.DUPLICATE_REQUEST);
-		this.originalTransaction = originalTransaction;
-	}
+  public IdempotencyConflictException(Transaction originalTransaction) {
+    super(ErrorCode.DUPLICATE_REQUEST);
+    this.originalTransaction = originalTransaction;
+  }
 
-	public Transaction getOriginalTransaction() {
-		return originalTransaction;
-	}
+  public Transaction getOriginalTransaction() {
+    return originalTransaction;
+  }
 }

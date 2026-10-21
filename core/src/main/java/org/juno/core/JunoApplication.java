@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -26,8 +26,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @SpringBootApplication
 public class JunoApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(JunoApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(JunoApplication.class, args);
+  }
 }

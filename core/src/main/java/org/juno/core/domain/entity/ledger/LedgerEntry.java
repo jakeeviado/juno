@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,22 +18,19 @@
 package org.juno.core.domain.entity.ledger;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 import lombok.Getter;
 import org.hibernate.annotations.UuidGenerator;
 import org.juno.core.domain.enums.ledger.LedgerEntryType;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.util.UUID;
-
 /**
- * Represents an immutable ledger entry recording a single financial movement
- * for a wallet.
- * <p>
- * Ledger entries are append-only and must never be updated or deleted —
- * this is enforced at the database level via rules. The running balance
- * of any wallet is always derived by summing all entries for that wallet.
- * </p>
+ * Represents an immutable ledger entry recording a single financial movement for a wallet.
+ *
+ * <p>Ledger entries are append-only and must never be updated or deleted — this is enforced at the
+ * database level via rules. The running balance of any wallet is always derived by summing all
+ * entries for that wallet.
  *
  * @see LedgerEntryType
  */
@@ -42,69 +39,96 @@ import java.util.UUID;
 @Table(name = "ledger_entries")
 public class LedgerEntry {
 
-	@Id
-	@GeneratedValue
-	@UuidGenerator
-	private UUID id;
+  @Id @GeneratedValue @UuidGenerator private UUID id;
 
-	@Column(nullable = false)
-	private UUID transactionId;
+  @Column(nullable = false)
+  private UUID transactionId;
 
-	@Column(nullable = false)
-	private UUID walletId;
+  @Column(nullable = false)
+  private UUID walletId;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private LedgerEntryType type;
+  @Enumerated(EnumType.STRING)
+  @Column(nullable = false)
+  private LedgerEntryType type;
 
-	@Column(nullable = false, precision = 19, scale = 4)
-	private BigDecimal amount;
+  @Column(nullable = false, precision = 19, scale = 4)
+  private BigDecimal amount;
 
-	@Column(nullable = false, length = 10)
-	private String currency;
+  @Column(nullable = false, length = 10)
+  private String currency;
 
-	@Column(nullable = false, precision = 19, scale = 4)
-	private BigDecimal balanceBefore;
+  @Column(nullable = false, precision = 19, scale = 4)
+  private BigDecimal balanceBefore;
 
-	@Column(nullable = false, precision = 19, scale = 4)
-	private BigDecimal balanceAfter;
+  @Column(nullable = false, precision = 19, scale = 4)
+  private BigDecimal balanceAfter;
 
-	@Column(nullable = false, updatable = false)
-	private Instant createdAt;
+  @Column(nullable = false, updatable = false)
+  private Instant createdAt;
 
-	protected LedgerEntry() {}
+  protected LedgerEntry() {}
 
-	private LedgerEntry(Builder builder)
-	{
-		this.transactionId = builder.transactionId;
-		this.walletId      = builder.walletId;
-		this.type          = builder.type;
-		this.amount        = builder.amount;
-		this.currency      = builder.currency;
-		this.balanceBefore = builder.balanceBefore;
-		this.balanceAfter  = builder.balanceAfter;
-		this.createdAt     = Instant.now();
-	}
+  private LedgerEntry(Builder builder) {
+    this.transactionId = builder.transactionId;
+    this.walletId = builder.walletId;
+    this.type = builder.type;
+    this.amount = builder.amount;
+    this.currency = builder.currency;
+    this.balanceBefore = builder.balanceBefore;
+    this.balanceAfter = builder.balanceAfter;
+    this.createdAt = Instant.now();
+  }
 
-	public static Builder builder() { return new Builder(); }
+  public static Builder builder() {
+    return new Builder();
+  }
 
-	public static final class Builder
-	{
-		private UUID transactionId;
-		private UUID walletId;
-		private LedgerEntryType type;
-		private BigDecimal amount;
-		private String currency;
-		private BigDecimal balanceBefore;
-		private BigDecimal balanceAfter;
+  public static final class Builder {
+    private UUID transactionId;
+    private UUID walletId;
+    private LedgerEntryType type;
+    private BigDecimal amount;
+    private String currency;
+    private BigDecimal balanceBefore;
+    private BigDecimal balanceAfter;
 
-		public Builder transactionId(UUID v)          { this.transactionId = v; return this; }
-		public Builder walletId(UUID v)               { this.walletId = v; return this; }
-		public Builder type(LedgerEntryType v)        { this.type = v; return this; }
-		public Builder amount(BigDecimal v)           { this.amount = v; return this; }
-		public Builder currency(String v)             { this.currency = v; return this; }
-		public Builder balanceBefore(BigDecimal v)    { this.balanceBefore = v; return this; }
-		public Builder balanceAfter(BigDecimal v)     { this.balanceAfter = v; return this; }
-		public LedgerEntry build()                    { return new LedgerEntry(this); }
-	}
+    public Builder transactionId(UUID v) {
+      this.transactionId = v;
+      return this;
+    }
+
+    public Builder walletId(UUID v) {
+      this.walletId = v;
+      return this;
+    }
+
+    public Builder type(LedgerEntryType v) {
+      this.type = v;
+      return this;
+    }
+
+    public Builder amount(BigDecimal v) {
+      this.amount = v;
+      return this;
+    }
+
+    public Builder currency(String v) {
+      this.currency = v;
+      return this;
+    }
+
+    public Builder balanceBefore(BigDecimal v) {
+      this.balanceBefore = v;
+      return this;
+    }
+
+    public Builder balanceAfter(BigDecimal v) {
+      this.balanceAfter = v;
+      return this;
+    }
+
+    public LedgerEntry build() {
+      return new LedgerEntry(this);
+    }
+  }
 }

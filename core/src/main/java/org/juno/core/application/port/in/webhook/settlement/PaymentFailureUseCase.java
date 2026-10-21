@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,17 +21,16 @@ import org.juno.core.application.command.webhook.PaymentFailureCommand;
 
 /**
  * Inbound port defining the use case for handling failed payment settlement events.
- * <p>
- * Handles failed payment notifications by updating internal transaction statuses to {@code FAILED},
- * releasing reserved resources, and recording failure reason codes.
- * </p>
+ *
+ * <p>Handles failed payment notifications by updating internal transaction statuses to {@code
+ * FAILED}, releasing reserved resources, and recording failure reason codes.
  */
 public interface PaymentFailureUseCase {
 
-    /**
-     * Handles a failed payment webhook notification.
-     *
-     * @param command command containing failure reasons, transaction IDs, and error payload metadata
-     */
-    void handleFailure(PaymentFailureCommand command);
+  /**
+   * Handles a failed payment webhook notification.
+   *
+   * @param command command containing failure reasons, transaction IDs, and error payload metadata
+   */
+  void handleFailure(PaymentFailureCommand command);
 }

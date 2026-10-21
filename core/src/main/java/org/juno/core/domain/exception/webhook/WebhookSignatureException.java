@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,12 +22,12 @@ import org.juno.core.domain.exception.layers.infrastructure.InfrastructureExcept
 
 public class WebhookSignatureException extends InfrastructureException {
 
-    public WebhookSignatureException() {
-        super(ErrorCode.INVALID_WEBHOOK_SIGNATURE);
-    }
+  public WebhookSignatureException() {
+    super(ErrorCode.INVALID_WEBHOOK_SIGNATURE);
+  }
 
-    public WebhookSignatureException(Throwable cause) {
-        super(ErrorCode.INVALID_WEBHOOK_SIGNATURE);
-        initCause(cause);
-    }
+  public WebhookSignatureException(Throwable cause) {
+    super(ErrorCode.INVALID_WEBHOOK_SIGNATURE);
+    initCause(cause);
+  }
 }

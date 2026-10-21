@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -22,19 +22,18 @@ import org.juno.core.application.result.transaction.ReversalTransactionResult;
 
 /**
  * Inbound port defining the use case for executing a transaction reversal.
- * <p>
- * Reversal undoes the economic effect of a previously completed transaction
- * by creating an opposing reversal transaction and issuing corresponding
- * double-entry ledger records.
- * </p>
+ *
+ * <p>Reversal undoes the economic effect of a previously completed transaction by creating an
+ * opposing reversal transaction and issuing corresponding double-entry ledger records.
  */
 public interface ReverseTransactionUseCase {
 
-    /**
-     * Reverses a completed transaction.
-     *
-     * @param reverseTransactionCommand command containing the unique identifier of the transaction to reverse
-     * @return the result detailing the created reversal transaction
-     */
-    ReversalTransactionResult reverse(ReverseTransactionCommand reverseTransactionCommand);
+  /**
+   * Reverses a completed transaction.
+   *
+   * @param reverseTransactionCommand command containing the unique identifier of the transaction to
+   *     reverse
+   * @return the result detailing the created reversal transaction
+   */
+  ReversalTransactionResult reverse(ReverseTransactionCommand reverseTransactionCommand);
 }

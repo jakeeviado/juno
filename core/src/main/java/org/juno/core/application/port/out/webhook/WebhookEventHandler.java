@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,31 +21,30 @@ import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 
 /**
  * Domain Service Contract for processing individual webhook event types.
- * <p>
- * Each implementation encapsulates the domain rules and state transitions required for a specific
- * notification type received from the payment gateway.
- * </p>
+ *
+ * <p>Each implementation encapsulates the domain rules and state transitions required for a
+ * specific notification type received from the payment gateway.
  */
 public interface WebhookEventHandler {
 
-    /**
-     * Identifies the payment gateway provider supported by this handler.
-     *
-     * @return the provider identifier string (e.g., {@code stripe}, {@code paymongo})
-     */
-    String provider();
+  /**
+   * Identifies the payment gateway provider supported by this handler.
+   *
+   * @return the provider identifier string (e.g., {@code stripe}, {@code paymongo})
+   */
+  String provider();
 
-    /**
-     * Identifies the specific Stripe event type supported by this handler.
-     *
-     * @return the unique event type string (e.g., {@code payment_intent.succeeded})
-     */
-    String eventType();
+  /**
+   * Identifies the specific Stripe event type supported by this handler.
+   *
+   * @return the unique event type string (e.g., {@code payment_intent.succeeded})
+   */
+  String eventType();
 
-    /**
-     * Executes the business rules for the given webhook event.
-     *
-     * @param webhook the persisted webhook record containing the raw event payload
-     */
-    void handle(PaymentGatewayWebhook webhook);
+  /**
+   * Executes the business rules for the given webhook event.
+   *
+   * @param webhook the persisted webhook record containing the raw event payload
+   */
+  void handle(PaymentGatewayWebhook webhook);
 }

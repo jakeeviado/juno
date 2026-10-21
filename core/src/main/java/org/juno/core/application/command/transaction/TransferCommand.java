@@ -1,5 +1,5 @@
 /*
- * Juno Core - Payment & Wallet Engine
+ * Juno Core: Digital Wallet and Payment Microservice
  * Copyright (C) 2026 Jake Viado
  *
  * This program is free software: you can redistribute it and/or modify
@@ -21,9 +21,8 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record TransferCommand(
-	   UUID       sourceWalletId,
-	   UUID       targetWalletId,
-	   BigDecimal amount,
-	   String     currency,
-	   String     idempotencyKey
-) {}
+    UUID sourceWalletId,
+    UUID targetWalletId,
+    BigDecimal amount,
+    String currency,
+    String idempotencyKey) {}
