@@ -1,0 +1,61 @@
+server:
+  port: 8000
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 10s
+          routes:
+            # Webhooks: no auth, no retry, no body changes
+            - id: core-webhooks
+              uri: http://localhost:8080
+              predicates:
+                - Path=/api/v1/webhooks/**
+                - Method=POST
+
+#           ---This one is for pending and under development---
+#            # Admin: restrict by role in SecurityWebFilterChain
+#            - id: core-admin
+#              uri: http://localhost:8080
+#              predicates:
+#                - Path=/api/v1/admin/**,/api/v1/reversals/**
+
+            # Everything else (wallets, transactions)
+            - id: core-api
+              uri: http://localhost:8080
+              predicates:
+                - Path=/api/v1/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: coreCB
+                    fallbackUri: forward:/fallback/core
+                - name: Retry
+                  args:
+                    retries: 2
+                    methods: GET # never auto-retry money-moving POSTs
+                    statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+
+# --- JWT CONFIGURATION ---
+jwt:
+  secret: dGhpc2lzYXNlY3JldGtleXRoYXRpc2F0bGVhc3QyNTZieXRlc2xvbmc= # Base64 encoded key
+  expiration: 900000        # 15 Minutes (ms)
+  refresh-expiration: 604800000 # 7 Days (ms)
+
+# --- ACTUATOR & MONITORING ---
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway
+  endpoint:
+    gateway:
+      access: unrestricted
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

@@ -1,0 +1,176 @@
+{
+  "info": {
+    "_postman_id": "1bb9417c-425f-4eae-b792-8ee3ef81e77c",
+    "name": "Core",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "47285765"
+  },
+  "item": [
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Deposit",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"walletId\": \"fb352bf4-f496-4ea9-b7ba-fdf8ecd93fff\",\r\n  \"amount\": 500.00,\r\n  \"currency\": \"PHP\",\r\n  \"idempotencyKey\": \"test-key-004\",\r\n  \"source\": \"card\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/v1/transaction/deposit",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaction",
+                "deposit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Withdraw",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"walletId\": \"fb352bf4-f496-4ea9-b7ba-fdf8ecd93fff\",\r\n  \"amount\": 500.00,\r\n  \"currency\": \"PHP\",\r\n  \"idempotencyKey\": \"test-key-003\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/v1/transaction/withdraw",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaction",
+                "withdraw"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Transfer",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"sourceWalletId\": \"e45f60ac-62b2-44f3-8803-950d5d5217dd\",\r\n  \"targetWalletId\": \"d88ea1d0-9b97-4c8c-ad14-1918d40c44b4\",\r\n  \"amount\": 100.00,\r\n  \"currency\": \"PHP\",\r\n  \"idempotencyKey\": \"transfer-key-005\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/v1/transaction/transfer",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaction",
+                "transfer"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wallet",
+      "item": [
+        {
+          "name": "Create Wallet",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"ownerId\": \"550e8400-e29b-41d4-a716-446655440000\",\r\n  \"type\": \"PERSONAL\",\r\n  \"currency\": \"PHP\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/api/v1/wallets",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wallets"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/api/v1/wallets/fb352bf4-f496-4ea9-b7ba-fdf8ecd93fff/balance",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wallets",
+                "fb352bf4-f496-4ea9-b7ba-fdf8ecd93fff",
+                "balance"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Wallet Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseURL}}/api/v1/wallets/e45f60ac-62b2-44f3-8803-950d5d5217dd",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "wallets",
+                "e45f60ac-62b2-44f3-8803-950d5d5217dd"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
