@@ -1,4 +1,4 @@
-package org.juno.gateway.auth.usecase;
+package org.juno.gateway.auth.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -7,6 +7,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.security.Key;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javax.crypto.SecretKey;
@@ -89,6 +90,12 @@ public class JwtService {
    */
   public String extractUserId(String token) {
     return extractClaim(token, Claims::getSubject);
+  }
+
+  @SuppressWarnings("unchecked")
+  public List<String> extractRoles(String token) {
+    List<String> roles = extractClaim(token, c -> c.get("roles", List.class));
+    return roles == null ? List.of() : roles;
   }
 
   /**
