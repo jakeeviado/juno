@@ -5,12 +5,11 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import java.security.Key;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import javax.crypto.SecretKey;
+import org.juno.gateway.domain.enums.TokenType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -23,37 +22,41 @@ import org.springframework.stereotype.Service;
 @Service
 public class JwtService {
 
-  /** Base64-encoded HMAC secret used to sign and verify tokens. */
-  @Value("${jwt.secret}")
-  private String secretKey;
+  /** Name of the claim that distinguishes access tokens from refresh tokens. */
+  public static final String TOKEN_TYPE_CLAIM = "token_type";
 
-  /** Access token lifetime in milliseconds. */
-  @Value("${jwt.expiration}")
-  private long jwtExpiration;
+  /** Name of the claim that holds the user's roles. */
+  public static final String ROLES_CLAIM = "roles";
 
-  /** Refresh token lifetime in milliseconds. */
-  @Value("${jwt.refresh-expiration}")
-  private long refreshExpiration;
+  private final SecretKey signingKey;
+  private final long accessExpirationMs;
+  private final long refreshExpirationMs;
 
   /**
-   * Generates an access token with no extra claims.
+   * Creates the service and decodes the signing key once.
    *
-   * @param userId the user identifier, stored as the token subject
-   * @return the signed access token
+   * @param secret Base64-encoded HMAC secret, at least 256 bits
+   * @param accessExpirationMs access token lifetime in milliseconds
+   * @param refreshExpirationMs refresh token lifetime in milliseconds
    */
-  public String generateAccessToken(String userId) {
-    return generateAccessToken(userId, Map.of());
+  public JwtService(
+      @Value("${jwt.secret}") String secret,
+      @Value("${jwt.expiration}") long accessExpirationMs,
+      @Value("${jwt.refresh-expiration}") long refreshExpirationMs) {
+    this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+    this.accessExpirationMs = accessExpirationMs;
+    this.refreshExpirationMs = refreshExpirationMs;
   }
 
   /**
-   * Generates an access token with additional custom claims.
+   * Generates a short-lived access token with additional custom claims.
    *
    * @param userId the user identifier, stored as the token subject
-   * @param extraClaims custom claims to embed in the token
+   * @param extraClaims custom claims to embed in the token (e.g. {@code roles})
    * @return the signed access token
    */
   public String generateAccessToken(String userId, Map<String, Object> extraClaims) {
-    return buildToken(extraClaims, userId, jwtExpiration);
+    return buildToken(extraClaims, userId, accessExpirationMs, TokenType.ACCESS);
   }
 
   /**
@@ -63,85 +66,44 @@ public class JwtService {
    * @return the signed refresh token
    */
   public String generateRefreshToken(String userId) {
-    return buildToken(Map.of(), userId, refreshExpiration);
+    return buildToken(Map.of(), userId, refreshExpirationMs, TokenType.REFRESH);
   }
 
   /**
-   * Checks whether a token is well-formed, correctly signed and not expired.
+   * Verifies the token signature and expiry, and returns its claims.
    *
-   * @param token the JWT to validate
-   * @return {@code true} if the token is valid, {@code false} otherwise
+   * @param token the JWT to parse
+   * @return the verified claims
+   * @throws JwtException if the token is malformed, tampered with or expired
+   * @throws IllegalArgumentException if the token is null or blank
    */
-  public boolean isTokenValid(String token) {
-    try {
-      extractAllClaims(token);
-      return !isTokenExpired(token);
-    } catch (JwtException | IllegalArgumentException e) {
-      return false;
-    }
+  public Claims parseClaims(String token) {
+    return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
   }
 
   /**
-   * Extracts the user identifier (subject) from a token.
+   * Reads the roles from already-verified claims.
    *
-   * @param token the JWT to read
-   * @return the user identifier
-   * @throws JwtException if the token is invalid or expired
+   * @param claims claims returned by {@link #parseClaims(String)}
+   * @return the roles, or an empty list if the token has none
    */
-  public String extractUserId(String token) {
-    return extractClaim(token, Claims::getSubject);
-  }
-
   @SuppressWarnings("unchecked")
-  public List<String> extractRoles(String token) {
-    List<String> roles = extractClaim(token, c -> c.get("roles", List.class));
+  public static List<String> rolesFrom(Claims claims) {
+    List<String> roles = claims.get(ROLES_CLAIM, List.class);
     return roles == null ? List.of() : roles;
   }
 
-  /**
-   * Extracts a single claim from a token using the given resolver.
-   *
-   * @param token the JWT to read
-   * @param claimsResolver function that selects the desired value from the claims
-   * @param <T> the type of the extracted claim
-   * @return the extracted claim value
-   * @throws JwtException if the token is invalid or expired
-   */
-  public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-    final Claims claims = extractAllClaims(token);
-    return claimsResolver.apply(claims);
-  }
-
-  // PRIVATE HELPERS for
-  // - building token
-  // - validating token expiration
-  // - claims extraction
-  // - getting signing keys
-
-  private String buildToken(Map<String, Object> extraClaims, String subject, long expirationMs) {
+  /** Builds and signs a token with the given claims, subject, lifetime and type. */
+  private String buildToken(
+      Map<String, Object> extraClaims, String subject, long expirationMs, TokenType type) {
+    long now = System.currentTimeMillis();
     return Jwts.builder()
         .claims(extraClaims)
+        .claim(TOKEN_TYPE_CLAIM, type.name())
         .subject(subject)
-        .issuedAt(new Date(System.currentTimeMillis()))
-        .expiration(new Date(System.currentTimeMillis() + expirationMs))
-        .signWith(getSigningKey())
+        .issuedAt(new Date(now))
+        .expiration(new Date(now + expirationMs))
+        .signWith(signingKey)
         .compact();
-  }
-
-  private boolean isTokenExpired(String token) {
-    return extractClaim(token, Claims::getExpiration).before(new Date());
-  }
-
-  private Claims extractAllClaims(String token) {
-    return Jwts.parser()
-        .verifyWith((SecretKey) getSigningKey())
-        .build()
-        .parseSignedClaims(token)
-        .getPayload();
-  }
-
-  private Key getSigningKey() {
-    byte[] keyBytes = Decoders.BASE64.decode(secretKey);
-    return Keys.hmacShaKeyFor(keyBytes);
   }
 }
