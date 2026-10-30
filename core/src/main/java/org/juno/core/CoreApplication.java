@@ -11,9 +11,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 
 @EnableConfigurationProperties(FeeConfigurationProperties.class)
 @SpringBootApplication
-public class JunoApplication {
+public class CoreApplication {
 
   public static void main(String[] args) {
-    SpringApplication.run(JunoApplication.class, args);
+    SpringApplication.run(CoreApplication.class, args);
   }
 }
