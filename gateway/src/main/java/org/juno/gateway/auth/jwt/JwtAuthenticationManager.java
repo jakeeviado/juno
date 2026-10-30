@@ -1,5 +1,8 @@
 package org.juno.gateway.auth.jwt;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import org.juno.gateway.domain.enums.TokenType;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,17 +24,23 @@ public class JwtAuthenticationManager implements ReactiveAuthenticationManager {
   public Mono<Authentication> authenticate(Authentication authentication) {
     String token = authentication.getCredentials().toString();
 
-    if (!jwtService.isTokenValid(token)) {
-      return Mono.error(new BadCredentialsException("Invalid or expired token"));
+    Claims claims;
+    try {
+      claims = jwtService.parseClaims(token);
+    } catch (JwtException | IllegalArgumentException e) {
+      return Mono.error(new BadCredentialsException("Invalid or expired token", e));
+    }
+
+    if (!TokenType.ACCESS.name().equals(claims.get(JwtService.TOKEN_TYPE_CLAIM, String.class))) {
+      return Mono.error(new BadCredentialsException("Access token required"));
     }
 
     var authorities =
-        jwtService.extractRoles(token).stream()
-            .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
+        JwtService.rolesFrom(claims).stream()
+            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
             .toList();
 
     return Mono.just(
-        new UsernamePasswordAuthenticationToken(
-            jwtService.extractUserId(token), token, authorities));
+        new UsernamePasswordAuthenticationToken(claims.getSubject(), token, authorities));
   }
 }
