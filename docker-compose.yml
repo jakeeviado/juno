@@ -1,4 +1,4 @@
-name: juno-core
+name: juno-services
 
 services:
   postgres:
