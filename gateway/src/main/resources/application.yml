@@ -1,44 +1,72 @@
+# TODO: PRODUCTION READINESS - replace all hardcoded values with environment variables?:
+#   - replace localhost URIs with service discovery names or env properties :)
+#   - externalize rate limiter configurations (replenishRate, burstCapacity) and timeouts?
+#   - secure/rotate the JWT secret key and ensure it is injected securely via secret managers or vault!
+
 server:
   port: 8000
 
 spring:
   cloud:
     gateway:
-      server:
-        webflux:
-          httpclient:
-            connect-timeout: 2000
-            response-timeout: 10s
-          routes:
-            # Webhooks: no auth, no retry, no body changes
-            - id: core-webhooks
-              uri: http://localhost:8080
-              predicates:
-                - Path=/api/v1/webhooks/**
-                - Method=POST
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 10s
+      routes:
+        # Webhooks: no auth, no retry, no body changes
+        - id: core-webhooks
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/v1/webhooks/**
+            - Method=POST
 
-#           ---This one is for pending and under development---
-#            # Admin: restrict by role in SecurityWebFilterChain
-#            - id: core-admin
-#              uri: http://localhost:8080
-#              predicates:
-#                - Path=/api/v1/admin/**,/api/v1/reversals/**
+        # Admin: restrict by role in SecurityWebFilterChain (multiple paths handled as separate list values)
+        - id: core-admin
+          uri: http://localhost:8080
+          predicates:
+            - Path=/api/v1/admin/**,/api/v1/reversals/**
 
-            # Everything else (wallets, transactions)
-            - id: core-api
-              uri: http://localhost:8080
-              predicates:
-                - Path=/api/v1/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: coreCB
-                    fallbackUri: forward:/fallback/core
-                - name: Retry
-                  args:
-                    retries: 2
-                    methods: GET # never auto-retry money-moving POSTs
-                    statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+        # Core Transactions: all money movement routes
+        - id: core-transactions
+          uri: ${CORE_URL:http://localhost:8080}
+          predicates:
+            - Path=/api/v1/transaction/deposit,/api/v1/transaction/withdraw,/api/v1/transaction/transfer
+            - Method=POST
+          filters:
+            # applies stricter rate limit for money moving routes.
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@moneyKeyResolver}"
+                redis-rate-limiter.replenishRate: 2
+                redis-rate-limiter.burstCapacity: 5
+                redis-rate-limiter.requestedTokens: 1
+            - name: CircuitBreaker
+              args:
+                name: coreCB
+                fallbackUri: forward:/fallback/core
+
+        # Core API: Filters all endpoints for core service
+        - id: core-api
+          uri: ${CORE_URL:http://localhost:8080}
+          predicates:
+            - Path=/api/v1/**
+          filters:
+            # applies rate limit to all routes.
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: 20
+                redis-rate-limiter.burstCapacity: 40
+                redis-rate-limiter.requestedTokens: 1
+            - name: CircuitBreaker
+              args:
+                name: coreCB
+                fallbackUri: forward:/fallback/core
+            - name: Retry
+              args:
+                retries: 2
+                methods: GET
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
 
 # --- JWT CONFIGURATION ---
 jwt:
@@ -58,4 +86,5 @@ management:
 
 logging:
   level:
-    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.gateway.filter.ratelimit.RedisRateLimiter: DEBUG
