@@ -4,6 +4,8 @@
 .vscode/
 *.ipr
 *.iws
+.openidea
+.settings
 
 # Gradle / Build outputs
 .gradle/
