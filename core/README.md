@@ -1,5 +1,5 @@
 ## Core: Digital Wallet and Payment Microservice
-Supports wallet management, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
+Microservice responsible for wallet management, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
 
 **Implemented in:**
 * Java 21, Spring Boot 4.0.6
