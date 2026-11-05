@@ -43,135 +43,26 @@ flowchart LR
     e8@{ animation: slow }
 ```
 
-**The monorepo contains the following services and infrastructure:**
+### Services & Infrastructure
 
-| **Service**            | **Stack**                         | **Description**                                                                                                      |
-|------------------------|-----------------------------------|----------------------------------------------------------------------------------------------------------------------|
-| **[Web](web)**         | Angular                           | Consumer wallet presentation layer and UI components                                                                 |
-| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | API routing, JWT verification, identity forwarding, rate limiting, and circuit breaking                              |
-| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallet management and payment processing engine, double-entry ledger, idempotency checks, webhook verification       |
-| **Kafka**              | Apache Kafka                      | Event bus for asynchronous messaging                                                                                 |
-| **Notify**             | Spring Boot, Redis, Resend/Twilio | Kafka consumer, email/SMS delivery, exponential backoff retries                                                      |
-| **Infra**              | Terraform, GCP, GitLab CI         | Infrastructure as code, secret management, deployment pipelines                                                      |
+The monorepo contains the following services and infrastructure:
 
-[//]: # (---)
+| **Service**            | **Implemented in**                | **Service Purpose**                                                                                            |
+|------------------------|-----------------------------------|----------------------------------------------------------------------------------------------------------------|
+| **[Web](web)**         | Angular                           | Consumer wallet presentation layer and UI components                                                           |
+| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | API routing, JWT verification, identity forwarding, rate limiting, and circuit breaking                        |
+| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallet management and payment processing engine, double-entry ledger, idempotency checks, webhook verification |
+| **Kafka**              | Apache Kafka                      | Event bus for asynchronous messaging                                                                           |
+| **Notify**             | Spring Boot, Redis, Resend/Twilio | Kafka consumer, email/SMS delivery, exponential backoff retries                                                |
+| **Infra**              | Terraform, GCP, GitLab CI         | Infrastructure as code, secret management, deployment pipelines                                                |
 
-[//]: # (### Prerequisites)
 
-[//]: # ()
-[//]: # (| Requirement                | Notes                                                                    |)
-
-[//]: # (|----------------------------|--------------------------------------------------------------------------|)
-
-[//]: # (| **JDK 21**                 | Gradle toolchain is set to 21                                            |)
-
-[//]: # (| **Docker + Compose**       | Runs PostgreSQL, Redis and Kafka locally                                 |)
-
-[//]: # (| **Node.js**                | Only needed for the Web app                                              |)
-
-[//]: # (| **Stripe account**         | Test mode is enough. Provides the secret key and webhook signing secret  |)
-
-[//]: # (| **PayMongo account**       | Test mode is enough. Provides the secret key and webhook signing secret  |)
-
-[//]: # (| **Stripe CLI**             | Forwards Stripe webhooks to your local gateway                           |)
-
-[//]: # (| **Tunnel tool** &#40;optional&#41; | ngrok or cloudflared. PayMongo needs a public URL to deliver webhooks    |)
-
-[//]: # ()
-[//]: # (### Configuration)
-
-[//]: # ()
-[//]: # (Copy the example file and fill in your own values. `.env` is gitignored and must never be committed.)
-
-[//]: # ()
-[//]: # (```bash)
-
-[//]: # (cp .env.example .env)
-
-[//]: # (```)
-
-[//]: # ()
-[//]: # (| Variable                   | Used by      | Where to get it                                                       |)
-
-[//]: # (|----------------------------|--------------|-----------------------------------------------------------------------|)
-
-[//]: # (| `POSTGRES_USER`            | Compose      | Any value for local development                                       |)
-
-[//]: # (| `POSTGRES_PASSWORD`        | Compose      | Any value for local development                                       |)
-
-[//]: # (| `POSTGRES_DB`              | Compose      | Defaults to `juno`                                                    |)
-
-[//]: # (| `JWT_SECRET`               | Gateway      | Generate with `openssl rand -base64 32`                               |)
-
-[//]: # (| `STRIPE_SECRET_KEY`        | Core         | Stripe Dashboard → Developers → API keys &#40;test mode, `sk_test_...`&#41;   |)
-
-[//]: # (| `STRIPE_WEBHOOK_SECRET`    | Core         | Printed by `stripe listen` &#40;`whsec_...`&#41;                              |)
-
-[//]: # (| `PAYMONGO_SECRET_KEY`      | Core         | PayMongo Dashboard → Developers → API keys &#40;test mode&#41;                |)
-
-[//]: # (| `PAYMONGO_WEBHOOK_SECRET`  | Core         | Shown when you create a webhook in the PayMongo Dashboard             |)
-
-[//]: # ()
-[//]: # (> **Use test-mode keys only.** Never commit real keys, and never use live keys on a development machine.)
-
-[//]: # ()
-[//]: # (### Quick Start)
-
-[//]: # ()
-[//]: # (**1. Start the infrastructure**)
-
-[//]: # (```bash)
-
-[//]: # (docker compose up -d        # PostgreSQL, Redis, Kafka)
-
-[//]: # (docker compose ps           # wait until all services are healthy)
-
-[//]: # (```)
-
-[//]: # ()
-[//]: # (**2. Start the services**)
-
-[//]: # (```bash)
-
-[//]: # (./gradlew bootRun --parallel)
-
-[//]: # (```)
-
-[//]: # ()
-[//]: # (**3. Forward webhooks** &#40;needed for deposit and payout settlement&#41;)
-
-[//]: # (```bash)
-
-[//]: # (# Stripe: prints the whsec_... value to use as STRIPE_WEBHOOK_SECRET)
-
-[//]: # (stripe listen --forward-to localhost:8000/api/v1/webhooks/stripe)
-
-[//]: # ()
-[//]: # (# PayMongo: expose the gateway, then register the URL in the PayMongo Dashboard)
-
-[//]: # (ngrok http 8000)
-
-[//]: # (# Webhook URL: https://<your-tunnel>/api/v1/webhooks/paymongo)
-
-[//]: # (```)
-
-[//]: # ()
-[//]: # (**4. Verify**)
-
-[//]: # (```bash)
-
-[//]: # (curl -i http://localhost:8000/actuator/health)
-
-[//]: # (```)
-
-[//]: # ()
-[//]: # (Clients talk to the gateway on port `8000`. The core on `8080` is an internal service and must not be exposed publicly.)
-
-[//]: # ()
-[//]: # (> Wallet creation, balance and transfers work without the payment providers. Deposits, withdrawals and webhook settlement need valid Stripe and PayMongo keys.)
+### Documentation
+- [Project Setup Guide](SETUP.md) - Setup Guide to have JUNO services up and running
+- [Core: Fee Calculation Engine Guide](core/src/main/resources/docs/modules/fee-engine.md) - Includes how the fee engine works and some configurations you can customize.
 
 ### Disclaimer
 JUNO is a personal hobby project for educational purposes and is not a real financial or banking brand.
 
 ### License
-Licensed under the GNU AGPLv3 License - see [LICENSE](LICENSE) file for details.
+Licensed under the GNU AGPLv3 - see [LICENSE](LICENSE) file for details.

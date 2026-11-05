@@ -1,5 +1,4 @@
 ### Fee Calculation Engine
-Ticket no. (`JN-03-05`)
 
 Dynamically calculates and records transaction fees prior to transaction execution.
 
