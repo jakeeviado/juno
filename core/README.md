@@ -63,9 +63,9 @@ flowchart LR
      SystemAdmin:::actor
      AccountHolder:::actor
      Gateway:::external
-    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px
-    classDef system fill:#eef2ff,stroke:#6366f1,stroke-width:2px
-    classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px
+    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#1f2937
+    classDef system fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1f2937
+    classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#1f2937
 
     L_UC_Deposit_Gateway_0@{ animation: slow } 
     L_Gateway_UC_SettleDeposit_0@{ animation: slow } 
