@@ -57,10 +57,10 @@ flowchart LR
     Provider:::external
     Core:::actor
     Redis:::store
-    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px
-    classDef system fill:#eef2ff,stroke:#6366f1,stroke-width:2px
-    classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px
-    classDef store fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+    classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#1f2937
+    classDef system fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1f2937
+    classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#1f2937
+    classDef store fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#1f2937
 
     e1@{ animation: fast }
     e2@{ animation: fast }
