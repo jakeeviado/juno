@@ -68,7 +68,13 @@ docker compose ps     # then wait until all services are running/healthy
 
 ```bash
 ./gradlew bootRun --parallel
+
+# optional: log every SQL statement while developing
+SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --parallel
 ```
+
+> The schema is created by Flyway migrations and Hibernate only validates it, so data now
+> survives restarts. To reset the database, run `docker compose down -v` and start again.
 
 3. Forward the webhooks (needed for deposit and payout settlement)
 

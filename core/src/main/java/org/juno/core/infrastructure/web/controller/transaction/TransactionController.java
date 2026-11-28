@@ -47,7 +47,10 @@ public class TransactionController {
     this.getTransactionHistoryUseCase = getTransactionHistoryUseCase;
   }
 
-  /** Deposits funds into a wallet. Returns 409 Conflict if the idempotency key already exists. */
+  /**
+   * Deposits funds into a wallet. Retrying the same request returns the original transaction;
+   * reusing the idempotency key for a different request returns 409 Conflict.
+   */
   @PostMapping("/deposit")
   public ResponseEntity<ApiResponse<TransactionResponse>> deposit(
       @Valid @RequestBody DepositRequest request) {
@@ -63,7 +66,10 @@ public class TransactionController {
         .body(ApiResponse.ok(TransactionResponse.from(transaction), "Deposit initiated"));
   }
 
-  /** Withdraws funds from a wallet. Returns 409 Conflict if the idempotency key already exists. */
+  /**
+   * Withdraws funds from a wallet. Retrying the same request returns the original transaction;
+   * reusing the idempotency key for a different request returns 409 Conflict.
+   */
   @PostMapping("/withdraw")
   public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(
       @Valid @RequestBody WithdrawRequest request) {
@@ -79,7 +85,10 @@ public class TransactionController {
         .body(ApiResponse.ok(TransactionResponse.from(transaction), "Withdrawal successful"));
   }
 
-  /** Transfers funds between wallets. */
+  /**
+   * Transfers funds between wallets. Retrying the same request returns the original transaction;
+   * reusing the idempotency key for a different request returns 409 Conflict.
+   */
   @PostMapping("/transfer")
   public ResponseEntity<ApiResponse<TransactionResponse>> transfer(
       @Valid @RequestBody TransferRequest request) {

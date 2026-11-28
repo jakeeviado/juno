@@ -43,6 +43,9 @@ public enum ErrorCode {
       "This wallet is not active and cannot process transactions"),
   DUPLICATE_REQUEST(
       HttpStatus.CONFLICT, "This request was already submitted with different details"),
+  REQUEST_IN_PROGRESS(
+      HttpStatus.CONFLICT,
+      "A request with this idempotency key is already being processed, retry shortly"),
   INVALID_AMOUNT(HttpStatus.UNPROCESSABLE_CONTENT, "Amount must be greater than zero."),
   ENTITY_NOT_FOUND(HttpStatus.NOT_FOUND, "Entity not found"),
   TRANSACTION_ALREADY_REVERSED(HttpStatus.CONFLICT, "Transaction is already reversed!"),

@@ -6,6 +6,7 @@ package org.juno.core.application.service.transaction;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
@@ -20,6 +21,7 @@ import org.juno.core.domain.event.transaction.PaymentCompletedEvent;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
+import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.springframework.beans.factory.annotation.Value;
@@ -66,7 +68,21 @@ public class TransferService implements TransferUseCase {
   @Override
   @Transactional
   public Transaction transfer(TransferCommand command) {
-    validator.validateIdempotencyKey(command.idempotencyKey());
+    IdempotentRequest request =
+        new IdempotentRequest(
+            TransactionType.TRANSFER,
+            command.sourceWalletId(),
+            command.targetWalletId(),
+            command.amount(),
+            command.currency());
+
+    // Replay: a retry of a request we already processed gets the original result back.
+    Optional<Transaction> replay =
+        validator.findIdempotentReplay(command.idempotencyKey(), request);
+    if (replay.isPresent()) {
+      return replay.get();
+    }
+
     validator.validateNotSameWallet(command.sourceWalletId(), command.targetWalletId());
     validator.validatePositiveAmount(command.amount());
 
@@ -87,6 +103,12 @@ public class TransferService implements TransferUseCase {
         chargesFee
             ? List.of(command.sourceWalletId(), command.targetWalletId(), feeWalletId)
             : List.of(command.sourceWalletId(), command.targetWalletId()));
+
+    // A concurrent request with the same key may have committed while we waited for the locks.
+    replay = validator.findIdempotentReplay(command.idempotencyKey(), request);
+    if (replay.isPresent()) {
+      return replay.get();
+    }
 
     validator.validateCurrencyMatch(command.sourceWalletId(), command.targetWalletId());
     validator.validateRequestCurrency(command.sourceWalletId(), command.currency());
