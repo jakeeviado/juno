@@ -6,6 +6,7 @@ package org.juno.core.infrastructure.messaging;
 
 import static org.juno.core.infrastructure.config.KafkaConfig.PAYMENT_COMPLETED_TOPIC;
 
+import org.juno.core.application.port.out.event.PaymentEventPublisher;
 import org.juno.core.domain.event.transaction.PaymentCompletedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,17 +27,19 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * <p>Kafka send failures are logged but never rethrow - a publishing failure must never roll back
  * or affect the outcome of the originating transaction.
  */
+/** Publishes payment events to Kafka, after the surrounding database transaction commits. */
 @Component
-public class PaymentEventPublisher {
+public class KafkaPaymentEventPublisher implements PaymentEventPublisher {
 
-  private static final Logger log = LoggerFactory.getLogger(PaymentEventPublisher.class);
+  private static final Logger log = LoggerFactory.getLogger(KafkaPaymentEventPublisher.class);
 
   private final KafkaTemplate<String, Object> kafkaTemplate;
 
-  public PaymentEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
+  public KafkaPaymentEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
     this.kafkaTemplate = kafkaTemplate;
   }
 
+  @Override
   public void publishPaymentCompleted(PaymentCompletedEvent event) {
     if (TransactionSynchronizationManager.isSynchronizationActive()) {
       TransactionSynchronizationManager.registerSynchronization(

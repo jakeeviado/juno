@@ -6,12 +6,10 @@ package org.juno.core.application.service.fee;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Optional;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
-import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
-import org.juno.core.infrastructure.config.FeeConfigurationProperties;
-import org.juno.core.infrastructure.config.FeeConfigurationProperties.FeeRule;
+import org.juno.core.application.port.out.fee.FeeRuleProvider;
+import org.juno.core.domain.model.FeeRule;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,10 +19,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class FeeCalculationService implements FeeCalculationUseCase {
 
-  private final FeeConfigurationProperties feeConfigurationProperties;
+  private final FeeRuleProvider feeRuleProvider;
 
-  public FeeCalculationService(FeeConfigurationProperties feeConfigurationProperties) {
-    this.feeConfigurationProperties = feeConfigurationProperties;
+  public FeeCalculationService(FeeRuleProvider feeRuleProvider) {
+    this.feeRuleProvider = feeRuleProvider;
   }
 
   @Override
@@ -35,15 +33,10 @@ public class FeeCalculationService implements FeeCalculationUseCase {
       return BigDecimal.ZERO;
     }
 
-    PaymentGatewayProvider gatewayKey = context.gateway();
-    String providerCode = gatewayKey != null ? gatewayKey.getValue() : "";
-    String compositeKey = (providerCode + ":" + context.paymentMethod()).toLowerCase();
-
     FeeRule rule =
-        Optional.ofNullable(feeConfigurationProperties.gateways().get(compositeKey))
-            .or(() -> Optional.ofNullable(feeConfigurationProperties.gateways().get(providerCode)))
-            .map(typeMap -> typeMap.get(context.transactionType()))
-            .orElse(feeConfigurationProperties.defaultRule());
+        feeRuleProvider
+            .findRule(context.gateway(), context.paymentMethod(), context.transactionType())
+            .orElse(null);
 
     if (rule == null) {
       return BigDecimal.ZERO;

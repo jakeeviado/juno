@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
+import org.juno.core.domain.model.TransactionFilter;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
-import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,11 +28,11 @@ class GetTransactionHistoryServiceTest {
 
   @InjectMocks private GetTransactionHistoryService service;
 
-  private TransactionFilterQuery query;
+  private TransactionFilter query;
 
   @BeforeEach
   void setUp() {
-    query = new TransactionFilterQuery(UUID.randomUUID(), null, null, null, null, 0, 20);
+    query = new TransactionFilter(UUID.randomUUID(), null, null, null, null, 0, 20);
   }
 
   @Test

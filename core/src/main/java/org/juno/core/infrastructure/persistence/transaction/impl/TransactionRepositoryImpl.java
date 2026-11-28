@@ -11,9 +11,9 @@ import java.util.Optional;
 import java.util.UUID;
 import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
+import org.juno.core.domain.model.TransactionFilter;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.infrastructure.persistence.transaction.TransactionJpaRepository;
-import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -67,7 +67,7 @@ public class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @Override
-  public PagedResult<Transaction> findAll(TransactionFilterQuery query) {
+  public PagedResult<Transaction> findAll(TransactionFilter query) {
     Pageable pageable =
         PageRequest.of(query.page(), query.size(), Sort.by(Sort.Direction.DESC, "createdAt"));
 

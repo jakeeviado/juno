@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
+import org.juno.core.domain.model.TransactionFilter;
 
 /** Outbound domain repository port for {@link Transaction} persistence. */
 public interface TransactionRepository {
@@ -32,5 +32,5 @@ public interface TransactionRepository {
   Optional<Transaction> findByGatewayReferenceForUpdate(String gatewayRef);
 
   /** Retrieves a paginated list of transactions filtered by the specified criteria. */
-  PagedResult<Transaction> findAll(TransactionFilterQuery query);
+  PagedResult<Transaction> findAll(TransactionFilter query);
 }
