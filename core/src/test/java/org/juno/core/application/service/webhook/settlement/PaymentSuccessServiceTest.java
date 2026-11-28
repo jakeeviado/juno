@@ -21,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
+import org.juno.core.application.port.in.transaction.WithdrawalHoldUseCase;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
@@ -42,6 +43,7 @@ class PaymentSuccessServiceTest {
   @Mock private TransactionRepository transactionRepository;
   @Mock private LedgerRepository ledgerRepository;
   @Mock private WalletRepository walletRepository;
+  @Mock private WithdrawalHoldUseCase withdrawalHoldUseCase;
 
   @InjectMocks private PaymentSuccessService service;
 
@@ -120,5 +122,33 @@ class PaymentSuccessServiceTest {
 
     then(writeLedgerEntriesUseCase).should(never()).execute(any());
     then(walletRepository).should(never()).lockAllForUpdate(any());
+  }
+
+  @Test
+  @DisplayName("A successful withdrawal payout settles its hold instead of crediting the wallet")
+  void withdrawalSettlesItsHold() {
+    UUID floatId = UUID.randomUUID();
+    UUID feeId = UUID.randomUUID();
+    Transaction withdrawal =
+        Transaction.builder()
+            .id(UUID.randomUUID())
+            .walletId(UUID.randomUUID())
+            .type(TransactionType.WITHDRAWAL)
+            .status(TransactionStatus.PENDING)
+            .amount(new BigDecimal("100.00"))
+            .feeAmount(new BigDecimal("3.00"))
+            .currency("PHP")
+            .gatewayReference(GATEWAY_REF)
+            .build();
+    given(transactionRepository.findByGatewayReferenceForUpdate(GATEWAY_REF))
+        .willReturn(Optional.of(withdrawal));
+
+    service.handleSuccessfulPayment(new PaymentSuccessCommand(GATEWAY_REF, floatId, feeId));
+
+    then(withdrawalHoldUseCase).should().settle(withdrawal.getId(), floatId, feeId);
+    // the deposit path must not run: no credit to the withdrawing wallet, no status change here
+    then(writeLedgerEntriesUseCase).should(never()).execute(any());
+    then(walletRepository).should(never()).lockAllForUpdate(any());
+    then(transactionRepository).should(never()).save(any());
   }
 }

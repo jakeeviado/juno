@@ -21,6 +21,20 @@ The codebase is organized into five (5) modules.
 
 ---
 
+### Withdrawals reserve funds
+
+A withdrawal does not wait for the payout to move money out of the wallet. When it is created, `amount + fee` is moved from the wallet into an escrow **hold wallet** with an ordinary double-entry ledger movement, so the wallet's balance drops immediately and a second withdrawal (or a transfer) cannot spend the same funds. Because balances are derived from the ledger, no separate "available vs held" bookkeeping exists.
+
+| Step | Ledger movement | Withdrawal status |
+|------|-----------------|-------------------|
+| Created | wallet → hold (`amount + fee`) | `PENDING` |
+| Payout confirmed (webhook) | hold → gateway float (`amount`), hold → fee wallet (`fee`) | `COMPLETED` |
+| Payout failed or rejected | hold → wallet (`amount + fee`) | `FAILED` |
+
+The gateway call runs between two short database transactions, so no connection or row lock is held while waiting on the network (see `WithdrawService` and `WithdrawalHoldService`). The hold wallet id is `juno.withdrawal-hold-wallet-id` (created by migration `V2`).
+
+---
+
 ### Use Case Diagram
 
 Displays the use cases available in the system and their relationships to each actor.

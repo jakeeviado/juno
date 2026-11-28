@@ -8,152 +8,176 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
-import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
+import org.juno.core.application.port.in.transaction.WithdrawalHoldUseCase;
+import org.juno.core.application.result.transaction.WithdrawalReservation;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
+import org.juno.core.domain.exception.transaction.InsufficientFundsException;
+import org.juno.core.domain.exception.transaction.InvalidAmountException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
-import org.juno.core.domain.port.repository.ledger.LedgerRepository;
-import org.juno.core.domain.port.repository.transaction.TransactionRepository;
-import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 class WithdrawServiceTest {
 
-  private TransactionRepository transactionRepository;
+  private static final BigDecimal FEE = new BigDecimal("15.00");
+
+  private WithdrawalHoldUseCase holds;
   private FeeCalculationUseCase feeCalculationUseCase;
-  private TransactionValidator transactionValidator;
+  private PaymentGatewayClient gateway;
+  private TransactionValidator validator;
   private WithdrawService useCase;
+
+  private final UUID withdrawalId = UUID.randomUUID();
+  private Transaction pending;
 
   @BeforeEach
   void setUp() {
-    transactionRepository = mock(TransactionRepository.class);
-    LedgerRepository ledgerRepository = mock(LedgerRepository.class);
-    PaymentGatewayClient paymentGatewayClient = mock(PaymentGatewayClient.class);
+    holds = mock(WithdrawalHoldUseCase.class);
     feeCalculationUseCase = mock(FeeCalculationUseCase.class);
-    transactionValidator = mock(TransactionValidator.class);
+    gateway = mock(PaymentGatewayClient.class);
+    validator = mock(TransactionValidator.class);
+    useCase = new WithdrawService(holds, feeCalculationUseCase, gateway, validator);
 
-    useCase =
-        new WithdrawService(
-            transactionRepository,
-            ledgerRepository,
-            feeCalculationUseCase,
-            paymentGatewayClient,
-            transactionValidator);
+    pending = withdrawal(TransactionStatus.PENDING, null);
+    when(gateway.getProvider(anyString())).thenReturn(PaymentGatewayProvider.PAYMONGO);
+    when(feeCalculationUseCase.calculateFee(any())).thenReturn(FEE);
+    when(holds.reserve(any(), any(), any())).thenReturn(WithdrawalReservation.created(pending));
+    when(gateway.createPaymentIntent(any(), any(), any())).thenReturn("payout-ref-123");
+    when(holds.attachGatewayReference(withdrawalId, "payout-ref-123"))
+        .thenReturn(withdrawal(TransactionStatus.PENDING, "payout-ref-123"));
+  }
 
-    when(transactionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-    when(ledgerRepository.computeBalanceByWalletId(any())).thenReturn(new BigDecimal("1000.00"));
-    when(paymentGatewayClient.getProvider(anyString())).thenReturn(PaymentGatewayProvider.PAYMONGO);
-    when(paymentGatewayClient.createPaymentIntent(any(), any(), any()))
-        .thenReturn("payout-ref-123");
-    when(feeCalculationUseCase.calculateFee(any())).thenReturn(new BigDecimal("15.00"));
+  @AfterEach
+  void clearTransactionFlag() {
+    TransactionSynchronizationManager.setActualTransactionActive(false);
   }
 
   @Test
-  void savesTransactionWhenIdempotencyKeyIsNew() {
-    useCase.withdraw(buildCommand("200.00", UUID.randomUUID().toString()));
-
-    verify(transactionRepository, times(1)).save(any());
-  }
-
-  @Test
-  void replayReturnsOriginalTransactionWithoutSideEffects() {
-    WithdrawCommand command = buildCommand("200.00", "retry-key");
-    Transaction existing = buildTransaction();
-    when(transactionValidator.findIdempotentReplay(eq("retry-key"), any()))
-        .thenReturn(Optional.of(existing));
+  @DisplayName("Reserves first, then calls the gateway, then records the gateway reference")
+  void reservesBeforeCallingTheGatewayAndAttachesTheReference() {
+    WithdrawCommand command = command("200.00", "key-1");
 
     Transaction result = useCase.withdraw(command);
 
-    assertThat(result).isSameAs(existing);
-    verify(transactionRepository, never()).save(any());
-    verifyNoInteractions(feeCalculationUseCase);
+    InOrder order = inOrder(holds, gateway);
+    order.verify(holds).reserve(eq(command), eq(PaymentGatewayProvider.PAYMONGO), eq(FEE));
+    order
+        .verify(gateway)
+        .createPaymentIntent(command.amount(), command.currency(), command.source());
+    order.verify(holds).attachGatewayReference(withdrawalId, "payout-ref-123");
+    assertThat(result.getGatewayReference()).isEqualTo("payout-ref-123");
+    assertThat(result.getStatus()).isEqualTo(TransactionStatus.PENDING);
   }
 
   @Test
-  void throwsConflictWhenKeyIsReusedWithDifferentDetails() {
-    String key = "duplicate-key";
-    Transaction existing = buildTransaction();
-    doThrow(new IdempotencyConflictException(existing))
-        .when(transactionValidator)
-        .findIdempotentReplay(eq(key), any());
+  @DisplayName("A replayed request returns the original and never calls the gateway again")
+  void replayDoesNotTouchTheGateway() {
+    Transaction original = withdrawal(TransactionStatus.PENDING, "payout-ref-original");
+    when(holds.reserve(any(), any(), any())).thenReturn(WithdrawalReservation.replayOf(original));
 
-    assertThatThrownBy(() -> useCase.withdraw(buildCommand("200.00", key)))
-        .isInstanceOf(IdempotencyConflictException.class)
-        .extracting(ex -> ((IdempotencyConflictException) ex).getOriginalTransaction())
-        .isEqualTo(existing);
+    Transaction result = useCase.withdraw(command("200.00", "retry-key"));
 
-    verify(transactionRepository, never()).save(any());
+    assertThat(result).isSameAs(original);
+    verify(gateway, never()).createPaymentIntent(any(), any(), any());
+    verify(holds, never()).attachGatewayReference(any(), any());
+    verify(holds, never()).release(any());
   }
 
   @Test
-  void savedTransactionHasCorrectType() {
-    ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+  @DisplayName("If the gateway rejects the payout the hold is released and the error propagates")
+  void gatewayFailureReleasesTheHold() {
+    RuntimeException boom = new RuntimeException("gateway down");
+    when(gateway.createPaymentIntent(any(), any(), any())).thenThrow(boom);
 
-    useCase.withdraw(buildCommand("200.00", UUID.randomUUID().toString()));
+    assertThatThrownBy(() -> useCase.withdraw(command("200.00", "key-2"))).isSameAs(boom);
 
-    verify(transactionRepository).save(captor.capture());
-    assertThat(captor.getValue().getType()).isEqualTo(TransactionType.WITHDRAWAL);
+    verify(holds).release(withdrawalId);
+    verify(holds, never()).attachGatewayReference(any(), any());
   }
 
   @Test
-  void savedTransactionHasPendingStatus() {
-    ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+  @DisplayName(
+      "If releasing also fails, the gateway error still propagates, with the other attached")
+  void failedReleaseKeepsTheOriginalError() {
+    RuntimeException gatewayFailure = new RuntimeException("gateway down");
+    RuntimeException releaseFailure = new RuntimeException("db down");
+    when(gateway.createPaymentIntent(any(), any(), any())).thenThrow(gatewayFailure);
+    doThrow(releaseFailure).when(holds).release(withdrawalId);
 
-    useCase.withdraw(buildCommand("200.00", UUID.randomUUID().toString()));
-
-    verify(transactionRepository).save(captor.capture());
-    assertThat(captor.getValue().getStatus()).isEqualTo(TransactionStatus.PENDING);
+    assertThatThrownBy(() -> useCase.withdraw(command("200.00", "key-3")))
+        .isSameAs(gatewayFailure)
+        .hasSuppressedException(releaseFailure);
   }
 
   @Test
-  void savedTransactionPreservesAmount() {
-    ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-    BigDecimal amount = new BigDecimal("350.00");
+  @DisplayName("Funds problems from the reservation propagate and the gateway is never called")
+  void insufficientFundsNeverReachesTheGateway() {
+    when(holds.reserve(any(), any(), any())).thenThrow(new InsufficientFundsException());
 
-    useCase.withdraw(buildCommand(amount, UUID.randomUUID().toString()));
+    assertThatThrownBy(() -> useCase.withdraw(command("200.00", "key-4")))
+        .isInstanceOf(InsufficientFundsException.class);
 
-    verify(transactionRepository).save(captor.capture());
-    assertThat(captor.getValue().getAmount()).isEqualByComparingTo(amount);
+    verify(gateway, never()).createPaymentIntent(any(), any(), any());
   }
 
   @Test
-  void savedTransactionHasCalculatedFeeAmountAndGatewayProvider() {
-    ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+  @DisplayName("Reusing a key for a different request is a conflict and the gateway is not called")
+  void idempotencyConflictPropagates() {
+    when(holds.reserve(any(), any(), any()))
+        .thenThrow(new IdempotencyConflictException(withdrawal(TransactionStatus.PENDING, "x")));
 
-    useCase.withdraw(buildCommand("200.00", UUID.randomUUID().toString()));
+    assertThatThrownBy(() -> useCase.withdraw(command("200.00", "dup")))
+        .isInstanceOf(IdempotencyConflictException.class);
 
-    verify(transactionRepository).save(captor.capture());
-    Transaction saved = captor.getValue();
-
-    assertThat(saved.getFeeAmount()).isEqualByComparingTo(new BigDecimal("15.00"));
-    assertThat(saved.getGatewayProvider()).isEqualTo("paymongo");
-    assertThat(saved.getGatewayReference()).isEqualTo("payout-ref-123");
+    verify(gateway, never()).createPaymentIntent(any(), any(), any());
   }
 
   @Test
-  void feeCalculationServiceIsCalledWithCorrectContext() {
+  @DisplayName("A non-positive amount is rejected before anything is reserved")
+  void invalidAmountIsRejectedUpFront() {
+    doThrow(new InvalidAmountException()).when(validator).validatePositiveAmount(any());
+
+    assertThatThrownBy(() -> useCase.withdraw(command("0.00", "key-5")))
+        .isInstanceOf(InvalidAmountException.class);
+
+    verifyNoInteractions(holds);
+  }
+
+  @Test
+  @DisplayName("The fee is calculated for this withdrawal's provider, method, type and amount")
+  void feeIsCalculatedWithTheWithdrawalContext() {
+    WithdrawCommand command = command("200.00", "key-6");
     ArgumentCaptor<FeeCalculationContext> captor =
         ArgumentCaptor.forClass(FeeCalculationContext.class);
-    WithdrawCommand command = buildCommand("200.00", UUID.randomUUID().toString());
 
     useCase.withdraw(command);
 
     verify(feeCalculationUseCase).calculateFee(captor.capture());
     FeeCalculationContext context = captor.getValue();
-
     assertThat(context.gateway()).isEqualTo(PaymentGatewayProvider.PAYMONGO);
     assertThat(context.paymentMethod()).isEqualTo("bank_transfer");
     assertThat(context.transactionType()).isEqualTo(TransactionType.WITHDRAWAL);
@@ -162,46 +186,34 @@ class WithdrawServiceTest {
   }
 
   @Test
-  void validatorIsCalledForValidationsAndSufficientFundsIncludingFee() {
-    WithdrawCommand command = buildCommand("200.00", UUID.randomUUID().toString());
+  @DisplayName("Refuses to run inside a caller's transaction, which would hold locks over the call")
+  void refusesToRunInsideATransaction() {
+    TransactionSynchronizationManager.setActualTransactionActive(true);
 
-    useCase.withdraw(command);
+    assertThatThrownBy(() -> useCase.withdraw(command("200.00", "key-7")))
+        .isInstanceOf(IllegalStateException.class);
 
-    verify(transactionValidator, times(1))
-        .findIdempotentReplay(
-            command.idempotencyKey(),
-            new IdempotentRequest(
-                TransactionType.WITHDRAWAL,
-                command.walletId(),
-                null,
-                command.amount(),
-                command.currency()));
-    verify(transactionValidator, times(1)).validateWalletActive(command.walletId());
-    verify(transactionValidator, times(1)).validatePositiveAmount(command.amount());
-
-    // Validates that balance covers principal ($200.00) + fee ($15.00) = $215.00
-    verify(transactionValidator, times(1))
-        .validateSufficientFunds(new BigDecimal("1000.00"), new BigDecimal("215.00"));
+    verifyNoInteractions(holds);
+    verify(gateway, never()).createPaymentIntent(any(), any(), any());
   }
 
-  private WithdrawCommand buildCommand(String amount, String idempotencyKey) {
-    return buildCommand(new BigDecimal(amount), idempotencyKey);
+  private WithdrawCommand command(String amount, String idempotencyKey) {
+    return new WithdrawCommand(
+        UUID.randomUUID(), new BigDecimal(amount), "PHP", idempotencyKey, "bank_transfer");
   }
 
-  private WithdrawCommand buildCommand(BigDecimal amount, String idempotencyKey) {
-    return new WithdrawCommand(UUID.randomUUID(), amount, "PHP", idempotencyKey, "bank_transfer");
-  }
-
-  private Transaction buildTransaction() {
+  private Transaction withdrawal(TransactionStatus status, String gatewayReference) {
     return Transaction.builder()
-        .idempotencyKey("duplicate-key")
+        .id(withdrawalId)
+        .idempotencyKey("key")
         .walletId(UUID.randomUUID())
         .type(TransactionType.WITHDRAWAL)
-        .status(TransactionStatus.PENDING)
+        .status(status)
         .amount(new BigDecimal("200.00"))
-        .feeAmount(new BigDecimal("15.00"))
+        .feeAmount(FEE)
         .currency("PHP")
         .gatewayProvider("paymongo")
+        .gatewayReference(gatewayReference)
         .build();
   }
 }

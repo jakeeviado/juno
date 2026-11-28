@@ -38,6 +38,8 @@ spring:
 
 juno:
   fee-wallet-id: ${JUNO_FEE_WALLET_ID:00000000-0000-0000-0000-000000000001}
+  # Escrow wallet that holds funds reserved for pending withdrawals (see WithdrawalHoldService)
+  withdrawal-hold-wallet-id: ${JUNO_WITHDRAWAL_HOLD_WALLET_ID:00000000-0000-0000-0000-000000000002}
 
 paymongo:
   secret-key: ${PAYMONGO_SECRET_KEY}

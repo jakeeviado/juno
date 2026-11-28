@@ -9,9 +9,11 @@ import java.util.Arrays;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
+import org.juno.core.application.port.in.transaction.WithdrawalHoldUseCase;
 import org.juno.core.application.port.in.webhook.settlement.PaymentSuccessUseCase;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
+import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.exception.layers.domain.EntityNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
@@ -25,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Application service for processing successful payment intent notifications.
  *
  * <p>Updates transaction statuses to completed and records ledger entries for net principal
- * settlement and fee distribution.
+ * settlement and fee distribution. Withdrawals are settled from their funds hold instead, see
+ * {@link WithdrawalHoldUseCase#settle}.
  */
 @Service
 public class PaymentSuccessService implements PaymentSuccessUseCase {
@@ -35,16 +38,19 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
   private final TransactionRepository transactionRepository;
   private final LedgerRepository ledgerRepository;
   private final WalletRepository walletRepository;
+  private final WithdrawalHoldUseCase withdrawalHoldUseCase;
 
   public PaymentSuccessService(
       WriteLedgerEntriesUseCase writeLedgerEntriesUseCase,
       TransactionRepository transactionRepository,
       LedgerRepository ledgerRepository,
-      WalletRepository walletRepository) {
+      WalletRepository walletRepository,
+      WithdrawalHoldUseCase withdrawalHoldUseCase) {
     this.writeLedgerEntriesUseCase = writeLedgerEntriesUseCase;
     this.transactionRepository = transactionRepository;
     this.ledgerRepository = ledgerRepository;
     this.walletRepository = walletRepository;
+    this.withdrawalHoldUseCase = withdrawalHoldUseCase;
   }
 
   @Transactional
@@ -62,6 +68,14 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
                       command.gatewayReference());
                   return new EntityNotFoundException();
                 });
+
+    if (transaction.getType() == TransactionType.WITHDRAWAL) {
+      // The money already left the wallet when the withdrawal was reserved; this confirms the
+      // payout and drains the hold. It is a no-op unless the withdrawal is still PENDING.
+      withdrawalHoldUseCase.settle(
+          transaction.getId(), command.sourceFloatWalletId(), command.feeWalletId());
+      return;
+    }
 
     if (transaction.getStatus() == TransactionStatus.COMPLETED) {
       log.info(
