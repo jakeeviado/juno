@@ -83,6 +83,15 @@ public class TransactionValidator {
     }
   }
 
+  /** Validates that the currency on the request is the currency of the given wallet. */
+  public void validateRequestCurrency(UUID walletId, String currency) {
+    Wallet wallet = walletRepository.findById(walletId).orElseThrow(WalletNotFoundException::new);
+
+    if (currency == null || !wallet.getCurrency().name().equalsIgnoreCase(currency)) {
+      throw new WalletCurrencyMismatchException();
+    }
+  }
+
   public void validateNotSameWallet(UUID sourceWalletId, UUID targetWalletId) {
     if (sourceWalletId.equals(targetWalletId)) {
       throw new SameWalletTransferException();

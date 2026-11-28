@@ -4,6 +4,7 @@
  */
 package org.juno.core.domain.port.repository.wallet;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 import org.juno.core.domain.entity.wallet.Wallet;
@@ -21,4 +22,11 @@ public interface WalletRepository {
 
   /** Finds a wallet by its unique ID. */
   Optional<Wallet> findById(UUID id);
+
+  /**
+   * Takes pessimistic write locks on the given wallets until the current transaction ends. Null ids
+   * are ignored. Locks are always acquired in ascending id order so concurrent callers cannot
+   * deadlock on each other. Must be called inside a transaction.
+   */
+  void lockAllForUpdate(Collection<UUID> walletIds);
 }

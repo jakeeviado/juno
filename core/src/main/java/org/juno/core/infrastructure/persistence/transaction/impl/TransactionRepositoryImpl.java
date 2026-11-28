@@ -47,6 +47,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @Override
+  public Optional<Transaction> findByIdForUpdate(UUID id) {
+    return transactionJpaRepository.findByIdForUpdate(id);
+  }
+
+  @Override
   public Optional<Transaction> findByIdempotencyKey(String idempotencyKey) {
     return transactionJpaRepository.findByIdempotencyKey(idempotencyKey);
   }
@@ -54,6 +59,11 @@ public class TransactionRepositoryImpl implements TransactionRepository {
   @Override
   public Optional<Transaction> findByGatewayReference(String gatewayRef) {
     return transactionJpaRepository.findByGatewayReference(gatewayRef);
+  }
+
+  @Override
+  public Optional<Transaction> findByGatewayReferenceForUpdate(String gatewayRef) {
+    return transactionJpaRepository.findByGatewayReferenceForUpdate(gatewayRef);
   }
 
   @Override

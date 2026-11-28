@@ -18,10 +18,11 @@ public interface LedgerJpaRepository extends JpaRepository<LedgerEntry, UUID> {
   /**
    * Computes the current balance of a wallet by retrieving the most recent ledger entry's balance.
    *
-   * <p>Returns {@link BigDecimal#ZERO} via COALESCE if no ledger entries exist for the wallet.
+   * <p>Returns {@code null} if no ledger entries exist for the wallet (COALESCE only applies to an
+   * existing row). Go through {@code LedgerRepository}, which maps that case to zero.
    *
    * @param walletId the unique identifier of the wallet
-   * @return the computed balance amount
+   * @return the latest balance, or {@code null} when the wallet has no entries
    */
   @Query(
       """

@@ -5,6 +5,7 @@
 package org.juno.core.application.service.webhook.settlement;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.command.webhook.PaymentSuccessCommand;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
@@ -14,6 +15,7 @@ import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.exception.layers.domain.EntityNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -32,14 +34,17 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
   private final WriteLedgerEntriesUseCase writeLedgerEntriesUseCase;
   private final TransactionRepository transactionRepository;
   private final LedgerRepository ledgerRepository;
+  private final WalletRepository walletRepository;
 
   public PaymentSuccessService(
       WriteLedgerEntriesUseCase writeLedgerEntriesUseCase,
       TransactionRepository transactionRepository,
-      LedgerRepository ledgerRepository) {
+      LedgerRepository ledgerRepository,
+      WalletRepository walletRepository) {
     this.writeLedgerEntriesUseCase = writeLedgerEntriesUseCase;
     this.transactionRepository = transactionRepository;
     this.ledgerRepository = ledgerRepository;
+    this.walletRepository = walletRepository;
   }
 
   @Transactional
@@ -49,7 +54,7 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
 
     Transaction transaction =
         transactionRepository
-            .findByGatewayReference(command.gatewayReference())
+            .findByGatewayReferenceForUpdate(command.gatewayReference())
             .orElseThrow(
                 () -> {
                   log.error(
@@ -72,6 +77,16 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
     // Calculate the net amount to be credited to the target wallet
     BigDecimal netAmount = transaction.getAmount().subtract(feeAmount);
 
+    boolean chargesFee = feeAmount.compareTo(BigDecimal.ZERO) > 0 && command.feeWalletId() != null;
+
+    // The transaction row is already locked, so a duplicate webhook waits here and then sees
+    // COMPLETED. Lock the wallets too before reading balances.
+    walletRepository.lockAllForUpdate(
+        Arrays.asList(
+            command.sourceFloatWalletId(),
+            transaction.getWalletId(),
+            chargesFee ? command.feeWalletId() : null));
+
     BigDecimal sourceBalance =
         ledgerRepository.computeBalanceByWalletId(command.sourceFloatWalletId());
     BigDecimal destBalance = ledgerRepository.computeBalanceByWalletId(transaction.getWalletId());
@@ -86,7 +101,7 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
             sourceBalance,
             destBalance));
 
-    if (feeAmount.compareTo(BigDecimal.ZERO) > 0 && command.feeWalletId() != null) {
+    if (chargesFee) {
       BigDecimal feeWalletBalance =
           ledgerRepository.computeBalanceByWalletId(command.feeWalletId());
       writeLedgerEntriesUseCase.execute(
@@ -96,7 +111,8 @@ public class PaymentSuccessService implements PaymentSuccessUseCase {
               command.feeWalletId(),
               feeAmount,
               transaction.getCurrency(),
-              sourceBalance,
+              // the float wallet already paid netAmount in the entry above; chain from there
+              sourceBalance.subtract(netAmount),
               feeWalletBalance));
     }
 
