@@ -14,6 +14,7 @@ import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
 import org.juno.core.domain.port.repository.webhook.WebhookRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,7 @@ public class PaymongoWebhookProcessorImpl extends AbstractPaymentWebhookProcesso
   public PaymongoWebhookProcessorImpl(
       WebhookRepository webhookRepository,
       ApplicationEventPublisher eventPublisher,
-      Map<String, WebhookEventHandler> eventHandlerMap) {
+      @Qualifier("webhookHandlerMap") Map<String, WebhookEventHandler> eventHandlerMap) {
     super(webhookRepository, eventHandlerMap);
     this.eventPublisher = eventPublisher;
     this.webhookRepository = webhookRepository;

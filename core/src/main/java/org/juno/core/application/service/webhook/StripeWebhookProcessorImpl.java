@@ -14,6 +14,7 @@ import org.juno.core.application.port.out.webhook.WebhookEventHandler;
 import org.juno.core.domain.entity.webhook.PaymentGatewayWebhook;
 import org.juno.core.domain.event.webhook.PaymentWebhookReceivedEvent;
 import org.juno.core.domain.port.repository.webhook.WebhookRepository;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,7 @@ public class StripeWebhookProcessorImpl extends AbstractPaymentWebhookProcessor
 
   public StripeWebhookProcessorImpl(
       WebhookRepository webhookRepository,
-      Map<String, WebhookEventHandler> handlers,
+      @Qualifier("webhookHandlerMap") Map<String, WebhookEventHandler> handlers,
       ApplicationEventPublisher eventPublisher) {
     super(webhookRepository, handlers);
     this.eventPublisher = eventPublisher;

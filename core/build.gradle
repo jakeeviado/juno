@@ -69,10 +69,9 @@ dependencies {
     testImplementation 'org.mockito:mockito-core'
     testImplementation 'com.tngtech.archunit:archunit:1.4.1'
     testImplementation 'com.h2database:h2'
-    testImplementation platform('org.testcontainers:testcontainers-bom:1.20.4')
-    testImplementation 'org.testcontainers:postgresql'
-    testImplementation 'org.testcontainers:kafka'
-    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.awaitility:awaitility'
+    // Versions come from Spring Boot's dependency management (Testcontainers 2.x)
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
 }
 
 tasks.withType(Test).configureEach {
