@@ -18,8 +18,10 @@ import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /** Paymongo adapter responsible for handling successful payment paid webhook events. */
+@Component
 public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
 
   private static final Logger log = LoggerFactory.getLogger(PaymongoPaymentPaidAdapter.class);
@@ -72,12 +74,21 @@ public class PaymongoPaymentPaidAdapter implements WebhookEventHandler {
       PaymongoEventPayload eventPayload =
           objectMapper.readValue(webhook.getPayload(), PaymongoEventPayload.class);
       PaymentSuccessCommand paidCommand =
-          new PaymentSuccessCommand(eventPayload.data().id(), paymongoFloatWalletId, feeWalletId);
+          new PaymentSuccessCommand(
+              requirePaymentIntentId(eventPayload), paymongoFloatWalletId, feeWalletId);
       paymentSuccessUseCase.handleSuccessfulPayment(paidCommand);
     } catch (JsonMappingException e) {
       log.error("Failed to map Paymongo webhook payload: {}", e.getMessage(), e);
     } catch (JsonProcessingException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  private static String requirePaymentIntentId(PaymongoEventPayload payload) {
+    String paymentIntentId = payload.paymentIntentId();
+    if (paymentIntentId == null || paymentIntentId.isBlank()) {
+      throw new IllegalStateException("PayMongo payment.paid event has no payment_intent_id");
+    }
+    return paymentIntentId;
   }
 }

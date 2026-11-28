@@ -6,6 +6,7 @@ package org.juno.core.infrastructure.web.controller.webhook;
 
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.application.port.in.webhook.PaymongoWebhookUseCase;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.juno.core.infrastructure.util.security.PaymongoSignatureVerifier;
@@ -56,7 +57,7 @@ public class PaymongoWebhookController {
 
       IngestWebhookCommand command =
           new IngestWebhookCommand(
-              "PAYMONGO",
+              PaymentGatewayProvider.PAYMONGO.getValue(),
               eventPayload.data().id(),
               eventPayload.data().attributes().type(),
               payload);

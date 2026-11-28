@@ -14,10 +14,12 @@ import org.juno.core.infrastructure.gateway.paymongo.constant.PaymongoEventTypes
 import org.juno.core.infrastructure.gateway.paymongo.dto.PaymongoEventPayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 
 /** Paymongo adapter responsible for processing payment failure webhook events. */
+@Component
 public class PaymongoPaymentFailedAdapter implements WebhookEventHandler {
 
   private static final Logger log = LoggerFactory.getLogger(PaymongoPaymentFailedAdapter.class);
@@ -61,10 +63,19 @@ public class PaymongoPaymentFailedAdapter implements WebhookEventHandler {
     try {
       PaymongoEventPayload eventPayload =
           objectMapper.readValue(webhook.getPayload(), PaymongoEventPayload.class);
-      PaymentFailureCommand command = new PaymentFailureCommand(eventPayload.data().id());
+      PaymentFailureCommand command =
+          new PaymentFailureCommand(requirePaymentIntentId(eventPayload));
       paymentFailureUseCase.handleFailure(command);
     } catch (JacksonException e) {
       throw new RuntimeException(e);
     }
+  }
+
+  private static String requirePaymentIntentId(PaymongoEventPayload payload) {
+    String paymentIntentId = payload.paymentIntentId();
+    if (paymentIntentId == null || paymentIntentId.isBlank()) {
+      throw new IllegalStateException("PayMongo payment.failed event has no payment_intent_id");
+    }
+    return paymentIntentId;
   }
 }

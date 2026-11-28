@@ -9,6 +9,7 @@ import com.stripe.model.Event;
 import com.stripe.net.Webhook;
 import org.juno.core.application.command.webhook.IngestWebhookCommand;
 import org.juno.core.application.port.in.webhook.StripeWebhookUseCase;
+import org.juno.core.domain.enums.gateway.PaymentGatewayProvider;
 import org.juno.core.domain.exception.webhook.WebhookSignatureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +46,8 @@ public class StripeWebhookController {
     }
 
     IngestWebhookCommand command =
-        new IngestWebhookCommand("STRIPE", event.getId(), event.getType(), payload);
+        new IngestWebhookCommand(
+            PaymentGatewayProvider.STRIPE.getValue(), event.getId(), event.getType(), payload);
 
     stripeWebhookUseCase.receiveEvent(command);
     return ResponseEntity.ok().build();
