@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.exception.transaction.IdempotencyConflictException;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.mockito.ArgumentCaptor;
 
@@ -67,29 +69,26 @@ class DepositServiceTest {
   }
 
   @Test
-  void throwsDuplicateExceptionWhenIdempotencyKeyExists() {
-    String key = "duplicate-key";
-    doThrow(new IdempotencyConflictException())
-        .when(transactionValidator)
-        .validateIdempotencyKey(key);
+  void replayReturnsOriginalTransactionWithoutSideEffects() {
+    DepositCommand command = buildCommand();
+    Transaction existing = buildTransaction();
+    when(transactionValidator.findIdempotentReplay(eq(command.idempotencyKey()), any()))
+        .thenReturn(Optional.of(existing));
 
-    assertThatThrownBy(
-            () ->
-                useCase.deposit(
-                    new DepositCommand(
-                        UUID.randomUUID(), new BigDecimal("500.00"), "PHP", key, "GCASH")))
-        .isInstanceOf(IdempotencyConflictException.class);
+    Transaction result = useCase.deposit(command);
 
+    assertThat(result).isSameAs(existing);
     verify(transactionRepository, never()).save(any());
+    verifyNoInteractions(paymentGatewayClient, feeCalculationUseCase);
   }
 
   @Test
-  void exceptionCarriesOriginalTransaction() {
+  void throwsConflictWhenKeyIsReusedWithDifferentDetails() {
     String key = "duplicate-key";
     Transaction existing = buildTransaction();
     doThrow(new IdempotencyConflictException(existing))
         .when(transactionValidator)
-        .validateIdempotencyKey(key);
+        .findIdempotentReplay(eq(key), any());
 
     assertThatThrownBy(
             () ->
@@ -99,6 +98,9 @@ class DepositServiceTest {
         .isInstanceOf(IdempotencyConflictException.class)
         .extracting(ex -> ((IdempotencyConflictException) ex).getOriginalTransaction())
         .isEqualTo(existing);
+
+    verify(transactionRepository, never()).save(any());
+    verifyNoInteractions(paymentGatewayClient);
   }
 
   @Test
@@ -171,7 +173,15 @@ class DepositServiceTest {
     DepositCommand command = buildCommand();
     useCase.deposit(command);
 
-    verify(transactionValidator, times(1)).validateIdempotencyKey(command.idempotencyKey());
+    verify(transactionValidator, times(1))
+        .findIdempotentReplay(
+            command.idempotencyKey(),
+            new IdempotentRequest(
+                TransactionType.DEPOSIT,
+                command.walletId(),
+                null,
+                command.amount(),
+                command.currency()));
     verify(transactionValidator, times(1)).validateWalletActive(command.walletId());
     verify(transactionValidator, times(1)).validatePositiveAmount(command.amount());
     verify(transactionValidator, times(1))

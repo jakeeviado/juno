@@ -13,6 +13,8 @@ import org.juno.core.infrastructure.web.common.ApiError;
 import org.juno.core.infrastructure.web.common.ApiResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -48,6 +50,24 @@ public class GlobalExceptionHandler {
     ApiError error = new ApiError(ErrorCode.VALIDATION_FAILED, "Invalid request", details);
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(ApiResponse.error(error, request.getRequestURI()));
+  }
+
+  /**
+   * Two requests with the same idempotency key raced and the database's unique constraint let only
+   * one through. The loser gets 409 and can retry, which then replays the winner's result. Any
+   * other integrity violation is unexpected and handled like any other server error.
+   */
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity<ApiResponse<?>> handleDataIntegrity(
+      DataIntegrityViolationException ex, HttpServletRequest request) {
+    String cause = NestedExceptionUtils.getMostSpecificCause(ex).getMessage();
+    if (cause != null && cause.contains("idempotency_key")) {
+      ErrorCode code = ErrorCode.REQUEST_IN_PROGRESS;
+      ApiError error = new ApiError(code, code.getDefaultMessage(), null);
+      return ResponseEntity.status(code.getStatus())
+          .body(ApiResponse.error(error, request.getRequestURI()));
+    }
+    return handleUnexpected(ex, request);
   }
 
   /** Catches everything else (logs full stack trace) */

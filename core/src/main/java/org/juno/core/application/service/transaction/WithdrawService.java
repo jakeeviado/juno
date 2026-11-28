@@ -5,6 +5,7 @@
 package org.juno.core.application.service.transaction;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.WithdrawCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
@@ -16,6 +17,7 @@ import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,7 +53,19 @@ public class WithdrawService implements WithdrawUseCase {
   @Override
   @Transactional
   public Transaction withdraw(WithdrawCommand withdrawCommand) {
-    validator.validateIdempotencyKey(withdrawCommand.idempotencyKey());
+    Optional<Transaction> replay =
+        validator.findIdempotentReplay(
+            withdrawCommand.idempotencyKey(),
+            new IdempotentRequest(
+                TransactionType.WITHDRAWAL,
+                withdrawCommand.walletId(),
+                null,
+                withdrawCommand.amount(),
+                withdrawCommand.currency()));
+    if (replay.isPresent()) {
+      return replay.get();
+    }
+
     validator.validateWalletActive(withdrawCommand.walletId());
     validator.validatePositiveAmount(withdrawCommand.amount());
 

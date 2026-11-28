@@ -1,0 +1,7 @@
+# Local development only. Activate with: SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+spring:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true

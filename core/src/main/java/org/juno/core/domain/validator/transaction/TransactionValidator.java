@@ -5,7 +5,10 @@
 package org.juno.core.domain.validator.transaction;
 
 import java.math.BigDecimal;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
+import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.entity.wallet.Wallet;
 import org.juno.core.domain.enums.wallet.WalletStatus;
 import org.juno.core.domain.exception.transaction.DepositAmountInsufficientException;
@@ -36,14 +39,34 @@ public class TransactionValidator {
     this.walletRepository = walletRepository;
   }
 
-  /** Validates that no transaction has already been recorded for the given idempotency key. */
-  public void validateIdempotencyKey(String idempotencyKey) {
-    transactionRepository
+  /**
+   * Looks up a transaction already recorded under the idempotency key.
+   *
+   * <p>If one exists and was created by the same request, it is returned so the caller can replay
+   * the original result instead of moving money twice. If the key was reused for a different
+   * request, the key is being misused and {@link IdempotencyConflictException} is thrown.
+   *
+   * @return the original transaction for a replay, or empty if the key is new
+   */
+  public Optional<Transaction> findIdempotentReplay(
+      String idempotencyKey, IdempotentRequest request) {
+    return transactionRepository
         .findByIdempotencyKey(idempotencyKey)
-        .ifPresent(
+        .map(
             existing -> {
-              throw new IdempotencyConflictException();
+              if (!isSameRequest(existing, request)) {
+                throw new IdempotencyConflictException(existing);
+              }
+              return existing;
             });
+  }
+
+  private static boolean isSameRequest(Transaction existing, IdempotentRequest request) {
+    return existing.getType() == request.type()
+        && Objects.equals(existing.getWalletId(), request.walletId())
+        && Objects.equals(existing.getTargetWalletId(), request.targetWalletId())
+        && existing.getAmount().compareTo(request.amount()) == 0
+        && existing.getCurrency().equalsIgnoreCase(request.currency());
   }
 
   public void validateWalletActive(UUID walletId) {

@@ -21,7 +21,8 @@ public interface DepositUseCase {
    *
    * @param depositCommand deposit command payload.
    * @return newly created {@link Transaction} in {@code PENDING} status.
-   * @throws IdempotencyConflictException if a transaction with the given idempotency key exists.
+   * @throws IdempotencyConflictException if the idempotency key was already used for a different
+   *     request. A retry of the same request returns the original transaction instead.
    */
   Transaction deposit(DepositCommand depositCommand);
 }

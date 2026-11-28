@@ -11,6 +11,7 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,7 @@ import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
+import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.mockito.ArgumentCaptor;
@@ -96,18 +98,36 @@ class TransferServiceTest {
   }
 
   @Test
-  void throwsDuplicateExceptionWhenIdempotencyKeyExists() {
-    String key = "duplicate-key";
-    doThrow(new IdempotencyConflictException())
-        .when(transactionValidator)
-        .validateIdempotencyKey(key);
+  void replayReturnsOriginalTransactionWithoutSideEffects() {
+    String key = "retry-key";
+    Transaction existing = buildTransaction();
+    when(transactionValidator.findIdempotentReplay(eq(key), any()))
+        .thenReturn(Optional.of(existing));
 
-    assertThatThrownBy(
-            () ->
-                useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key)))
-        .isInstanceOf(IdempotencyConflictException.class);
+    Transaction result =
+        useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key));
 
+    assertThat(result).isSameAs(existing);
     verify(transactionRepository, never()).save(any());
+    verify(writeLedgerEntriesUseCase, never()).execute(any());
+    verifyNoInteractions(walletRepository, feeCalculationUseCase);
+  }
+
+  @Test
+  void replayFoundAfterTakingLocksStillReturnsOriginalTransaction() {
+    String key = "racing-key";
+    Transaction existing = buildTransaction();
+    // not committed yet when we first look, committed by the time we hold the wallet locks
+    when(transactionValidator.findIdempotentReplay(eq(key), any()))
+        .thenReturn(Optional.empty(), Optional.of(existing));
+
+    Transaction result =
+        useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key));
+
+    assertThat(result).isSameAs(existing);
+    verify(walletRepository).lockAllForUpdate(any());
+    verify(transactionRepository, never()).save(any());
+    verify(writeLedgerEntriesUseCase, never()).execute(any());
   }
 
   @Test
@@ -284,7 +304,8 @@ class TransferServiceTest {
 
     useCase.transfer(buildCommand(UUID.randomUUID(), UUID.randomUUID(), "100.00", key));
 
-    verify(transactionValidator, times(1)).validateIdempotencyKey(key);
+    // checked before the wallet locks (fast path) and again after them (race)
+    verify(transactionValidator, times(2)).findIdempotentReplay(eq(key), any());
   }
 
   @Test
@@ -296,7 +317,7 @@ class TransferServiceTest {
     useCase.transfer(buildCommand(sourceId, targetId, "100.00", key));
 
     var inOrder = inOrder(transactionValidator);
-    inOrder.verify(transactionValidator).validateIdempotencyKey(key);
+    inOrder.verify(transactionValidator).findIdempotentReplay(eq(key), any());
     inOrder.verify(transactionValidator).validateNotSameWallet(sourceId, targetId);
     inOrder.verify(transactionValidator).validatePositiveAmount(new BigDecimal("100.00"));
     inOrder.verify(transactionValidator).validateCurrencyMatch(sourceId, targetId);
@@ -324,12 +345,12 @@ class TransferServiceTest {
   }
 
   @Test
-  void exceptionCarriesOriginalTransaction() {
+  void throwsConflictWhenKeyIsReusedWithDifferentDetails() {
     String key = "duplicate-key";
     Transaction existing = buildTransaction();
     doThrow(new IdempotencyConflictException(existing))
         .when(transactionValidator)
-        .validateIdempotencyKey(key);
+        .findIdempotentReplay(eq(key), any());
 
     assertThatThrownBy(
             () ->
@@ -337,6 +358,8 @@ class TransferServiceTest {
         .isInstanceOf(IdempotencyConflictException.class)
         .extracting(ex -> ((IdempotencyConflictException) ex).getOriginalTransaction())
         .isEqualTo(existing);
+
+    verify(transactionRepository, never()).save(any());
   }
 
   @Test
@@ -457,6 +480,20 @@ class TransferServiceTest {
         .isInstanceOf(InsufficientFundsException.class);
 
     verify(eventPublisher, never()).publishPaymentCompleted(any());
+  }
+
+  @Test
+  void idempotencyLookupCarriesTheTransferDetails() {
+    UUID sourceId = UUID.randomUUID();
+    UUID targetId = UUID.randomUUID();
+
+    useCase.transfer(buildCommand(sourceId, targetId, "100.00", "key-1"));
+
+    verify(transactionValidator, times(2))
+        .findIdempotentReplay(
+            "key-1",
+            new IdempotentRequest(
+                TransactionType.TRANSFER, sourceId, targetId, new BigDecimal("100.00"), "PHP"));
   }
 
   @Test

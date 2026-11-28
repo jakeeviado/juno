@@ -5,6 +5,7 @@
 package org.juno.core.application.service.transaction;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import org.juno.core.application.command.fee.FeeCalculationContext;
 import org.juno.core.application.command.transaction.DepositCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
@@ -15,6 +16,7 @@ import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
 import org.juno.core.domain.port.client.gateway.PaymentGatewayClient;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,7 +49,19 @@ public class DepositService implements DepositUseCase {
   @Override
   @Transactional
   public Transaction deposit(DepositCommand depositCommand) {
-    validator.validateIdempotencyKey(depositCommand.idempotencyKey());
+    Optional<Transaction> replay =
+        validator.findIdempotentReplay(
+            depositCommand.idempotencyKey(),
+            new IdempotentRequest(
+                TransactionType.DEPOSIT,
+                depositCommand.walletId(),
+                null,
+                depositCommand.amount(),
+                depositCommand.currency()));
+    if (replay.isPresent()) {
+      return replay.get();
+    }
+
     validator.validateWalletActive(depositCommand.walletId());
     validator.validatePositiveAmount(depositCommand.amount());
 

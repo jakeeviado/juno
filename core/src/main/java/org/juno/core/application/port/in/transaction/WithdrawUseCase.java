@@ -23,7 +23,8 @@ public interface WithdrawUseCase {
    *
    * @param withdrawCommand withdrawal command payload.
    * @return the newly created {@link Transaction} in {@code PENDING} status.
-   * @throws IdempotencyConflictException If a transaction with the given idempotency key exists.
+   * @throws IdempotencyConflictException If the idempotency key was already used for a different
+   *     request. A retry of the same request returns the original transaction instead.
    */
   Transaction withdraw(WithdrawCommand withdrawCommand);
 }
