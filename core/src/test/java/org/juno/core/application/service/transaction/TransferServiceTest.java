@@ -20,6 +20,7 @@ import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.command.transaction.TransferCommand;
 import org.juno.core.application.port.in.fee.FeeCalculationUseCase;
 import org.juno.core.application.port.in.ledger.WriteLedgerEntriesUseCase;
+import org.juno.core.application.port.out.event.PaymentEventPublisher;
 import org.juno.core.domain.entity.transaction.Transaction;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
@@ -35,7 +36,6 @@ import org.juno.core.domain.port.repository.transaction.TransactionRepository;
 import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.juno.core.domain.validator.transaction.IdempotentRequest;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
-import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.mockito.ArgumentCaptor;
 
 class TransferServiceTest {

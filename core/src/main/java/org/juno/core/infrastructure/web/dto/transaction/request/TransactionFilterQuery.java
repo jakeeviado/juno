@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.enums.transaction.TransactionType;
+import org.juno.core.domain.model.TransactionFilter;
 import org.springframework.format.annotation.DateTimeFormat;
 
 public record TransactionFilterQuery(
@@ -24,5 +25,10 @@ public record TransactionFilterQuery(
         int size) {
   public TransactionFilterQuery {
     if (size <= 0) size = 20;
+  }
+
+  /** Converts this HTTP query into the domain's filter. */
+  public TransactionFilter toFilter() {
+    return new TransactionFilter(walletId, status, type, from, to, page, size);
   }
 }

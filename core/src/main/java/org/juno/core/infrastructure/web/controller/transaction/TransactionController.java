@@ -118,7 +118,8 @@ public class TransactionController {
   @GetMapping
   public ResponseEntity<ApiResponse<PagedResult<TransactionResponse>>> getTransactionHistory(
       @Valid @ModelAttribute TransactionFilterQuery query) {
-    PagedResult<Transaction> history = getTransactionHistoryUseCase.getTransactionHistory(query);
+    PagedResult<Transaction> history =
+        getTransactionHistoryUseCase.getTransactionHistory(query.toFilter());
     List<TransactionResponse> content =
         history.content().stream().map(TransactionResponse::from).toList();
     PagedResult<TransactionResponse> responsePayload =

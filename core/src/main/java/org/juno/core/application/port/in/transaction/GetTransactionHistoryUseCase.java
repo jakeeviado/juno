@@ -6,7 +6,7 @@ package org.juno.core.application.port.in.transaction;
 
 import org.juno.core.domain.common.PagedResult;
 import org.juno.core.domain.entity.transaction.Transaction;
-import org.juno.core.infrastructure.web.dto.transaction.request.TransactionFilterQuery;
+import org.juno.core.domain.model.TransactionFilter;
 
 /** Input port interface for retrieving paginated transaction history. */
 public interface GetTransactionHistoryUseCase {
@@ -17,5 +17,5 @@ public interface GetTransactionHistoryUseCase {
    * @param query transaction filter and pagination query parameters.
    * @return a {@link PagedResult} containing the matching transactions.
    */
-  PagedResult<Transaction> getTransactionHistory(TransactionFilterQuery query);
+  PagedResult<Transaction> getTransactionHistory(TransactionFilter query);
 }
