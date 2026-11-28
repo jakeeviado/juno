@@ -31,7 +31,9 @@ public class LedgerRepositoryImpl implements LedgerRepository {
   @Transactional(readOnly = true, propagation = Propagation.REQUIRED)
   @Override
   public BigDecimal computeBalanceByWalletId(UUID walletId) {
-    return ledgerJpaRepository.computeBalanceByWalletId(walletId);
+    BigDecimal balance = ledgerJpaRepository.computeBalanceByWalletId(walletId);
+    // The query's COALESCE only applies per row; a wallet with no entries returns no row (null).
+    return balance != null ? balance : BigDecimal.ZERO;
   }
 
   @Override

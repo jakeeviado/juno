@@ -5,6 +5,7 @@
 package org.juno.core.application.service.webhook.settlement;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 import org.juno.core.application.command.ledger.WriteLedgerEntriesCommand;
 import org.juno.core.application.command.webhook.RefundCommand;
@@ -15,6 +16,7 @@ import org.juno.core.domain.enums.transaction.TransactionStatus;
 import org.juno.core.domain.exception.layers.domain.EntityNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -34,14 +36,17 @@ public class RefundService implements RefundUseCase {
   private final TransactionRepository transactionRepository;
   private final LedgerRepository ledgerRepository;
   private final WriteLedgerEntriesUseCase writeLedgerEntriesUseCase;
+  private final WalletRepository walletRepository;
 
   public RefundService(
       TransactionRepository transactionRepository,
       LedgerRepository ledgerRepository,
-      WriteLedgerEntriesUseCase writeLedgerEntriesUseCase) {
+      WriteLedgerEntriesUseCase writeLedgerEntriesUseCase,
+      WalletRepository walletRepository) {
     this.transactionRepository = transactionRepository;
     this.ledgerRepository = ledgerRepository;
     this.writeLedgerEntriesUseCase = writeLedgerEntriesUseCase;
+    this.walletRepository = walletRepository;
   }
 
   @Transactional
@@ -50,7 +55,7 @@ public class RefundService implements RefundUseCase {
 
     Transaction transaction =
         transactionRepository
-            .findByGatewayReference(command.gatewayReference())
+            .findByGatewayReferenceForUpdate(command.gatewayReference())
             .orElseThrow(
                 () -> {
                   log.error(
@@ -90,6 +95,8 @@ public class RefundService implements RefundUseCase {
 
     // Total amount written to ledger (Principal + Original Fee)
     BigDecimal totalRefundAmount = transaction.getAmount().add(originalFee);
+
+    walletRepository.lockAllForUpdate(List.of(transaction.getWalletId(), command.floatWalletId()));
 
     BigDecimal sourceBalance = ledgerRepository.computeBalanceByWalletId(transaction.getWalletId());
     BigDecimal destBalance = ledgerRepository.computeBalanceByWalletId(command.floatWalletId());

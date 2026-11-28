@@ -4,6 +4,9 @@
  */
 package org.juno.core.infrastructure.persistence.wallet.impl;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.juno.core.domain.entity.wallet.Wallet;
@@ -45,5 +48,14 @@ public class WalletRepositoryImpl implements WalletRepository {
   @Override
   public Optional<Wallet> findById(UUID id) {
     return walletJpaRepository.findById(id);
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  @Override
+  public void lockAllForUpdate(Collection<UUID> walletIds) {
+    List<UUID> ids = walletIds.stream().filter(Objects::nonNull).distinct().toList();
+    if (!ids.isEmpty()) {
+      walletJpaRepository.lockAllByIdIn(ids);
+    }
   }
 }

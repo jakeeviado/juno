@@ -9,6 +9,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import org.juno.core.domain.exception.wallet.WalletNotActiveException;
 import org.juno.core.domain.exception.wallet.WalletNotFoundException;
 import org.juno.core.domain.port.repository.ledger.LedgerRepository;
 import org.juno.core.domain.port.repository.transaction.TransactionRepository;
+import org.juno.core.domain.port.repository.wallet.WalletRepository;
 import org.juno.core.domain.validator.transaction.TransactionValidator;
 import org.juno.core.infrastructure.messaging.PaymentEventPublisher;
 import org.mockito.ArgumentCaptor;
@@ -41,6 +44,8 @@ class TransferServiceTest {
   private FeeCalculationUseCase feeCalculationUseCase;
   private TransactionValidator transactionValidator;
   private PaymentEventPublisher eventPublisher;
+  private WalletRepository walletRepository;
+  private final UUID feeWalletId = UUID.randomUUID();
   private TransferService useCase;
 
   @BeforeEach
@@ -51,6 +56,7 @@ class TransferServiceTest {
     feeCalculationUseCase = mock(FeeCalculationUseCase.class);
     transactionValidator = mock(TransactionValidator.class);
     eventPublisher = mock(PaymentEventPublisher.class);
+    walletRepository = mock(WalletRepository.class);
 
     useCase =
         new TransferService(
@@ -59,7 +65,9 @@ class TransferServiceTest {
             writeLedgerEntriesUseCase,
             feeCalculationUseCase,
             transactionValidator,
-            eventPublisher);
+            eventPublisher,
+            walletRepository,
+            feeWalletId);
 
     when(transactionRepository.save(any()))
         .thenAnswer(
@@ -290,10 +298,11 @@ class TransferServiceTest {
     var inOrder = inOrder(transactionValidator);
     inOrder.verify(transactionValidator).validateIdempotencyKey(key);
     inOrder.verify(transactionValidator).validateNotSameWallet(sourceId, targetId);
+    inOrder.verify(transactionValidator).validatePositiveAmount(new BigDecimal("100.00"));
     inOrder.verify(transactionValidator).validateCurrencyMatch(sourceId, targetId);
+    inOrder.verify(transactionValidator).validateRequestCurrency(sourceId, "PHP");
     inOrder.verify(transactionValidator).validateWalletActive(sourceId);
     inOrder.verify(transactionValidator).validateWalletActive(targetId);
-    inOrder.verify(transactionValidator).validatePositiveAmount(new BigDecimal("100.00"));
     inOrder.verify(transactionValidator).validateSufficientFunds(any(), any());
   }
 
@@ -448,6 +457,115 @@ class TransferServiceTest {
         .isInstanceOf(InsufficientFundsException.class);
 
     verify(eventPublisher, never()).publishPaymentCompleted(any());
+  }
+
+  @Test
+  void zeroFeeTransferWritesOnlyThePrincipalEntry() {
+    UUID sourceId = UUID.randomUUID();
+    UUID targetId = UUID.randomUUID();
+
+    useCase.transfer(buildCommand(sourceId, targetId, "100.00", UUID.randomUUID().toString()));
+
+    ArgumentCaptor<WriteLedgerEntriesCommand> captor =
+        ArgumentCaptor.forClass(WriteLedgerEntriesCommand.class);
+    verify(writeLedgerEntriesUseCase, times(1)).execute(captor.capture());
+    assertThat(captor.getValue().destWalletId()).isEqualTo(targetId);
+    verify(walletRepository).lockAllForUpdate(List.of(sourceId, targetId));
+  }
+
+  @Test
+  void feeIsDebitedFromSenderAndCreditedToFeeWallet() {
+    UUID sourceId = UUID.randomUUID();
+    UUID targetId = UUID.randomUUID();
+    when(feeCalculationUseCase.calculateFee(any())).thenReturn(new BigDecimal("5.00"));
+    when(ledgerRepository.computeBalanceByWalletId(sourceId)).thenReturn(new BigDecimal("500.00"));
+    when(ledgerRepository.computeBalanceByWalletId(targetId)).thenReturn(new BigDecimal("20.00"));
+    when(ledgerRepository.computeBalanceByWalletId(feeWalletId)).thenReturn(new BigDecimal("7.00"));
+
+    useCase.transfer(buildCommand(sourceId, targetId, "100.00", UUID.randomUUID().toString()));
+
+    ArgumentCaptor<WriteLedgerEntriesCommand> captor =
+        ArgumentCaptor.forClass(WriteLedgerEntriesCommand.class);
+    verify(writeLedgerEntriesUseCase, times(2)).execute(captor.capture());
+
+    WriteLedgerEntriesCommand principal = captor.getAllValues().get(0);
+    assertThat(principal.sourceWalletId()).isEqualTo(sourceId);
+    assertThat(principal.destWalletId()).isEqualTo(targetId);
+    assertThat(principal.amount()).isEqualByComparingTo("100.00");
+    assertThat(principal.sourceBalance()).isEqualByComparingTo("500.00");
+    assertThat(principal.destBalance()).isEqualByComparingTo("20.00");
+
+    WriteLedgerEntriesCommand fee = captor.getAllValues().get(1);
+    assertThat(fee.sourceWalletId()).isEqualTo(sourceId);
+    assertThat(fee.destWalletId()).isEqualTo(feeWalletId);
+    assertThat(fee.amount()).isEqualByComparingTo("5.00");
+    // sender's balance chains from the principal debit: 500 - 100
+    assertThat(fee.sourceBalance()).isEqualByComparingTo("400.00");
+    assertThat(fee.destBalance()).isEqualByComparingTo("7.00");
+
+    // total taken from the sender equals amount + fee
+    assertThat(principal.amount().add(fee.amount())).isEqualByComparingTo("105.00");
+  }
+
+  @Test
+  void locksSourceTargetAndFeeWalletBeforeReadingBalances() {
+    UUID sourceId = UUID.randomUUID();
+    UUID targetId = UUID.randomUUID();
+    when(feeCalculationUseCase.calculateFee(any())).thenReturn(new BigDecimal("5.00"));
+
+    useCase.transfer(buildCommand(sourceId, targetId, "100.00", UUID.randomUUID().toString()));
+
+    @SuppressWarnings("unchecked")
+    ArgumentCaptor<Collection<UUID>> locked = ArgumentCaptor.forClass(Collection.class);
+    var inOrder = inOrder(walletRepository, ledgerRepository);
+    inOrder.verify(walletRepository).lockAllForUpdate(locked.capture());
+    inOrder.verify(ledgerRepository).computeBalanceByWalletId(sourceId);
+    assertThat(locked.getValue()).containsExactlyInAnyOrder(sourceId, targetId, feeWalletId);
+  }
+
+  @Test
+  void throwsWhenRequestCurrencyDoesNotMatchWallets() {
+    UUID sourceId = UUID.randomUUID();
+    doThrow(new WalletCurrencyMismatchException())
+        .when(transactionValidator)
+        .validateRequestCurrency(sourceId, "PHP");
+
+    assertThatThrownBy(
+            () ->
+                useCase.transfer(
+                    buildCommand(
+                        sourceId, UUID.randomUUID(), "100.00", UUID.randomUUID().toString())))
+        .isInstanceOf(WalletCurrencyMismatchException.class);
+
+    verify(transactionRepository, never()).save(any());
+    verify(writeLedgerEntriesUseCase, never()).execute(any());
+  }
+
+  @Test
+  void refusesToChargeAFeeWithoutAFeeWallet() {
+    TransferService noFeeWallet =
+        new TransferService(
+            transactionRepository,
+            ledgerRepository,
+            writeLedgerEntriesUseCase,
+            feeCalculationUseCase,
+            transactionValidator,
+            eventPublisher,
+            walletRepository,
+            null);
+    when(feeCalculationUseCase.calculateFee(any())).thenReturn(new BigDecimal("5.00"));
+
+    assertThatThrownBy(
+            () ->
+                noFeeWallet.transfer(
+                    buildCommand(
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        "100.00",
+                        UUID.randomUUID().toString())))
+        .isInstanceOf(IllegalStateException.class);
+
+    verify(writeLedgerEntriesUseCase, never()).execute(any());
   }
 
   private TransferCommand buildCommand(
