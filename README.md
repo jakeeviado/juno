@@ -30,7 +30,7 @@ Java 21 · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · S
 
 Juno is a monorepo of services. The diagram shows how a request travels from the web client to the ledger, how payment providers call back, and where events go afterwards.
 
-Solid arrows are the main request and event path. Dashed arrows are inbound callbacks, supporting data stores, or links that are planned but not built yet. Blue nodes are Juno services, green nodes are data stores, orange is an external provider, and the dashed grey node is not built yet.
+Arrow labels say what each connection carries. Blue boxes are Juno services, green boxes are data stores and messaging (Redis, PostgreSQL, Kafka), the orange box is the external payment provider, and the grey box with a solid border is the client. The grey box with a dashed border (Notify) is planned and not built yet.
 
 ```mermaid
 ---
