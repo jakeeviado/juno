@@ -3,21 +3,21 @@ package org.juno.gateway.auth.jwt;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import java.util.Date;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 import java.util.List;
-import java.util.Map;
-import javax.crypto.SecretKey;
-import org.juno.gateway.domain.enums.TokenType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * Creates and validates signed JSON Web Tokens (JWT) using an HMAC secret key.
+ * Verifies RS256-signed JSON Web Tokens issued by the auth service.
  *
- * <p>The secret and token lifetimes are read from {@code jwt.secret}, {@code jwt.expiration} and
- * {@code jwt.refresh-expiration}. The secret must be Base64-encoded and at least 256 bits long.
+ * <p>Only the public key lives here, read from {@code jwt.public-key} (Base64 of the X.509 DER
+ * key). The gateway cannot create tokens. Because verification uses an RSA key, tokens signed with
+ * any other algorithm (including {@code none} and HMAC) are rejected.
  */
 @Service
 public class JwtService {
@@ -28,45 +28,15 @@ public class JwtService {
   /** Name of the claim that holds the user's roles. */
   public static final String ROLES_CLAIM = "roles";
 
-  private final SecretKey signingKey;
-  private final long accessExpirationMs;
-  private final long refreshExpirationMs;
+  private final PublicKey publicKey;
 
   /**
-   * Creates the service and decodes the signing key once.
+   * Creates the service and decodes the verification key once.
    *
-   * @param secret Base64-encoded HMAC secret, at least 256 bits
-   * @param accessExpirationMs access token lifetime in milliseconds
-   * @param refreshExpirationMs refresh token lifetime in milliseconds
+   * @param publicKeyBase64 Base64-encoded X.509 DER RSA public key
    */
-  public JwtService(
-      @Value("${jwt.secret}") String secret,
-      @Value("${jwt.expiration}") long accessExpirationMs,
-      @Value("${jwt.refresh-expiration}") long refreshExpirationMs) {
-    this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
-    this.accessExpirationMs = accessExpirationMs;
-    this.refreshExpirationMs = refreshExpirationMs;
-  }
-
-  /**
-   * Generates a short-lived access token with additional custom claims.
-   *
-   * @param userId the user identifier, stored as the token subject
-   * @param extraClaims custom claims to embed in the token (e.g. {@code roles})
-   * @return the signed access token
-   */
-  public String generateAccessToken(String userId, Map<String, Object> extraClaims) {
-    return buildToken(extraClaims, userId, accessExpirationMs, TokenType.ACCESS);
-  }
-
-  /**
-   * Generates a long-lived refresh token with no extra claims.
-   *
-   * @param userId the user identifier, stored as the token subject
-   * @return the signed refresh token
-   */
-  public String generateRefreshToken(String userId) {
-    return buildToken(Map.of(), userId, refreshExpirationMs, TokenType.REFRESH);
+  public JwtService(@Value("${jwt.public-key}") String publicKeyBase64) {
+    this.publicKey = parsePublicKey(publicKeyBase64);
   }
 
   /**
@@ -78,7 +48,7 @@ public class JwtService {
    * @throws IllegalArgumentException if the token is null or blank
    */
   public Claims parseClaims(String token) {
-    return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
+    return Jwts.parser().verifyWith(publicKey).build().parseSignedClaims(token).getPayload();
   }
 
   /**
@@ -93,17 +63,16 @@ public class JwtService {
     return roles == null ? List.of() : roles;
   }
 
-  /** Builds and signs a token with the given claims, subject, lifetime and type. */
-  private String buildToken(
-      Map<String, Object> extraClaims, String subject, long expirationMs, TokenType type) {
-    long now = System.currentTimeMillis();
-    return Jwts.builder()
-        .claims(extraClaims)
-        .claim(TOKEN_TYPE_CLAIM, type.name())
-        .subject(subject)
-        .issuedAt(new Date(now))
-        .expiration(new Date(now + expirationMs))
-        .signWith(signingKey)
-        .compact();
+  private static PublicKey parsePublicKey(String base64) {
+    if (base64 == null || base64.isBlank()) {
+      throw new IllegalStateException("jwt.public-key is not set. Run scripts/gen-jwt-keys.sh.");
+    }
+    try {
+      byte[] der = Base64.getDecoder().decode(base64.replaceAll("\\s", ""));
+      return KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(der));
+    } catch (GeneralSecurityException | IllegalArgumentException e) {
+      throw new IllegalStateException(
+          "jwt.public-key must be a Base64 X.509 RSA public key (DER)", e);
+    }
   }
 }

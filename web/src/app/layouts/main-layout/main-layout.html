@@ -1,5 +1,7 @@
-<div class="min-h-screen flex flex-col">
-  <main class="flex-1 container mx-auto md:p-4">
-    <router-outlet />
-  </main>
-</div>
+<header>
+  <button type="button" (click)="logout()">Log out</button>
+</header>
+
+<main>
+  <router-outlet />
+</main>

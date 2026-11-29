@@ -1,11 +1,11 @@
 ## Gateway: Spring Cloud Gateway
-Single entry point for the Juno platform. Routes client traffic to the core service, verifies JWT access tokens, forwards the verified user identity, applies per-user rate limits, and protects the core with circuit breaking.
+Single entry point for the Juno platform. Routes client traffic to the core and auth services, verifies JWT access tokens (signed by the auth service), forwards the verified user identity, applies per-user rate limits, and protects the core with circuit breaking.
 
 **Implemented in:**
 * Java 21, Spring Boot 4.1.1
 * Spring Cloud Gateway (WebFlux), Spring Cloud 2025.1.2
 * Spring Security (reactive)
-* JJWT (HMAC-signed JSON Web Tokens)
+* JJWT (RS256 verification with the auth service's public key)
 * Redis (token-bucket rate limiting)
 * Resilience4j (circuit breaker)
 * Docker Compose (local Redis, Postgres, Kafka)
@@ -16,7 +16,7 @@ The gateway is organized into five (5) modules.
 | Modules                 | Scope                                                                                                                                                                   |
 |:------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Routing**             | Forwards `/api/v1/**` traffic to the core service. Webhook routes pass through unmodified so provider signature verification in the core keeps working.                 |
-| **Security**            | Reactive security chain with JWT authentication. `JwtService` creates and validates HMAC-signed tokens, and `JwtAuthenticationManager` validates claims and roles.      |
+| **Security**            | Reactive security chain with JWT authentication. `JwtService` only verifies RS256 tokens (it holds the public key and cannot mint tokens), and `JwtAuthenticationManager` validates claims and roles. |
 | **Identity Forwarding** | Global filter that always strips any client-supplied `X-User-Id` header, then sets the verified user ID from the token so the core knows who is calling.                |
 | **Rate Limiting**       | Token-bucket limiting with the built-in `RequestRateLimiter` filter backed by Redis. Keyed by user ID, falling back to client IP, with stricter limits on money routes. |
 | **Resilience**          | Circuit breaker on core routes, plus retries on idempotent `GET` requests only. Money-moving `POST` requests are never retried.                                         |
@@ -79,13 +79,14 @@ Routes are evaluated in order, so the specific routes come before the catch-all.
 | Route ID            | Path                                                                                          | Method | Authentication                          | Rate Limit (per sec / burst) | Resilience                           |
 |---------------------|-----------------------------------------------------------------------------------------------|--------|-----------------------------------------|------------------------------|--------------------------------------|
 | `core-webhooks`     | `/api/v1/webhooks/**`                                                                         | POST   | Public (signature verified by the core) | None                         | None                                 |
+| `auth-api`          | `/api/v1/auth/**`                                                                             | Any    | Public (login, register, refresh)       | 1 / 10 per client address    | None                                 |
 | `core-transactions` | `/api/v1/transaction/deposit`, `/api/v1/transaction/withdraw`, `/api/v1/transaction/transfer` | POST   | JWT (ACCESS token)                      | 2 / 5                        | Circuit breaker, no retry            |
 | `core-api`          | `/api/v1/**`                                                                                  | Any    | JWT (ACCESS token)                      | 20 / 40                      | Circuit breaker, retry on `GET` only |
 
 ### Access Rules
 | Path                                                      | Access             |
 |-----------------------------------------------------------|--------------------|
-| `/api/v1/webhooks/**`, `/actuator/health`, `/fallback/**` | Public             |
+| `/api/v1/webhooks/**`, `/api/v1/auth/**`, `/actuator/health`, `/fallback/**` | Public |
 | `/api/v1/admin/**`, `/api/v1/reversals/**`                | `ADMIN` role       |
 | `/api/v1/**`                                              | Authenticated user |
 | Anything else                                             | Denied             |

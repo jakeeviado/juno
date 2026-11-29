@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.web.server.ServerWebExchange;
+import reactor.core.publisher.Mono;
 
 /**
  * Rate limiter configuration for gateway
@@ -28,6 +29,21 @@ public class RateLimitConfig {
   @Bean
   KeyResolver moneyKeyResolver() {
     return exchange -> userKeyResolver().resolve(exchange).map(key -> "money:" + key);
+  }
+
+  /**
+   * Key space for the public auth endpoints, keyed by the TCP peer address only.
+   *
+   * <p>{@code X-Forwarded-For} is deliberately ignored: it is client-controlled, so trusting it
+   * here would let an attacker dodge the login rate limit by sending a fresh value per request.
+   * Behind a load balancer, configure a trusted-proxy resolver instead.
+   */
+  @Bean
+  KeyResolver authKeyResolver() {
+    return exchange -> {
+      var addr = exchange.getRequest().getRemoteAddress();
+      return Mono.just("auth:" + (addr == null ? "unknown" : addr.getAddress().getHostAddress()));
+    };
   }
 
   // extract IP safely handling proxies (X-Forwarded-For) if behind a load balancer

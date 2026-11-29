@@ -1,3 +1,4 @@
 rootProject.name = 'juno'
 include 'core'
 include 'gateway'
+include 'auth'

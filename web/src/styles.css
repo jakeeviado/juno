@@ -1,43 +1,5 @@
 @import "tailwindcss";
-@plugin "daisyui";
 
 @theme {
-  --font-sans: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Arial", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-
-/* TODO: Brand theme */
-
-/*
-@layer base {
-  [data-theme="juno-dark"] {
-    color-scheme: dark;
-
-    --color-base-100: #0d0e12;
-    --color-base-200: #16181f;
-    --color-base-300: #21242e;
-    --color-base-content: #f3f4f6;
-
-    --color-primary: #4c6ab5;
-    --color-primary-content: #ffffff;
-    --color-secondary: #eb7951;
-    --color-secondary-content: #ffffff;
-    --color-accent: #10b981;
-    --color-accent-content: #ffffff;
-
-    --color-neutral: #272a34;
-    --color-neutral-content: #9ca3af;
-    --color-info: #0ea5e9;
-    --color-success: #22c55e;
-    --color-warning: #f59e0b;
-    --color-error: #ef4444;
-
-    --radius-selector: 1rem;
-    --radius-field: 0.75rem;
-    --radius-box: 1.25rem;
-    --size-selector: 0.25rem;
-    --size-field: 0.25rem;
-    --border: 1px;
-    --depth: 1;
-    --noise: 0;
-  }
-}*/
