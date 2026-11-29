@@ -1,23 +1,35 @@
-## Core: Digital Wallet and Payment Microservice
-Microservice responsible for wallet management, processes deposits, withdrawals, and transfers atomically across multiple payment gateways, and keeps an immutable, double-entry ledger as the single source of truth.
+### Core: Digital Wallet and Payment Microservice
 
-**Implemented in:**
-* Java 21, Spring Boot 4.0.6
-* PostgreSQL 16 (Flyway migrations)
-* JUnit 5, Mockito
-* Docker, Docker Compose
-* Stripe & Paymongo Payment Gateway Integration
+Manages wallets and moves money between them: deposits, withdrawals and transfers across Stripe and PayMongo. An append-only, double-entry ledger is the single source of truth, and every balance is derived from it.
+
+**Built with** 
+
+Java 21, Spring Boot 4, PostgreSQL 18 (Flyway migrations), Kafka, JUnit, Mockito, Testcontainers, ArchUnit.
 
 ### Modules
-The codebase is organized into five (5) modules.
 
-| Modules                     | Scope                                                                                                                                                                                |
-|:----------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Wallet Management**       | Manages wallet lifecycle (create/freeze/unfreeze/close) and exposes live balance and detail retrieval, derived from the ledger.                                                      |
-| **Core Transactions**       | Executes deposits, withdrawals, and transfers with database-enforced idempotency.                                                                                                    |
-| **Ledger**                  | Double-entry bookkeeping (debit/credit) with immutable, append-only constraints for all transactions and reversals.                                                                  |
-| **Events**                  | Kafka-based publisher for post-commit system state transitions.                                                                                                                      |
-| **Reliability & Integrity** | Abstracts payment gateways (Stripe & PayMongo with HMAC-SHA256 webhook verification), handles fee calculations, processes transaction reversals, and enforces system reconciliation. |
+| Module                      | What it does                                                                                                                                  |
+|:----------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------|
+| **Wallets**                 | Creates wallets and serves their details and live balance, computed from the ledger.                                                          |
+| **Transactions**            | Deposits, withdrawals and transfers, with database-enforced idempotency and row locking.                                                      |
+| **Ledger**                  | Double-entry debit/credit entries. Database rules make them append-only.                                                                      |
+| **Payments**                | Stripe and PayMongo behind one gateway port, HMAC-verified webhooks, and the settlement that turns a confirmed payment into ledger entries.    |
+| **Fees**                    | Picks a fee rule per gateway, payment method and transaction type. See the [fee engine guide](src/main/resources/docs/modules/fee-engine.md). |
+| **Events**                  | Publishes `PaymentCompleted` to Kafka after the transaction commits, so consumers never hear about rolled-back work.                          |
+
+Also built but not exposed over HTTP yet: transaction reversal (`ReverseTransactionService`). Wallet freeze, unfreeze and close are planned.
+
+---
+
+### Architecture
+
+```
+infrastructure -> application -> domain
+```
+
+Dependencies only point inward. The application layer reaches the outside world through ports (`PaymentEventPublisher`, `FeeRuleProvider`, `PaymentGatewayClient`, repositories), and infrastructure supplies the adapters. `ArchitectureTest` fails the build if that rule is broken.
+
+One honest caveat: domain entities carry JPA and Lombok annotations. The test checks layer dependencies, not framework annotations on entities.
 
 ---
 
@@ -35,57 +47,37 @@ The gateway call runs between two short database transactions, so no connection 
 
 ---
 
-### Use Case Diagram
-
-Displays the use cases available in the system and their relationships to each actor.
+### Use Cases
 
 ```mermaid
----
-config:
-  layout: dagre
----
 flowchart LR
- subgraph subGraph0["Juno Core System"]
-        UC_CreateWallet("Create / Close Wallet")
-        UC_FreezeWallet("Freeze / Unfreeze Wallet")
-        UC_GetBalance("View Live Balance & History")
-        UC_Deposit("Initiate Deposit (Pay-In)")
-        UC_Transfer("Transfer Funds (Wallet-to-Wallet)")
-        UC_Withdraw("Initiate Withdrawal (Pay-Out)")
-        UC_SettleDeposit("Process Payment Success Webhook")
-        UC_SettleWithdraw("Confirm Payout Success Webhook")
-        UC_ReverseTx("Execute Transaction Reversal")
-  end
- subgraph s1["Governance"]
-        SystemAdmin["System Admin"]
-  end
+ subgraph core["Core"]
+        UC_CreateWallet("Create Wallet")
+        UC_GetBalance("View Balance & History")
+        UC_Deposit("Initiate Deposit")
+        UC_Transfer("Transfer Funds")
+        UC_Withdraw("Initiate Withdrawal")
+        UC_SettleDeposit("Settle Payment (webhook)")
+        UC_SettleWithdraw("Settle Payout (webhook)")
+        UC_FreezeWallet("Freeze / Close Wallet")
+        UC_ReverseTx("Reverse Transaction")
+ end
     AccountHolder["Account Holder"] --> UC_CreateWallet & UC_GetBalance & UC_Deposit & UC_Transfer & UC_Withdraw
-    UC_Deposit L_UC_Deposit_Gateway_0@-. Trigger Gateway .-> Gateway["Payment Gateway<br>(Stripe / PayMongo)"]
-    Gateway L_Gateway_UC_SettleDeposit_0@-. Webhook Notification .-> UC_SettleDeposit & UC_SettleWithdraw
-    UC_Withdraw L_UC_Withdraw_Gateway_0@-. Dispatch Payout .-> Gateway
-    SystemAdmin --> UC_FreezeWallet & UC_ReverseTx
+    UC_Deposit -. trigger .-> Gateway["Payment Gateway<br>Stripe / PayMongo"]
+    UC_Withdraw -. payout .-> Gateway
+    Gateway -. webhook .-> UC_SettleDeposit & UC_SettleWithdraw
+    SystemAdmin["System Admin"] --> UC_FreezeWallet & UC_ReverseTx
 
-     UC_CreateWallet:::system
-     UC_FreezeWallet:::system
-     UC_GetBalance:::system
-     UC_Deposit:::system
-     UC_Transfer:::system
-     UC_Withdraw:::system
-     UC_SettleDeposit:::system
-     UC_SettleWithdraw:::system
-     UC_ReverseTx:::system
-     SystemAdmin:::actor
-     AccountHolder:::actor
-     Gateway:::external
     classDef actor fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#1f2937
     classDef system fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1f2937
+    classDef planned fill:#f9f9f9,stroke:#999,stroke-width:2px,stroke-dasharray:5 5,color:#6b7280
     classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#1f2937
-
-    L_UC_Deposit_Gateway_0@{ animation: slow } 
-    L_Gateway_UC_SettleDeposit_0@{ animation: slow } 
-    L_Gateway_UC_SettleWithdraw_0@{ animation: slow } 
-    L_UC_Withdraw_Gateway_0@{ animation: slow }
+    class UC_CreateWallet,UC_GetBalance,UC_Deposit,UC_Transfer,UC_Withdraw,UC_SettleDeposit,UC_SettleWithdraw system
+    class UC_FreezeWallet,UC_ReverseTx planned
+    class AccountHolder,SystemAdmin actor
+    class Gateway external
 ```
+
 ---
 
 ### Endpoints
@@ -107,25 +99,30 @@ flowchart LR
 | GET    | `/api/v1/transaction/{transactionId}` | Get transaction details                  |
 | GET    | `/api/v1/transaction`                 | Get paginated transaction history        |
 
-**3. Reversals**
+**3. Webhook receivers**
 
-| Method | Endpoint                            | Description                                   |
-|--------|-------------------------------------|-----------------------------------------------|
-| POST   | `/api/v1/reversals/{transactionId}` | Reverse transaction via opposing ledger entry |
-
-**4. Wallet Administration**
-
-| Method | Endpoint                                    | Description                |
-|--------|---------------------------------------------|----------------------------|
-| POST   | `/api/v1/admin/wallets/{walletId}/freeze`   | Freeze an active wallet    |
-| POST   | `/api/v1/admin/wallets/{walletId}/unfreeze` | Unfreeze a frozen wallet   |
-| POST   | `/api/v1/admin/wallets/{walletId}/close`    | Permanently close a wallet |
-
-**5. Webhook Receivers**
-
-| Method | Endpoint                    | Header Required      | Description                       | 
+| Method | Endpoint                    | Header required      | Description                       |
 |--------|-----------------------------|----------------------|-----------------------------------|
 | POST   | `/api/v1/webhooks/stripe`   | `Stripe-Signature`   | Process inbound Stripe webhooks   |
 | POST   | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks |
 
+**Planned** (the gateway already routes these paths, but core does not serve them yet): `POST /api/v1/reversals/{transactionId}` and `POST /api/v1/admin/wallets/{walletId}/{freeze|unfreeze|close}`.
+
 ---
+
+### Testing
+
+```bash
+./gradlew :core:test
+```
+
+Docker must be running: the integration tests start a PostgreSQL container with Testcontainers and run the real Flyway migrations against it. They are the reason the locking and idempotency claims are trustworthy, since mocks can't prove them.
+
+| Test                                  | Proves                                                                                |
+|---------------------------------------|---------------------------------------------------------------------------------------|
+| `TransferLedgerIntegrationTest`       | A transfer with a fee moves the right amounts and the ledger sums to zero.            |
+| `TransferConcurrencyIntegrationTest`  | 20 simultaneous transfers from one wallet never overdraw it.                          |
+| `WebhookIdempotencyIntegrationTest`   | A duplicate webhook, delivered over HTTP or concurrently, credits the wallet once.    |
+| `IdempotencyIntegrationTest`          | A reused idempotency key returns the original result and moves money once.            |
+| `SchemaIntegrationTest`               | Hibernate validates the schema, and ledger entries can't be updated or deleted.       |
+| `ArchitectureTest`                    | The domain and application layers don't depend on infrastructure.                     |

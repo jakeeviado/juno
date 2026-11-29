@@ -1,17 +1,13 @@
-## Introduction
+### Setup Guide
 
-Setting up JUNO requires configuring third-party payment gateways, which involves creating developer accounts for both Stripe and PayMongo. This **Project Setup Guide** will walk you through getting all JUNO services up and running locally.
+This guide gets JUNO running locally. Deposits and withdrawals go through Stripe and PayMongo, so for those you need a developer account with each.
 
-**Note on Payment Gateways:**
-
-Core wallet features such as wallet creation, balances, and internal transfers will work entirely independently. On the other hand, a valid Stripe and PayMongo keys are only required if you want to test deposits, withdrawals, and webhook settlements.
-
-##
+**Payment gateways are optional for a first look.** Wallet creation, balances and transfers work without any keys. You only need valid Stripe and PayMongo test keys to try deposits, withdrawals and webhook settlement.
 
 ---
 
 ### Project Requirements
-To have JUNO services up and running, you must have one of the following:
+To run JUNO locally you need:
 
 | Requirement            | Notes                                                                   |
 |------------------------|-------------------------------------------------------------------------|
@@ -22,8 +18,6 @@ To have JUNO services up and running, you must have one of the following:
 | PayMongo account       | Test mode is enough. Provides the secret key and webhook signing secret |
 | Stripe CLI             | Forwards Stripe webhooks to your local gateway                          |
 | Tunnel tool (optional) | ngrok or cloudflared. PayMongo needs a public URL to deliver webhooks   |
-
-###
 
 ---
 
@@ -51,8 +45,6 @@ _Note that `.env` is already gitignored and must never be committed._
 
 Never commit real keys, and never use live keys on a development machine.
 
-###
-
 ---
 
 ### Start Services
@@ -76,7 +68,22 @@ SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --parallel
 > The schema is created by Flyway migrations and Hibernate only validates it, so data now
 > survives restarts. To reset the database, run `docker compose down -v` and start again.
 
-3. Forward the webhooks (needed for deposit and payout settlement)
+3. Create the system wallets (first run only)
+
+Fees, deposit settlement and the Stripe/PayMongo float accounts each use a fixed system wallet, and nothing creates them for you yet. Run this once, after Core has started and applied its migrations:
+
+```bash
+docker compose exec postgres psql -U <POSTGRES_USER> -d <POSTGRES_DB> -c "
+INSERT INTO wallets (id, owner_id, type, currency, status) VALUES
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000000', 'FLOAT', 'PHP', 'ACTIVE'), -- fees
+  ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000', 'FLOAT', 'PHP', 'ACTIVE'), -- Stripe float
+  ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000', 'FLOAT', 'PHP', 'ACTIVE')  -- PayMongo float
+ON CONFLICT (id) DO NOTHING;"
+```
+
+The ids are the defaults in `core/src/main/resources/application.yml`. The withdrawal hold wallet is created by a migration, so it needs no step. If you change any of these ids through environment variables, insert your own rows instead.
+
+4. Forward the webhooks (needed for deposit and payout settlement)
 
 ```bash
 # Stripe: prints the whsec_... value to use as STRIPE_WEBHOOK_SECRET
@@ -88,7 +95,7 @@ ngrok http 8000
 # Webhook URL: https://<your-tunnel>/api/v1/webhooks/paymongo
 ```
 
-4. Verify
+5. Verify
 
 ```bash
 curl -i http://localhost:8000/actuator/health
@@ -99,9 +106,17 @@ Gateway Ports
 - The core on `8080` is an internal service and must not be exposed publicly.
 
 
-###
+---
 
---- 
+### Run the tests
+
+```bash
+./gradlew test
+```
+
+Docker must be running. The integration tests start their own PostgreSQL container, so they don't touch your local database.
+
+---
 
 ### References
 
