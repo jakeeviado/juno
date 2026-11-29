@@ -4,7 +4,7 @@ Dynamically calculates and records transaction fees prior to transaction executi
 
 - **Configuration**: Binds fee rules per gateway and transaction type from application.yml via Spring @ConfigurationProperties
 - **Strategies**:    Evaluates fees using three formula types: FLAT, PERCENTAGE, or COMBINED
-- **Persistence**:   Saves fees as distinct FEE transactions linked to parent transactions via metadata
+- **Persistence**:   Stores the fee on the transaction itself (`fee_amount`) and books it to the fee wallet in the ledger
 
 ---
 
@@ -68,8 +68,12 @@ fee-config:
 
 ### Accounting & Ledger Principles
 
-- **Independent Transaction:** Saved as a distinct row in `transactions` with `type = FEE`.
-- **Metadata Linkage:** Linked to parent transaction via JSON metadata (`{"parent_transaction_id": "<parent_uuid>"}`).
-- **Double-Entry Postings:**
-  - **Parent:** Debits source wallet / Credits destination wallet (principal amount).
-  - **Fee:** Debits source wallet / Credits platform revenue account (fee amount).
+A fee is not a separate transaction. It is recorded in `transactions.fee_amount` on the transaction that charged it, and the same transaction's ledger entries move it to the fee wallet (`juno.fee-wallet-id`), so every transaction's entries still sum to zero.
+
+| Transaction | Who pays | Ledger entries |
+|-------------|----------|----------------|
+| **Transfer** | Sender, on top of the amount | sender → receiver (amount), sender → fee wallet (fee) |
+| **Deposit**  | Taken out of the amount | float → wallet (amount − fee), float → fee wallet (fee) |
+| **Withdrawal** | Wallet, on top of the amount | wallet → hold (amount + fee) when created; on payout, hold → float (amount) and hold → fee wallet (fee) |
+
+Transfers and withdrawals check the wallet can cover `amount + fee` before anything is written.
