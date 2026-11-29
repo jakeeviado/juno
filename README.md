@@ -1,6 +1,8 @@
 
 ## Introduction 
 
+[![pipeline status](https://gitlab.com/thejuno/juno-mono/badges/main/pipeline.svg)](https://gitlab.com/thejuno/juno-mono/-/pipelines)
+
 **Juno** is a **digital wallet app, in the spirit of GCash or PayPal.** Users can create wallets, add money, send money to each other and cash out. The hard part, and the point of the project, is making sure money is never lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
 
 **Built with** 
