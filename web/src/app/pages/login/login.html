@@ -1,44 +1,23 @@
-<div class="min-h-screen flex items-center justify-center p-4">
-  <div class="card w-full max-w-sm">
-    <div class="card-body">
-      <!-- Header -->
+<h1>JUNO</h1>
+<p>your digital bank!</p>
 
-      <div class="gap-0">
-        <h2 class="card-title text-4xl font-bold justify-center">JUNO</h2>
-        <p class="text-sm text-center text-base-content/70 mb-4">
-          your digital bank!
-        </p>
-      </div>
+<form (submit)="onSubmit($event)">
+  <input
+    placeholder="Username"
+    autocomplete="username"
+    [formField]="loginForm.username"
+  />
 
+  <input
+    type="password"
+    placeholder="Password"
+    autocomplete="current-password"
+    [formField]="loginForm.password"
+  />
 
-      <!-- Form -->
-      <form (submit)="onSubmit($event)" class="space-y-4">
-        <!-- Username Field -->
-        <fieldset class="fieldset">
-          <input
-            placeholder="Username"
-            class="input input-bordered w-full"
-            [formField]="loginForm.username"
-          />
-        </fieldset>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
 
-        <!-- Password Field -->
-        <fieldset class="fieldset">
-          <input
-            type="password"
-            placeholder="Password"
-            class="input input-bordered w-full"
-            [formField]="loginForm.password"
-          />
-        </fieldset>
-
-        <!-- Submit Button -->
-        <div class="pt-2">
-          <button type="submit" class="btn btn-primary w-full">
-            LOG IN
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+  <button type="submit" [disabled]="submitting()">LOG IN</button>
+</form>

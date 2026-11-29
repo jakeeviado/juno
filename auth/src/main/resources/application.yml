@@ -1,0 +1,50 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: juno-auth
+
+  config:
+    import: optional:file:../.env[.properties]
+
+  docker:
+    compose:
+      enabled: false
+
+  datasource:
+    url: jdbc:postgresql://${AUTH_POSTGRES_HOST:localhost}:${AUTH_POSTGRES_PORT:5433}/${AUTH_POSTGRES_DB:juno_auth}
+    username: ${AUTH_POSTGRES_USER:juno-auth-dev}
+    password: ${AUTH_POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Flyway owns the schema (db/migration); Hibernate only validates it.
+      ddl-auto: validate
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+jwt:
+  # Base64 of the PKCS#8 DER private key. Generate with scripts/gen-jwt-keys.sh.
+  # Only this service holds it; the gateway verifies with the matching public key.
+  private-key: ${JWT_PRIVATE_KEY}
+  access-ttl: 15m
+  refresh-ttl: 7d
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

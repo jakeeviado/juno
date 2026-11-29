@@ -1,0 +1,5 @@
+# Local development only. Activate with: SPRING_PROFILES_ACTIVE=dev ./gradlew :auth:bootRun
+spring:
+  flyway:
+    # Adds the dev users (alice, bob) that own the seeded wallets in core.
+    locations: classpath:db/migration,classpath:db/seed

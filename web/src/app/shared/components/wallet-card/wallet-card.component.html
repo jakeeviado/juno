@@ -1,26 +1,5 @@
-<div class="w-full rounded-box p-6 bg-gradient-to-tr from-amber-200 via-orange-300 to-indigo-300 text-neutral-900 relative overflow-hidden flex flex-col justify-between h-52 select-none">
-  <!-- Sun Glow Ambient Blur Effect -->
-  <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-44 h-44 bg-orange-500/40 rounded-full blur-2xl pointer-events-none"></div>
+<p>Balance</p>
+<h3>{{ currencySymbol() }}{{ balance() | number:'1.0-2' }}</h3>
 
-  <!-- Top Row: Overlapping Brand Rings -->
-  <div class="flex justify-between items-center z-10">
-    <div class="flex -space-x-1.5 opacity-80">
-      <div class="w-6 h-6 rounded-full border-2 border-neutral-900/40"></div>
-      <div class="w-6 h-6 rounded-full border-2 border-neutral-900/40"></div>
-    </div>
-  </div>
-
-  <!-- Middle Row: Balance Display -->
-  <div class="z-10 mt-1">
-    <p class="text-xs font-semibold text-neutral-800/70 tracking-wide">Balance</p>
-    <h3 class="text-3xl font-bold tracking-tight text-neutral-900 mt-0.5">
-      {{ currencySymbol() }}{{ balance() | number:'1.0-2' }}
-    </h3>
-  </div>
-
-  <!-- Bottom Row: Card Details -->
-  <div class="flex justify-between items-end z-10 text-xs font-mono font-semibold tracking-wider text-neutral-800/90">
-    <span>{{ cardNumber() }}</span>
-    <span>{{ expiryDate() }}</span>
-  </div>
-</div>
+<p>{{ cardNumber() }}</p>
+<p>{{ expiryDate() }}</p>

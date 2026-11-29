@@ -24,33 +24,47 @@ Java 21 · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · S
 - **Withdrawals reserve funds immediately,** and the gateway is called outside the database transaction.
 - **Hexagonal core:** an ArchUnit test fails the build if domain or application code depends on infrastructure.
 
+![Sign In](docs/images/auth-2.png)
+![Overview](docs/images/overview-2.png)
+
 ---
 
 ### Services & Infrastructure
 
-Juno is a monorepo of services. The diagram shows how a request travels from the web client to the ledger, how payment providers call back, and where events go afterwards.
-
-Arrow labels say what each connection carries. Blue boxes are Juno services, green boxes are data stores and messaging (Redis, PostgreSQL, Kafka), the orange box is the external payment provider, and the grey box with a solid border is the client. The grey box with a dashed border (Notify) is planned and not built yet.
+Juno is a monorepo of services. The diagram shows how a request travels from the web client to the ledger, how payment providers call back, and where events go afterward.
 
 ```mermaid
 ---
 config:
   layout: dagre
+  theme: base
 ---
 flowchart LR
     Web["Web<br>Angular"] e1@-->|HTTPS| Gateway["Gateway<br>Spring Cloud Gateway"]
     Provider["Stripe / PayMongo"] e2@-.->|Webhooks| Gateway
     Gateway e3@-->|Routes| Core["Core<br>Spring Boot"]
     Gateway e4@-.->|Rate limits| Redis[("Redis")]
+    Gateway e8@-->|Login, refresh| Auth["Auth<br>Spring Boot"]
+
     Core e5@-.->|Ledger| Postgres[("PostgreSQL")]
-    Core e6@-->|Events| Kafka{{"Kafka"}}
-    Kafka e7@-.->|Planned| Notify["Notify<br>Email / SMS"]
- 
+    Auth e9@-.->|Users| AuthDb[("PostgreSQL<br>auth")]
+
+    subgraph Kafka["Kafka"]
+        UserTopic{{"user.registered"}}
+        EventsTopic{{"core.events"}}
+    end
+
+    Auth e10@-->|UserRegistered| UserTopic
+    UserTopic e11@-->|Opens wallet| Core
+    Core e6@-->|Events| EventsTopic
+    EventsTopic e7@-.->|Planned| Notify["Notify<br>Email / SMS"]
+
     Web:::client
     Provider:::external
     Gateway:::service
     Core:::service
-    Notify:::planned
+    Auth:::service
+    AuthDb:::store
     Redis:::store
     Postgres:::store
     Kafka:::store
@@ -68,13 +82,11 @@ flowchart LR
     e5@{ animation: slow }
     e6@{ animation: fast }
     e7@{ animation: slow }
+    e8@{ animation: fast }
+    e9@{ animation: slow }
+    e10@{ animation: fast }
+    e11@{ animation: fast }
 ```
-
-1. **Web to Gateway.** The Angular client sends every request to the Gateway over HTTPS. The Gateway is the single entry point.
-2. **Gateway to Core.** The Gateway verifies the JWT, forwards the verified user ID, applies per-user rate limits (counters kept in Redis) and routes the request to Core. A circuit breaker protects Core from cascading failures.
-3. **Core and the ledger.** Core owns the business logic: wallets, transfers, deposits, withdrawals and fees. Every balance change is written as double-entry ledger entries in PostgreSQL.
-4. **Provider webhooks.** Stripe and PayMongo confirm payments by calling the Gateway. Webhook routes skip JWT authentication and are forwarded unmodified, so Core can verify each provider's signature and settle the payment exactly once.
-5. **Events.** After a transaction commits, Core publishes a `PaymentCompleted` event to Kafka. The planned Notify service will consume these events to send email and SMS notifications.
 
 The monorepo holds both built and planned services:
 
@@ -82,6 +94,7 @@ The monorepo holds both built and planned services:
 |------------------------|-----------------------------------|-------------------------------------------------------------------|---------|
 | **[Web](web)**         | Angular                           | Wallet user interface                                             | Built   |
 | **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | Routing, login (JWT) checks, rate limiting, circuit breaking      | Built   |
+| **[Auth](auth)**       | Java 21, Spring Boot, PostgreSQL, Redis | Users, login, RS256 JWT issuing, single-use refresh tokens  | Built   |
 | **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallets, ledger, deposits, withdrawals, transfers, webhooks, fees | Built   |
 | **Notify**             | Spring Boot, Kafka, Resend/Twilio | Email/SMS notifications                                           | Planned |
 | **Infra**              | Terraform, GCP                    | Infrastructure as code and deployment (tests already run in GitLab CI) | Planned |
@@ -92,8 +105,9 @@ The monorepo holds both built and planned services:
 
 ```bash
 cp .env.example .env            # then fill in your values
-docker compose up -d            # PostgreSQL, Redis, Kafka
-./gradlew bootRun --parallel    # Core and Gateway
+./scripts/gen-jwt-keys.sh >> .env   # JWT signing key pair (once)
+docker compose up -d            # PostgreSQL (core + auth), Redis, Kafka
+./gradlew bootRun --parallel    # Core, Gateway and Auth
 ```
 
 Run the tests (Docker must be running):
@@ -107,6 +121,7 @@ Run the tests (Docker must be running):
 - [Setup guide](SETUP.md): get everything running locally
 - [Core](core/README.md): modules, endpoints and the withdrawal-hold design
 - [Fee engine](core/src/main/resources/docs/modules/fee-engine.md): how fees are chosen and calculated
+- [Auth](auth/README.md): users, tokens and the registration flow
 - [Gateway](gateway/README.md): routing, security and rate limiting
 ### About
 

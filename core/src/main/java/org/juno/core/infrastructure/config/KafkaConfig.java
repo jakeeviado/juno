@@ -23,6 +23,9 @@ public class KafkaConfig {
 
   public static final String PAYMENT_COMPLETED_TOPIC = "payment.completed";
 
+  /** Published by the auth service when an account is created. Consumed to open the wallet. */
+  public static final String USER_REGISTERED_TOPIC = "user.registered";
+
   @Value("${spring.kafka.bootstrap-servers}")
   private String bootstrapServers;
 
@@ -46,5 +49,11 @@ public class KafkaConfig {
   @Bean
   public NewTopic paymentCompletedTopic() {
     return TopicBuilder.name(PAYMENT_COMPLETED_TOPIC).partitions(3).replicas(1).build();
+  }
+
+  // Declared here too so the consumer never starts before the topic exists.
+  @Bean
+  public NewTopic userRegisteredTopic() {
+    return TopicBuilder.name(USER_REGISTERED_TOPIC).partitions(3).replicas(1).build();
   }
 }

@@ -35,7 +35,11 @@ _Note that `.env` is already gitignored and must never be committed._
 | `POSTGRES_USER`            | Compose      | Any value for local development                                       |
 | `POSTGRES_PASSWORD`        | Compose      | Any value for local development                                       |
 | `POSTGRES_DB`              | Compose      | Defaults to `juno`                                                    |
-| `JWT_SECRET`               | Gateway      | Generate with `openssl rand -base64 32`                               |
+| `AUTH_POSTGRES_USER`       | Compose, Auth | Any value for local development                                      |
+| `AUTH_POSTGRES_PASSWORD`   | Compose, Auth | Any value for local development                                      |
+| `AUTH_POSTGRES_DB`         | Compose, Auth | Defaults to `juno_auth`                                              |
+| `JWT_PRIVATE_KEY`          | Auth         | `./scripts/gen-jwt-keys.sh >> .env` (needs `openssl`). Keep secret    |
+| `JWT_PUBLIC_KEY`           | Gateway      | Written by the same command                                           |
 | `STRIPE_SECRET_KEY`        | Core         | Stripe Dashboard → Developers → API keys (test mode, `sk_test_...`)   |
 | `STRIPE_WEBHOOK_SECRET`    | Core         | Printed by `stripe listen` (`whsec_...`)                              |
 | `PAYMONGO_SECRET_KEY`      | Core         | PayMongo Dashboard → Developers → API keys (test mode)                |
@@ -49,14 +53,18 @@ Never commit real keys, and never use live keys on a development machine.
 
 ### Start Services
 
-1. Booting up infrastructure
+1. Generate the JWT key pair (first run only) and boot the infrastructure
 
 ```bash
-docker compose up -d  # PostgreSQL, Redis, Kafka
+./scripts/gen-jwt-keys.sh >> .env   # run once, after `cp .env.example .env`
+```
+
+```bash
+docker compose up -d  # PostgreSQL (core), PostgreSQL (auth), Redis, Kafka
 docker compose ps     # then wait until all services are running/healthy
 ```
 
-2. Start the Core and Gateway services via:
+2. Start the Core, Gateway and Auth services via:
 
 ```bash
 ./gradlew bootRun --parallel
@@ -64,6 +72,8 @@ docker compose ps     # then wait until all services are running/healthy
 # optional: log every SQL statement while developing
 SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun --parallel
 ```
+
+With the `dev` profile the Auth service also creates two test users, `alice` and `bob` (password `juno-dev-pass`), who own the wallets seeded in Core. Without it, create users with `POST /api/v1/auth/register`: each registration opens a wallet automatically.
 
 > The schema is created by Flyway migrations and Hibernate only validates it, so data now
 > survives restarts. To reset the database, run `docker compose down -v` and start again.
@@ -103,7 +113,7 @@ curl -i http://localhost:8000/actuator/health
 
 Gateway Ports
 - Client (Web) shall talk to the gateway on port `8000`. 
-- The core on `8080` is an internal service and must not be exposed publicly.
+- The core on `8080` and the auth service on `8081` are internal services and must not be exposed publicly. Auth has no login rate limit of its own; the gateway applies it.
 
 
 ---

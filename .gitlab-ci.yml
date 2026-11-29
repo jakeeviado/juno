@@ -32,3 +32,22 @@ test-core:
     paths:
       - core/build/reports/tests/test
     expire_in: 1 week
+
+# Unit tests only: no database, Redis or Kafka needed.
+test-auth-gateway:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  cache:
+    key: gradle
+    paths:
+      - .gradle/caches
+      - .gradle/wrapper
+  script:
+    - ./gradlew :auth:test :gateway:test --no-daemon
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - auth/build/test-results/test/TEST-*.xml
+        - gateway/build/test-results/test/TEST-*.xml
+    expire_in: 1 week
