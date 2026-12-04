@@ -1,28 +1,17 @@
 
 ## Introduction
 
-**Juno** is a **digital wallet app, in the spirit of GCash or PayPal.** Users can create wallets, add money, send money to each other and cash out. The hard part, and the point of the project, is making sure money is never lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
+**Juno** is an artificial **digital wallet app** allowing users to create wallets, add money, and complete transactions.
 
-[![Core: unit and integration tests](https://gitlab.com/thejuno/juno-mono/badges/main/pipeline.svg?key_text=Core:+Unit+and+Integration+tests&key_width=200)](https://gitlab.com/thejuno/juno-mono/-/pipelines)
+The hard part, and the point of the project, is making sure money is never lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
 
-**Built with** 
+**Built with**
 
 Java 21 · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · Stripe & PayMongo APIs · Testcontainers
 
-**Highlights**
+[![Core: unit and integration tests](https://gitlab.com/thejuno/juno-mono/badges/main/pipeline.svg?key_text=Core:+Unit+and+Integration+tests&key_width=200)](https://gitlab.com/thejuno/juno-mono/-/pipelines)
 
-- A backend where money can't be lost or double-counted
-- Integrating real payment providers (Stripe, PayMongo) and handling their webhooks
-- Testing against a real database, including 20 transfers fired at once
-- A clean, layered architecture that an automated test keeps honest
-
-**How it works**
-
-- **Ledger-first:** every balance is computed from append-only debit/credit entries, as in real accounting.
-- **Safe under concurrency:** wallets are row-locked in a fixed order, so parallel requests can't overdraw one.
-- **Idempotent:** a retried request or repeated webhook never moves money twice.
-- **Withdrawals reserve funds immediately,** and the gateway is called outside the database transaction.
-- **Hexagonal core:** an ArchUnit test fails the build if domain or application code depends on infrastructure.
+**Previews**
 
 ![Sign In](docs/images/auth-2.png)
 ![Overview](docs/images/overview-2.png)
@@ -88,8 +77,6 @@ flowchart LR
     e11@{ animation: fast }
 ```
 
-The monorepo holds both built and planned services:
-
 | Service                | Built with                        | What it does                                                      | Status  |
 |------------------------|-----------------------------------|-------------------------------------------------------------------|---------|
 | **[Web](web)**         | Angular                           | Wallet user interface                                             | Built   |
@@ -104,10 +91,10 @@ The monorepo holds both built and planned services:
 ### Run it
 
 ```bash
-cp .env.example .env            # then fill in your values
+cp .env.example .env                # then fill in your values
 ./scripts/gen-jwt-keys.sh >> .env   # JWT signing key pair (once)
-docker compose up -d            # PostgreSQL (core + auth), Redis, Kafka
-./gradlew bootRun --parallel    # Core, Gateway and Auth
+docker compose up -d                # PostgreSQL (core + auth), Redis, Kafka
+./gradlew bootRun --parallel        # Core, Gateway and Auth
 ```
 
 Run the tests (Docker must be running):
@@ -123,8 +110,9 @@ Run the tests (Docker must be running):
 - [Fee engine](core/src/main/resources/docs/modules/fee-engine.md): how fees are chosen and calculated
 - [Auth](auth/README.md): users, tokens and the registration flow
 - [Gateway](gateway/README.md): routing, security and rate limiting
+
 ### About
 
-Built by [Jake Matthew Viado](https://gitlab.com/jakeeviado) as a solo project: backend, API gateway and web client. A personal learning project, not a real financial product or brand.
+Built by [Jake Viado](https://gitlab.com/jakeeviado)
 
 Licensed under the GNU AGPLv3. See the [LICENSE](LICENSE) file for details.
