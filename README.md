@@ -1,17 +1,17 @@
 
 ## Introduction
 
-**Juno** is an artificial **digital wallet app** allowing users to create wallets, add money, and complete transactions.
-
-The hard part, and the point of the project, is making sure money is never lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
+**Juno** is an artificial **digital wallet app** allowing users to create wallets, add money, and complete transactions. The hard part, and the point of the project, is making sure money is never lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
 
 **Built with**
 
-Java 21 · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · Stripe & PayMongo APIs · Testcontainers
+Java · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · Stripe & PayMongo APIs · Testcontainers
 
 [![Core: unit and integration tests](https://gitlab.com/thejuno/juno-mono/badges/main/pipeline.svg?key_text=Core:+Unit+and+Integration+tests&key_width=200)](https://gitlab.com/thejuno/juno-mono/-/pipelines)
 
 **Previews**
+
+Angular Protoypes:
 
 ![Sign In](docs/images/auth-2.png)
 ![Overview](docs/images/overview-2.png)
@@ -77,14 +77,14 @@ flowchart LR
     e11@{ animation: fast }
 ```
 
-| Service                | Built with                        | What it does                                                      | Status  |
-|------------------------|-----------------------------------|-------------------------------------------------------------------|---------|
-| **[Web](web)**         | Angular                           | Wallet user interface                                             | Built   |
-| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | Routing, login (JWT) checks, rate limiting, circuit breaking      | Built   |
-| **[Auth](auth)**       | Java 21, Spring Boot, PostgreSQL, Redis | Users, login, RS256 JWT issuing, single-use refresh tokens  | Built   |
-| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallets, ledger, deposits, withdrawals, transfers, webhooks, fees | Built   |
-| **Notify**             | Spring Boot, Kafka, Resend/Twilio | Email/SMS notifications                                           | Planned |
-| **Infra**              | Terraform, GCP                    | Infrastructure as code and deployment (tests already run in GitLab CI) | Planned |
+| Service                | Built with                        | What it does                                                           | Status    |
+|------------------------|-----------------------------------|------------------------------------------------------------------------|-----------|
+| **[Web](web)**         | Angular                           | Wallet user interface                                                  | Ongoing   |
+| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | Routing, login (JWT) checks, rate limiting, circuit breaking           | Built     |
+| **[Auth](auth)**       | Java 21, Spring Boot, PostgreSQL, Redis | Users, login, RS256 JWT issuing, single-use refresh tokens       | Built     |
+| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallets, ledger, deposits, withdrawals, transfers, webhooks, fees      | Built     |
+| **Notify**             | Spring Boot, Kafka, Resend/Twilio | Email/SMS notifications                                                | Planned   |
+| **Infra**              | Terraform, GCP                    | Infrastructure as code and deployment (tests already run in GitLab CI) | Planned   |
 
 ---
 
