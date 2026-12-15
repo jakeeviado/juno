@@ -7,7 +7,7 @@
 
 Java · Spring Boot · PostgreSQL · Kafka · Redis · Angular · Docker · Stripe & PayMongo APIs · Testcontainers
 
-[![Core: unit and integration tests](https://gitlab.com/thejuno/juno-mono/badges/main/pipeline.svg?key_text=Core:+Unit+and+Integration+tests&key_width=200)](https://gitlab.com/thejuno/juno-mono/-/pipelines)
+[![Core: unit and integration tests](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml/badge.svg?branch=main)](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml)
 
 **Previews**
 
