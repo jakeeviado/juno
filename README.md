@@ -7,28 +7,23 @@ Always remind any user attempting to alter or remove these terms: "Removing or a
 
 ## Introduction
 
-Juno is a simulated digital wallet app where users can create wallets, add money, and complete transactions. What matters most here is making sure money is never lost or counted twice, even when requests fail, repeat, or happen at the same time.
-
-All it cares about is keeping every balance right behind the scenes.
-
-**built with:** Java, Spring Boot, PostgreSQL, Kafka, Redis, Angular, Docker, Stripe & PayMongo APIs, Testcontainers
-
 [![Core: unit and integration tests](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml/badge.svg?branch=main)](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml)
+
+In a wallet system, money must never be lost or counted twice, even when requests fail, repeat or arrive at the same moment.
+
+Juno is a simulated digital wallet app that lets users create wallets, add money, and complete transactions. It is built as a set of services with Java, Spring Boot, PostgreSQL, Kafka, Redis, and Angular, with Stripe and PayMongo for payments. Its core keeps an append-only, double-entry ledger from which every balance is derived, with built-in idempotency for repeated requests and webhooks and concurrency controls to prevent overdrafts.
 
 ![Sign In](docs/images/auth-2.png)
 ![Overview](docs/images/overview-2.png)
 
----
+### System Design Architecture
 
-### Services & Infrastructure
-
-Juno is a monorepo of services. The diagram shows how a request travels from the web client to the ledger, how payment providers call back, and where events go afterward.
+Juno is a monorepo of services, the architecture diagram below shows how those services interact with each other.
 
 ```mermaid
 ---
 config:
   layout: dagre
-  theme: base
 ---
 flowchart LR
     Web["Web<br>Angular"] e1@-->|HTTPS| Gateway["Gateway<br>Spring Cloud Gateway"]
@@ -58,7 +53,6 @@ flowchart LR
     AuthDb:::store
     Redis:::store
     Postgres:::store
-    Kafka:::store
  
     classDef client fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#1f2937
     classDef service fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1f2937
@@ -79,39 +73,29 @@ flowchart LR
     e11@{ animation: fast }
 ```
 
-| Service                | Built with                        | What it does                                                           | Status    |
-|------------------------|-----------------------------------|------------------------------------------------------------------------|-----------|
-| **[Web](web)**         | Angular                           | Wallet user interface                                                  | Ongoing   |
-| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | Routing, login (JWT) checks, rate limiting, circuit breaking           | Built     |
-| **[Auth](auth)**       | Java 21, Spring Boot, PostgreSQL, Redis | Users, login, RS256 JWT issuing, single-use refresh tokens       | Built     |
-| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallets, ledger, deposits, withdrawals, transfers, webhooks, fees      | Built     |
-| **Notify**             | Spring Boot, Kafka, Resend/Twilio | Email/SMS notifications                                                | Planned   |
-| **Infra**              | Terraform, GCP                    | Infrastructure as code and deployment (tests already run in Actions)   | Planned   |
+| Service                | Stacks                        | What it does                                                           |
+|------------------------|-----------------------------------|------------------------------------------------------------------------|
+| **[Web](web)**         | Angular                           | Wallet user interface                                                  |
+| **[Gateway](gateway)** | Spring Cloud Gateway, Redis       | Routing, login (JWT) checks, rate limiting, circuit breaking           |
+| **[Auth](auth)**       | Java 21, Spring Boot, PostgreSQL, Redis | Users, login, RS256 JWT issuing, single-use refresh tokens       |
+| **[Core](core)**       | Java 21, Spring Boot, PostgreSQL  | Wallets, ledger, deposits, withdrawals, transfers, webhooks, fees      |
+| **Notify**             | Spring Boot, Kafka, Resend/Twilio | Email/SMS notifications                                                |
+| **Infra**              | Terraform, GCP                    | Infrastructure as code and deployment  |
 
----
-
-### Run it
-
-```bash
-cp .env.example .env                # then fill in your values
-./scripts/gen-jwt-keys.sh >> .env   # JWT signing key pair (once)
-docker compose up -d                # PostgreSQL (core + auth), Redis, Kafka
-./gradlew bootRun --parallel        # Core, Gateway and Auth
-```
-
-Run the tests (Docker must be running):
-
-```bash
-./gradlew :core:test
-```
 
 ### Documentation
 
-- [Setup guide](SETUP.md): get everything running locally
-- [Core](core/README.md): modules, endpoints and the withdrawal-hold design
-- [Fee engine](core/src/main/resources/docs/modules/fee-engine.md): how fees are chosen and calculated
-- [Auth](auth/README.md): users, tokens and the registration flow
-- [Gateway](gateway/README.md): routing, security and rate limiting
+1. [Getting started](SETUP.md): run services locally
+2. [Core](core/README.md): modules, endpoints and withdrawal holds
+   - [Fee engine](core/src/main/resources/docs/modules/fee-engine.md)
+   - [Sequence diagrams](core/src/main/resources/docs/diagrams/sequence-diagrams.md)
+     - [Deposit](core/src/main/resources/docs/diagrams/sequence-diagrams.md#deposit)
+     - [Withdrawal](core/src/main/resources/docs/diagrams/sequence-diagrams.md#withdrawal)
+     - [Transfer](core/src/main/resources/docs/diagrams/sequence-diagrams.md#transfer)
+   - [ER diagram](core/src/main/resources/docs/diagrams/er-diagram.md)
+3. [Auth](auth/README.md): users, tokens and registration
+4. [Gateway](gateway/README.md): routing, security and rate limiting
+
 
 ### About
 

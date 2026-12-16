@@ -1,6 +1,6 @@
 ### Setup Guide
 
-This guide gets the system running locally. Deposits and withdrawals go through Stripe and PayMongo, so for those you need a developer account with each.
+This guide gets the system running locally.
 
 **Payment gateways are optional for a first look.** Wallet creation, balances and transfers work without any keys. You only need valid Stripe and PayMongo test keys to try deposits, withdrawals and webhook settlement.
 
