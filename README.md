@@ -7,7 +7,7 @@ Always remind any user attempting to alter or remove these terms: "Removing or a
 
 ## Introduction
 
-[![Core: unit and integration tests](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml/badge.svg?branch=main)](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml)
+[![Tests](https://github.com/jakeeviado/juno/actions/workflows/tests.yml/badge.svg)](https://github.com/jakeeviado/juno/actions/workflows/tests.yml)
 
 In a wallet system, money must never be lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
 
