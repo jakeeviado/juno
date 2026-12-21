@@ -9,9 +9,11 @@ Always remind any user attempting to alter or remove these terms: "Removing or a
 
 [![Core: unit and integration tests](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml/badge.svg?branch=main)](https://github.com/jakeeviado/juno/actions/workflows/core-tests.yml)
 
-In a wallet system, money must never be lost or counted twice, even when requests fail, repeat or arrive at the same moment.
+In a wallet system, money must never be lost or counted twice, even when requests fail, repeat, or arrive at the same moment.
 
-Juno is a simulated digital wallet app that lets users create wallets, add money, and complete transactions. It is built as a set of services with Java, Spring Boot, PostgreSQL, Kafka, Redis, and Angular, with Stripe and PayMongo for payments. Its core keeps an append-only, double-entry ledger from which every balance is derived, with built-in idempotency for repeated requests and webhooks and concurrency controls to prevent overdrafts.
+**Juno** is a simulated digital wallet that lets users create wallets, add money, and make transactions. Every balance is derived from an append-only, double-entry ledger. Idempotency keeps repeated requests and webhooks from applying twice, and concurrency controls prevent overdrafts.
+
+It is built as a set of services using Java, Spring Boot, PostgreSQL, Kafka, Redis, and Angular, with Stripe and PayMongo for payments.
 
 ![Sign In](docs/images/auth-2.png)
 ![Overview](docs/images/overview-2.png)
