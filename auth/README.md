@@ -2,7 +2,15 @@
 
 Owns identity for the Juno platform: accounts, passwords, and the JWTs the gateway checks. It has its own PostgreSQL database, separate from the core ledger, and publishes an event when a user registers.
 
-**Implemented in:** Java 21, Spring Boot 4, PostgreSQL + Flyway, Redis, Kafka, JJWT (RS256), BCrypt.
+**Implemented in:** 
+
+- Java 21
+- Spring Boot 4
+- PostgreSQL + Flyway
+- Redis
+- Kafka
+- JJWT (RS256)
+- BCrypt
 
 ### Endpoints
 All under `/api/v1/auth`, public at the gateway and rate-limited per client address.

@@ -1,12 +1,19 @@
-### Core: Digital Wallet and Payment Microservice
+### Core: E-Wallet and Payments Processing Microservice
 
 Manages wallets and moves money between them: deposits, withdrawals and transfers across Stripe and PayMongo. An append-only, double-entry ledger is the single source of truth, and every balance is derived from it.
 
-**Built with** 
-
-Java 21, Spring Boot 4, PostgreSQL 18 (Flyway migrations), Kafka, JUnit, Mockito, Testcontainers, ArchUnit.
+**Implemented in**
+- Java 21
+- Spring Boot 4
+- PostgreSQL 18 with Flyway migrations
+- Kafka 
+- JUnit
+- Mockito
+- Testcontainers
+- ArchUnit
 
 ### Modules
+The core is organized into five (6) modules.
 
 | Module                      | What it does                                                                                                                                  |
 |:----------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -17,33 +24,11 @@ Java 21, Spring Boot 4, PostgreSQL 18 (Flyway migrations), Kafka, JUnit, Mockito
 | **Fees**                    | Picks a fee rule per gateway, payment method and transaction type. See the [fee engine guide](src/main/resources/docs/modules/fee-engine.md). |
 | **Events**                  | Publishes `PaymentCompleted` to Kafka after the transaction commits, so consumers never hear about rolled-back work.                          |
 
-Also built but not exposed over HTTP yet: transaction reversal (`ReverseTransactionService`). Wallet freeze, unfreeze and close are planned.
-
----
-
-### Architecture
-
-```
-infrastructure -> application -> domain
-```
-
-Dependencies only point inward. The application layer reaches the outside world through ports (`PaymentEventPublisher`, `FeeRuleProvider`, `PaymentGatewayClient`, repositories), and infrastructure supplies the adapters. `ArchitectureTest` fails the build if that rule is broken.
-
-One honest caveat: domain entities carry JPA and Lombok annotations. The test checks layer dependencies, not framework annotations on entities.
-
 ---
 
 ### Withdrawals reserve funds
 
-A withdrawal does not wait for the payout to move money out of the wallet. When it is created, `amount + fee` is moved from the wallet into an escrow **hold wallet** with an ordinary double-entry ledger movement, so the wallet's balance drops immediately and a second withdrawal (or a transfer) cannot spend the same funds. Because balances are derived from the ledger, no separate "available vs held" bookkeeping exists.
-
-| Step | Ledger movement | Withdrawal status |
-|------|-----------------|-------------------|
-| Created | wallet → hold (`amount + fee`) | `PENDING` |
-| Payout confirmed (webhook) | hold → gateway float (`amount`), hold → fee wallet (`fee`) | `COMPLETED` |
-| Payout failed or rejected | hold → wallet (`amount + fee`) | `FAILED` |
-
-The gateway call runs between two short database transactions, so no connection or row lock is held while waiting on the network (see `WithdrawService` and `WithdrawalHoldService`). The hold wallet id is `juno.withdrawal-hold-wallet-id` (created by migration `V2`).
+Creating a withdrawal immediately moves amount + fee into a hold wallet, so the same money can't be spent twice. A confirmed payout settles the hold, while a failed or rejected one returns it. The gateway is called outside database transactions, so no locks are held while waiting on the network.
 
 ---
 
@@ -105,8 +90,6 @@ flowchart LR
 |--------|-----------------------------|----------------------|-----------------------------------|
 | POST   | `/api/v1/webhooks/stripe`   | `Stripe-Signature`   | Process inbound Stripe webhooks   |
 | POST   | `/api/v1/webhooks/paymongo` | `Paymongo-Signature` | Process inbound PayMongo webhooks |
-
-**Planned** (the gateway already routes these paths, but core does not serve them yet): `POST /api/v1/reversals/{transactionId}` and `POST /api/v1/admin/wallets/{walletId}/{freeze|unfreeze|close}`.
 
 ---
 

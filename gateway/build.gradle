@@ -20,6 +20,7 @@ ext {
 
 spotless {
 	java {
+		licenseHeaderFile('AGPL-HEADER.txt')
 		googleJavaFormat('1.28.0')
 		target 'src/**/*.java'
 	}
@@ -43,7 +44,7 @@ dependencies {
 	// Circuit breaker for gateway filters
 	implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j'
 
-	// JJWT (keep for now)
+	// JJWT
 	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
