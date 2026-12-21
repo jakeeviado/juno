@@ -19,7 +19,7 @@ Manages wallets and moves money between them: deposits, withdrawals and transfer
 - ArchUnit
 
 ### Modules
-The core is organized into five (6) modules.
+The core is organized into six (6) modules.
 
 | Module                      | What it does                                                                                                                                  |
 |:----------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------|
