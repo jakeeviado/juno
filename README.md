@@ -28,16 +28,16 @@ config:
   layout: dagre
 ---
 flowchart LR
-    Web["Web<br>Angular"] e1@-->|HTTPS| Gateway["Gateway<br>Spring Cloud Gateway"]
-    Provider["Stripe / PayMongo"] e2@-.->|Webhooks| Gateway
-    Gateway e3@-->|Routes| Core["Core<br>Spring Boot"]
-    Gateway e4@-.->|Rate limits| Redis[("Redis")]
-    Gateway e8@-->|Login, refresh| Auth["Auth<br>Spring Boot"]
+    Web["Web"] e1@-->|Requests| Gateway["Gateway"]
+    Provider["Payment Providers"] e2@-.->|Webhooks| Gateway
+    Gateway e3@-->|Routes| Core["Core"]
+    Gateway e4@-.->|Rate limits| Cache[("Cache")]
+    Gateway e8@-->|Login, refresh| Auth["Auth"]
 
-    Core e5@-.->|Ledger| Postgres[("PostgreSQL")]
-    Auth e9@-.->|Users| AuthDb[("PostgreSQL<br>auth")]
+    Core e5@-.->|Ledger| LedgerDb[("Ledger")]
+    Auth e9@-.->|Users| AuthDb[("Users")]
 
-    subgraph Kafka["Kafka"]
+    subgraph Bus["Event Bus"]
         UserTopic{{"user.registered"}}
         EventsTopic{{"core.events"}}
     end
@@ -45,23 +45,20 @@ flowchart LR
     Auth e10@-->|UserRegistered| UserTopic
     UserTopic e11@-->|Opens wallet| Core
     Core e6@-->|Events| EventsTopic
-    EventsTopic e7@-.->|Planned| Notify["Notify<br>Email / SMS"]
+    EventsTopic e7@-.->|Planned| Notify["Notify"]
 
-    Web:::client
-    Provider:::external
-    Gateway:::service
-    Core:::service
-    Auth:::service
-    AuthDb:::store
-    Redis:::store
-    Postgres:::store
- 
     classDef client fill:#f9f9f9,stroke:#333,stroke-width:2px,color:#1f2937
     classDef service fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#1f2937
     classDef store fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#1f2937
     classDef external fill:#fff7ed,stroke:#f97316,stroke-width:2px,color:#1f2937
     classDef planned fill:#f9f9f9,stroke:#999,stroke-width:2px,stroke-dasharray:5 5,color:#6b7280
- 
+
+    class Web client
+    class Provider external
+    class Gateway,Core,Auth service
+    class Cache,LedgerDb,AuthDb store
+    class Notify planned
+
     e1@{ animation: fast }
     e2@{ animation: slow }
     e3@{ animation: fast }
@@ -88,15 +85,15 @@ flowchart LR
 ### Documentation
 
 1. [Getting started](SETUP.md): run services locally
-2. [Core](core/README.md): modules, endpoints and withdrawal holds
+2. [Core](core): modules, endpoints and withdrawal holds
    - [Fee engine](core/src/main/resources/docs/modules/fee-engine.md)
    - [Sequence diagrams](core/src/main/resources/docs/diagrams/sequence-diagrams.md)
      - [Deposit](core/src/main/resources/docs/diagrams/sequence-diagrams.md#deposit)
      - [Withdrawal](core/src/main/resources/docs/diagrams/sequence-diagrams.md#withdrawal)
      - [Transfer](core/src/main/resources/docs/diagrams/sequence-diagrams.md#transfer)
    - [ER diagram](core/src/main/resources/docs/diagrams/er-diagram.md)
-3. [Auth](auth/README.md): users, tokens and registration
-4. [Gateway](gateway/README.md): routing, security and rate limiting
+3. [Auth](auth): users, tokens and registration
+4. [Gateway](gateway): routing, security and rate limiting
 
 
 ### About
