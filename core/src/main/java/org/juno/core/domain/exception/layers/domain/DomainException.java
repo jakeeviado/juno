@@ -1,7 +1,7 @@
 /*
  * Juno: E-Wallet and Payments Processing Platform
  * Copyright (C) 2026 Jake Viado
- * SPDX-License-Identifier: AGPL-3.0-only
+ * Licensed under the GNU AGPLv3. Source: https://github.com/jakeeviado/juno
  */
 package org.juno.core.domain.exception.layers.domain;
 
