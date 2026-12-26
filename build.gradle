@@ -1,0 +1,17 @@
+// Pulls the canonical license header from the gist before Spotless checks or
+// applies it in any subproject. Defined once at the root so three parallel
+// subproject builds (./gradlew bootRun --parallel) don't race on writing the
+// same file — Gradle dedupes a shared task to a single execution per build.
+// Falls back to whatever is already on disk if there's no network.
+tasks.register('fetchLicenseHeader') {
+    doLast {
+        def url = 'https://gist.githubusercontent.com/jakeeviado/f87ff0feb5bef26af48342da75fb9bb1/raw/banner.txt'
+        def target = file("$rootDir/AGPL-HEADER.txt")
+        try {
+            target.text = new URL(url).text
+            logger.lifecycle("Fetched canonical license header from ${url}")
+        } catch (Exception e) {
+            logger.warn("Could not fetch canonical license header (${e.message}); using local copy.")
+        }
+    }
+}
