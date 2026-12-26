@@ -98,6 +98,10 @@ flowchart LR
 
 ### About
 
-Built by [Jake Viado](https://github.com/jakeeviado). Copyright (c) Jake Viado.
+Juno is designed and developed solely by [Jake Matthew Viado](https://github.com/jakeeviado).
 
-Licensed under the GNU AGPLv3. See the [LICENSE](LICENSE) file for details.
+The original repository is [https://gitlab.com/thejuno/juno-core](https://gitlab.com/thejuno/juno-core). Its commit history records how the project was built.
+
+Copyright (c) 2026 Jake Matthew Viado.
+
+Licensed under the GNU AGPLv3. If you use or modify this code, keep the copyright and license notices and follow the license terms. See the [LICENSE](LICENSE) file for details.
