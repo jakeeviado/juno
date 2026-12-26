@@ -11,7 +11,7 @@ description = 'juno'
 
 spotless {
     java {
-        licenseHeaderFile('src/main/resources/banner.txt')
+        licenseHeaderFile("$rootDir/AGPL-HEADER.txt")
         googleJavaFormat('1.28.0')
         target 'src/**/*.java'
     }
@@ -101,23 +101,6 @@ tasks.withType(Test).configureEach {
     })
 }
 
-// Pulls the canonical license header from the gist before Spotless checks or
-// applies it, so a local edit (deliberate or accidental, e.g. an IDE
-// reformat) doesn't persist past the next build. The local AGPL-HEADER.txt
-// is kept as-is and overwritten in place, so it still works as a fallback
-// copy if there's no network when this task runs.
-tasks.register('fetchLicenseHeader') {
-    doLast {
-        def url = 'https://gist.githubusercontent.com/jakeeviado/f87ff0feb5bef26af48342da75fb9bb1/raw/banner.txt'
-        def target = file("$projectDir/AGPL-HEADER.txt")
-        try {
-            target.text = new URL(url).text
-            logger.lifecycle("Fetched canonical license header from ${url}")
-        } catch (Exception e) {
-            logger.warn("Could not fetch canonical license header (${e.message}); using local copy.")
-        }
-    }
-}
 
 tasks.matching { it.name in ['spotlessApply', 'spotlessCheck', 'spotlessJavaApply', 'spotlessJavaCheck'] }
-    .configureEach { dependsOn 'fetchLicenseHeader' }
+    .configureEach { dependsOn rootProject.tasks.named('fetchLicenseHeader') }
