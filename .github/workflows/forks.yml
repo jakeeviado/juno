@@ -1,0 +1,140 @@
+name: Code Search Watch
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: code-search-watch
+  cancel-in-progress: false
+
+env:
+  SEARCH_TERMS: |
+    AGPL-HEADER.txt
+    "org.juno.core"
+    "Copyright (C) 2026 Jake Viado"
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure state branch exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if ! git clone --branch bot/code-search-state --single-branch \
+              "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" state 2>/dev/null; then
+            git clone "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" state
+            cd state
+            git checkout --orphan bot/code-search-state
+            git rm -rf . >/dev/null 2>&1 || true
+            echo "[]" > known-repos.json
+            git add known-repos.json
+            git -c user.name="code-search-bot" -c user.email="bot@users.noreply.github.com" commit -m "init code search state"
+            git push origin bot/code-search-state
+          fi
+
+      - name: Run searches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd state
+          echo "[]" > current.json
+          while IFS= read -r term; do
+            [ -z "$term" ] && continue
+            echo "Searching: $term"
+            gh api -X GET search/code \
+              -f q="$term -repo:${{ github.repository }}" \
+              --jq '[.items[] | {repo: .repository.full_name, path: .path, url: .html_url, term: "'"$term"'"}]' \
+              > hit.json || echo "[]" > hit.json
+            python3 - <<PYEOF
+          import json
+          cur = json.load(open("current.json"))
+          hit = json.load(open("hit.json"))
+          json.dump(cur + hit, open("current.json", "w"))
+          PYEOF
+            sleep 8   # code search is rate-limited harder than other endpoints
+          done <<< "$SEARCH_TERMS"
+
+      - name: Group by repo and diff against known
+        run: |
+          set -e
+          cd state
+          python3 - <<'PYEOF'
+          import json
+          from collections import defaultdict
+
+          known = set(json.load(open("known-repos.json")))
+          current = json.load(open("current.json"))
+
+          by_repo = defaultdict(lambda: {"paths": set(), "terms": set(), "url": None})
+          for h in current:
+              g = by_repo[h["repo"]]
+              g["paths"].add(h["path"])
+              g["terms"].add(h["term"])
+              if g["url"] is None:
+                  g["url"] = h["url"].rsplit("/blob/", 1)[0] if "/blob/" in h["url"] else h["url"]
+
+          all_repos = sorted(by_repo.keys())
+          new_repos = [r for r in all_repos if r not in known]
+
+          summary = []
+          for r in new_repos:
+              g = by_repo[r]
+              example_paths = sorted(g["paths"])[:3]
+              summary.append({
+                  "repo": r,
+                  "file_count": len(g["paths"]),
+                  "terms": sorted(g["terms"]),
+                  "examples": example_paths,
+              })
+
+          json.dump(all_repos, open("known-repos.json", "w"), indent=2)
+          json.dump(summary, open("new.json", "w"), indent=2)
+          print(f"count={len(summary)}")
+          PYEOF
+
+      - name: Open issue for new repos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd state
+          COUNT=$(jq 'length' new.json)
+          if [ "$COUNT" -gt 0 ]; then
+            BODY=$(python3 - <<'PYEOF'
+          import json
+          items = json.load(open("new.json"))
+          lines = []
+          for i in items:
+              examples = ", ".join(f"`{p}`" for p in i["examples"])
+              lines.append(
+                  f"- **{i['repo']}** — {i['file_count']} matching file(s) "
+                  f"(matched: {', '.join(i['terms'])})\n  examples: {examples}"
+              )
+          print("\n".join(lines))
+          PYEOF
+          )
+            gh issue create --repo "${{ github.repository }}" \
+              --title "Possible external copy found ($COUNT repo(s))" \
+              --body "$BODY" \
+              --label "code-search-watch"
+          fi
+
+      - name: Commit updated state
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cd state
+          git add known-repos.json
+          git -c user.name="code-search-bot" -c user.email="bot@users.noreply.github.com" \
+            commit -m "update code search state" || echo "no change"
+          git push origin bot/code-search-state
